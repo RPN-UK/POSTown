@@ -3,9 +3,6 @@ name: Deploy POStown to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'pixel-town-deploy/**'
-      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +25,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: pixel-town-deploy
+          path: .
       - id: deployment
         uses: actions/deploy-pages@v4
