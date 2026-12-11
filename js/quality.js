@@ -45,3 +45,7 @@ function tourTick() { const b = SIM.biz; if (!b || !b.build) return; const T = T
   if (card.dataset.k !== html) { card.innerHTML = html; card.dataset.k = html; }
   const el = document.querySelector(cur.sel); if (el) el.classList.add('tour-pulse'); }
 setInterval(() => { try { tourTick(); } catch (e) { } }, 900);
+
+// ---- every "new game" route: stop autosave, wipe the save, and land straight on the executive picker
+function hardReset() { window.noSave = true; try { autosave = () => false; SIM.over = true; } catch (e) { } try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('pt_save_v1'); } catch (e) { } }
+document.addEventListener('click', e => { const b = e.target.closest('#goNew,#goNew2,#svNew'); if (!b) return; if (b.id === 'svNew' && !b.dataset.sure) return; hardReset(); }, true);
