@@ -233,5 +233,5 @@ const FIRST_NAMES = ['Priya', 'Tom', 'Aisha', 'Leo', 'Maya', 'Ben', 'Sofia', 'Ko
 const FIN = {
   lines: { hw: { label: 'Hardware (Products)', fc: 200, cogs: .72, kpi: 'pipeline', col: '#ffa860' }, rec: { label: 'Recurring (software)', fc: 440, cogs: .14, kpi: 'product', col: '#7be07a' },
     pay: { label: 'Payments', fc: 350, cogs: .62, kpi: 'platform', col: '#7ab0ff' }, ef: { label: 'Embedded Finance', fc: 75, cogs: .38, kpi: 'product', col: '#5fd8c8' } },
-  wider: 148, mkt: 100, tech: 112, ga: 45, oth: 27, oncost: 1.25, cash0: 1400, month: 30 * 1440
+  wider: 148, mkt: 100, tech: 112, ga: 45, oth: 27, oncost: 1.25, cash0: 1400, month: 30 * 1440, period: 1440
 };

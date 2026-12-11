@@ -1,0 +1,9 @@
+// ===== Calm: fewer, better decisions; no repeated rumours; incident cooldowns =====
+const CALM = () => { const b = SIM.biz; return b.calm || (b.calm = { day: 0, n: 0, seen: {}, inc: {}, ev: {} }); };
+const OWN_KINDS = ['dilemma', 'duel', 'vign', 'season', 'board', 'story', 'funding', 'poach', 'burn', 'grant', 'covenant'];
+{ const _ad = addDecision; addDecision = function (kind, data) { try { const b = SIM.biz, C = b && b.build ? CALM() : null; if (C && !OWN_KINDS.includes(kind)) { const d = SIM.day(); if (C.day !== d) { C.day = d; C.n = 0; }
+      if (C.n >= 2) return null; let t = ''; try { t = DK[kind].title(data); } catch (e) { } if (t && C.seen[t] !== undefined && d - C.seen[t] < 14) return null; const r = _ad(kind, data); if (r) { C.n++; if (t) C.seen[t] = d; } return r; } } catch (e) { } return _ad(kind, data); }; }
+// the same rumour or rival move should not repeat inside 9 days
+{ const _em = emit; emit = function (type, icon, text, ids, pos, extra) { if (type === 'gossip') return; try { const b = SIM.biz; if (b && b.build && text && text.length > 28 && type !== 'life' && type !== 'god' && !(extra && extra.keep)) { const C = CALM(), k = type + '|' + text, d = SIM.day(); if (C.ev[k] !== undefined && d - C.ev[k] < 9) return C.last || SIM.events[0] || {}; C.ev[k] = d; const ks = Object.keys(C.ev); if (ks.length > 300) ks.slice(0, 100).forEach(x => delete C.ev[x]); } } catch (e) { } const ev = _em(type, icon, text, ids, pos, extra); try { if (SIM.biz && SIM.biz.calm) SIM.biz.calm.last = null; } catch (e) { } return ev; }; }
+// incidents: each kind at most once a week
+{ const _si = startInc; startInc = function (id) { try { const b = SIM.biz, C = CALM(), d = SIM.day(); if (C.inc[id] !== undefined && d - C.inc[id] < 7 && d > 3) { b.nextInc = SIM.min + 1440 * .5; return; } const had = b.inc; _si(id); if (b.inc && !had) C.inc[id] = d; return; } catch (e) { } return _si(id); }; }

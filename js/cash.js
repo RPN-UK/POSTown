@@ -1,11 +1,11 @@
 // ===== Realistic cash: lagged collections, payday lumps, spend budgets, insolvency =====
 const newCfm = () => ({ in: 0, cogs: 0, payroll: 0, opex: 0, invest: 0 });
-const techCost = () => Math.max(120, FIN.tech * ((SIM.fin && SIM.fin.rd) || 1) - ((SIM.fin && SIM.fin.saving) || 0) + (window.toolRunCost ? toolRunCost() : 0));
+const techCost = () => Math.max(60, FIN.tech * ((SIM.fin && SIM.fin.rd) || 1) - ((SIM.fin && SIM.fin.saving) || 0) + (window.toolRunCost ? toolRunCost() : 0));
 function cashStep(F, billed, cogs, payroll, opex) {
-  if (F.ar === undefined) { F.ar = 340; F.payAcc = 0; F.cfm = newCfm(); F.rd = 1; F.negDays = 0; F.saving = 0; F.lastPay = 0; F.invested = 0; }
-  F.ar += billed; const coll = F.ar / (12 * 1440); F.ar -= coll; F.cash += coll - cogs - opex; F.cfm.in += coll; F.cfm.cogs += cogs; F.cfm.opex += opex; F.payAcc += payroll;
+  if (F.ar === undefined) { F.ar = 120; F.payAcc = 0; F.cfm = newCfm(); F.rd = 1; F.negDays = 0; F.saving = 0; F.lastPay = 0; F.invested = 0; }
+  F.ar += billed; const coll = F.ar / (4 * 1440); F.ar -= coll; F.cash += coll - cogs - opex; F.cfm.in += coll; F.cfm.cogs += cogs; F.cfm.opex += opex; F.payAcc += payroll;
   const d = SIM.day();
-  if (d % 30 === 25 && F.lastPay !== d) { F.lastPay = d; const p = F.payAcc; F.cash -= p; F.cfm.payroll += p; F.payAcc = 0; emit('work', '🧾', `Payday: ${fmtK(p)} paid out in salaries. Cash is now ${fmtK(F.cash)}`, [], null, { big: F.cash < 2000 }); }
+  if (F.lastPay !== d) { F.lastPay = d; const p = F.payAcc; F.cash -= p; F.cfm.payroll += p; F.payAcc = 0; }
   if (F.cash < 0) { F.cash += F.cash * .14 / 365 / 1440; F.negDays += 1 / 1440; } else F.negDays = Math.max(0, F.negDays - 1 / 1440);
   kpiAdd('platform', ((F.rd || 1) - 1) * .0025);
   if (!SIM.over && (F.negDays >= 5 || F.cash < -1500)) gameOver(F.cash < -1500 ? 'The overdraft limit was breached.' : 'Cash stayed below zero for five days.');
@@ -15,7 +15,7 @@ const _fo2 = finOneOff; finOneOff = function (l, a) { _fo2(l, a); const F = SIM.
 function finInvest(label, amt) { const F = SIM.fin; F.cash -= amt; F.invested = (F.invested || 0) + amt; if (F.cfm) F.cfm.invest += amt; F.ledger.unshift({ min: SIM.min, label, amt, inv: true }); if (F.ledger.length > 40) F.ledger.pop(); }
 const _om6 = orgMinute; orgMinute = function () { _om6(); const F = SIM.fin; if (F && F.cfm && F.cfMonth !== F.mStart) { F.cfMonth = F.mStart; F.cfPrev = F.cfm; F.cfm = newCfm(); }
   if (F && F.cash < 1000 && !SIM.over && !F.warnT || (F && F.warnT && SIM.min - F.warnT > 3 * 1440)) { if (F.cash < 1000) { F.warnT = SIM.min; toast('🚨', 'Cash is critical', `Only ${fmtK(F.cash)} left. No money, no business.`, 'bad'); } else F.warnT = 0; } };
-function cashProj() { const F = SIM.fin, r = F.rate, ar = F.ar ?? 0, cogs = r.rev - r.gp, pay = (r.lead + FIN.wider), opex = r.mk + techCost() + FIN.ga + FIN.oth, inflow = r.rev + (ar - r.rev * 12 / 30);
+function cashProj() { const F = SIM.fin, r = F.rate, ar = F.ar ?? 0, cogs = r.rev - r.gp, pay = (r.lead + FIN.wider), opex = r.mk + techCost() + FIN.ga + FIN.oth, inflow = r.rev + (ar - r.rev * 4 / 30);
   const dToPay = (25 - (SIM.day() % 30) + 30) % 30; return { in30: inflow, cogs, pay, opex, proj: F.cash + inflow - cogs - pay - opex, dToPay, payAmt: (F.payAcc || 0) + pay / 30 * dToPay, ar }; }
 function gameOver(reason) {
   if (SIM.over) return; SIM.over = true; SIM.paused = true; try { localStorage.removeItem(SAVE_KEY); } catch (e) { } window.noSave = true;
@@ -28,14 +28,14 @@ function gameOver(reason) {
 const CSS_ = (v, hi = true) => v === 0 ? '' : (v > 0) === hi ? 'good' : 'bad';
 function cashHTML() {
   const F = SIM.fin; if (!F || F.ar === undefined) return ''; const P = cashProj(), c = F.cfm, run = F.rate.ebitda < 0 ? F.cash / -F.rate.ebitda : 99, st = F.cash < 0 ? ['🔴', 'Overdrawn: administration in ' + Math.max(0, 5 - F.negDays).toFixed(1) + ' days'] : F.cash < 1000 || P.proj < 0 ? ['🔴', 'Critical: you could run out within a month'] : F.cash < 2200 || P.proj < 1200 ? ['🟠', 'Tight: slow discretionary spend'] : ['🟢', 'Healthy'];
-  const out = c.cogs + c.payroll + c.opex + c.invest, mx = Math.max(1, c.in, out), bar = (l, v, col) => `<div class="dv"><span class="l">${l}</span><div class="bar"><i style="left:0;width:${v / mx * 100}%;background:${col}"></i></div><span class="r">${fmtK(v)}</span></div>`;
+  const c0 = F.cfPrev || c, out = c0.cogs + c0.payroll + c0.opex + c0.invest, mx = Math.max(1, c0.in, out), bar = (l, v, col) => `<div class="dv"><span class="l">${l}</span><div class="bar"><i style="left:0;width:${v / mx * 100}%;background:${col}"></i></div><span class="r">${fmtK(v)}</span></div>`;
   const D = F.daily.slice(-30), W = 290, H = 70; let svg = '';
   if (D.length >= 2) { const mxv = Math.max(...D.map(d => d.cash), F.cash, 1) * 1.1, mnv = Math.min(0, ...D.map(d => d.cash), F.cash), X = i => 4 + i / (D.length - 1) * (W - 8), Y = v => H - 4 - (v - mnv) / (mxv - mnv) * (H - 8);
     svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:rgba(255,255,255,.04);border-radius:8px;margin-top:6px"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#ff7a7a" opacity=".5" stroke-dasharray="3 3"/><polyline fill="none" stroke="#7be0d0" stroke-width="2" points="${D.map((d, i) => X(i).toFixed(1) + ',' + Y(d.cash).toFixed(1)).join(' ')}"/></svg><div class="sm mut">Cash balance, last ${D.length} days (dashed line is zero)</div>`; }
-  return `<h3>💷 Cash · no money, no business</h3><div class="card"><div class="tiles" style="margin:0 0 6px"><div class="tile"><small>Cash in the bank</small><b class="${F.cash < 1500 ? 'bad' : ''}">${fmtK(F.cash)}</b><small>${st[0]} ${st[1]}</small></div><div class="tile"><small>Cash in 30 days (est.)</small><b class="${P.proj < 1000 ? 'bad' : ''}">${fmtK(P.proj)}</b><small>next payday in ${P.dToPay} days: about ${fmtK(P.payAmt)}</small></div></div>
-    <div class="sm mut" style="margin-bottom:4px">Customers pay you about 12 days after billing (${fmtK(P.ar)} still owed to you). Salaries leave in one lump on day 25 of each 30-day cycle, so cash dips at payday even when you are profitable. Cash below zero for 5 days means administration.</div>
-    <div class="sm" style="margin:6px 0 2px"><b>Cash flow this month</b></div>${bar('Collected from customers', c.in, '#7be07a')}${bar('Hardware &amp; payment costs', c.cogs, '#ffa860')}${bar('Salaries', c.payroll, '#ff8a6a')}${bar('Marketing, tech &amp; admin', c.opex, '#c28aff')}${bar('Investments &amp; one-offs', c.invest, '#7ab0ff')}
-    <div class="sm" style="margin-top:4px">Net cash flow <b class="${CSS_(c.in - out)}">${fmtKs(c.in - out)}</b> · EBITDA run-rate <b class="${CSS_(F.rate.ebitda)}">${fmtKs(F.rate.ebitda)}/mo</b>${F.rate.ebitda < 0 ? ` · runway ${run.toFixed(1)} months` : ''}</div>${svg}</div>`;
+  return `<h3>💷 Cash · no money, no business</h3><div class="card"><div class="tiles" style="margin:0 0 6px"><div class="tile"><small>Cash in the bank</small><b class="${F.cash < 1500 ? 'bad' : ''}">${fmtK(F.cash)}</b><small>${st[0]} ${st[1]}</small></div><div class="tile"><small>Cash in 30 days (est.)</small><b class="${P.proj < 1000 ? 'bad' : ''}">${fmtK(P.proj)}</b><small>salaries are paid every day: about ${fmtK(P.pay / 30)} a day</small></div></div>
+    <div class="sm mut" style="margin-bottom:4px">Customers pay about 4 days after billing (${fmtK(P.ar)} still owed to you). Salaries leave every day. Press C for a full breakdown of every cost. Cash below zero for 5 days means administration.</div>
+    <div class="sm" style="margin:6px 0 2px"><b>Cash flow yesterday</b></div>${bar("Collected from customers", c0.in, '#7be07a')}${bar('Hardware &amp; payment costs', c0.cogs, '#ffa860')}${bar('Salaries', c0.payroll, '#ff8a6a')}${bar('Marketing, tech &amp; admin', c0.opex, '#c28aff')}${bar('Investments &amp; one-offs', c0.invest, '#7ab0ff')}
+    <div class="sm" style="margin-top:4px">Net cash flow yesterday <b class="${CSS_(c0.in - out)}">${fmtKs(c0.in - out)}</b> · EBITDA run-rate <b class="${CSS_(F.rate.ebitda)}">${fmtKs(F.rate.ebitda)}/mo</b>${F.rate.ebitda < 0 ? ` · runway ${run.toFixed(1)} months` : ''}</div>${svg}</div>`;
 }
 function spendHTML() {
   const F = SIM.fin; const row = (id, ico, name, v, lo, hi, base, note) => `<div class="kbar"><span style="width:92px">${ico} ${name}</span><input type="range" min="${lo}" max="${hi}" value="${Math.round(v * 100)}" data-${id}="1" style="flex:1;accent-color:var(--ac)"><span style="width:104px;text-align:right">${Math.round(v * 100)}% · ${fmtK(base * v)}/mo</span></div><div class="sm mut" style="margin:-2px 0 6px 92px">${note}</div>`;

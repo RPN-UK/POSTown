@@ -153,13 +153,13 @@ handleHR = function () {
   _hrh();
 };
 const _mis = misconduct;
-misconduct = function (a, kind, v) { const inc = _mis(a, kind, v); if (inc && inc.sev >= 2) finOneOff(`Legal & HR costs — ${a.name}`, 8 * inc.sev); return inc; };
+misconduct = function (a, kind, v) { if (a.misCd && SIM.min < a.misCd) return null; const inc = _mis(a, kind, v); if (inc) a.misCd = SIM.min + 7 * 1440; if (inc && inc.sev >= 2) finOneOff(`Legal & HR costs — ${a.name}`, 4 * inc.sev); return inc; };
 
 // ----- finance -----
 const LEAD_FC = Object.values(SALARY).reduce((s, v) => s + v, 0) / 12 * FIN.oncost;
 const fmtK = v => { const s = v < 0 ? '−' : ''; v = Math.abs(v); return s + (v >= 1000 ? '£' + (v / 1000).toFixed(2) + 'm' : '£' + Math.round(v) + 'k'); };
 const fmtKs = v => (v > 0 ? '+' : '') + fmtK(v);
-function finAcc() { const z = () => ({ hw: 0, rec: 0, pay: 0, ef: 0 }); return { rev: z(), fc: z(), kEff: z(), sEff: z(), lead: 0, leadFc: 0, mkt: 0, mktFc: 0, tech: 0, wider: 0, ga: 0, oth: 0, one: 0 }; }
+function finAcc() { const z = () => Object.fromEntries(Object.keys(FIN.lines).map(k => [k, 0])); return { rev: z(), fc: z(), kEff: z(), sEff: z(), lead: 0, leadFc: 0, mkt: 0, mktFc: 0, tech: 0, wider: 0, ga: 0, oth: 0, one: 0 }; }
 function finInit() { SIM.fin = { month: 1, mStart: SIM.min, acc: finAcc(), hist: [], daily: [], cash: FIN.cash0, mkt: 1, ledger: [], lastDay: SIM.day(), rate: { rev: 0, gp: 0, opex: 0, ebitda: 0 }, low: false }; finTick(); }
 function finOneOff(label, amt) { const F = SIM.fin; if (!F) return; F.acc.one += amt; F.cash -= amt; F.ledger.unshift({ min: SIM.min, label, amt }); if (F.ledger.length > 40) F.ledger.pop(); }
 function finRates() {
@@ -183,7 +183,8 @@ function finTick() {
   // levers and cross-links between the drivers
   kpiAdd('brand', (F.mkt - 1) * .003); kpiAdd('pipeline', ((SIM.kpi.brand ?? 70) - 70) * .00004); kpiAdd('nps', ((SIM.kpi.product ?? 70) - 70) * .00003 + ((SIM.kpi.culture ?? 60) - 60) * .00002);
   if (SIM.day() !== F.lastDay) { F.lastDay = SIM.day(); if (window.autosave) autosave(); F.daily.push({ d: SIM.day() - 1, rev, fc: Object.values(FIN.lines).reduce((s, L) => s + L.fc, 0), ebitda: F.rate.ebitda, cash: F.cash }); if (F.daily.length > 90) F.daily.shift(); }
-  if (SIM.min - F.mStart >= FIN.month) { const S = finSum(A); F.hist.unshift({ month: F.month, ...S }); emit('work', S.ebitda >= S.febitda ? '📗' : '📕', `Month ${F.month} closed: revenue ${fmtK(S.rev)} (${(S.rev / S.fcRev * 100 - 100).toFixed(1)}% vs forecast), EBITDA ${fmtK(S.ebitda)} vs ${fmtK(S.febitda)} forecast`, [], null, { big: true }); boardReview(S); F.month++; F.mStart = SIM.min; F.acc = finAcc(); }
+  F.month = Math.floor((SIM.day() - 1) / 30) + 1; F.pn = F.pn || 1;
+  if (SIM.min - F.mStart >= FIN.period) { const S = finSum(A); F.hist.unshift({ month: F.pn, ...S }); if (F.hist.length > 60) F.hist.pop(); emit('work', S.ebitda >= S.febitda ? '📗' : '📕', `Day ${F.pn} summary: earned ${fmtK(S.rev)}, spent ${fmtK(S.rev - S.ebitda)}, EBITDA ${fmtKs(S.ebitda)} (forecast ${fmtKs(S.febitda)}). Cash ${fmtK(F.cash)}`, [], null, { big: false }); if (F.pn % 30 === 0) { const S30 = { ebitda: 0, febitda: 0, rev: 0, fcRev: 0 }; F.hist.slice(0, 30).forEach(h => { S30.ebitda += h.ebitda; S30.febitda += h.febitda; S30.rev += h.rev; S30.fcRev += h.fcRev; }); boardReview(S30); } F.pn++; F.mStart = SIM.min; F.acc = finAcc(); }
   if (F.cash < 1200 && !F.low) { F.low = true; emit('conflict', '💸', `Cash is down to ${fmtK(F.cash)} — the CFO is worried about runway`, ['dan'], null, { big: true }); } else if (F.cash > 1800) F.low = false;
 }
 const _stepKPI = SIM.stepKPI;

@@ -45,8 +45,8 @@ UI.renderFin = function (force) {
   const table = `<table class="ft"><tr><th></th><th>Forecast</th><th>Actual</th><th>Var</th><th>%</th></tr>${lines}${row('Total revenue', S.fcRev, S.rev, true, true)}${row('Gross profit', S.fgp, S.gp, true, true)}${row('Operating costs', opFc, opAct, false)}${row('EBITDA', S.febitda, S.ebitda, true, true)}</table>`;
   const gm = S.rev ? S.gp / S.rev * 100 : 0, fgm = S.fcRev ? S.fgp / S.fcRev * 100 : 0, em = S.rev ? S.ebitda / S.rev * 100 : 0;
   const runway = rt.ebitda < 0 ? `${Math.max(0, F.cash / -rt.ebitda).toFixed(1)} months runway` : 'cash generative';
-  const tiles = `<div class="tiles"><div class="tile"><small>Revenue MTD · day ${day.toFixed(1)} of 30</small><b>${fmtK(S.rev)}</b><small class="${cls(S.rev - S.fcRev)}">${fmtKs(S.rev - S.fcRev)} (${pc(S.rev, S.fcRev)}) vs forecast</small></div>
-    <div class="tile"><small>EBITDA MTD</small><b class="${cls(S.ebitda)}">${fmtK(S.ebitda)}</b><small>forecast ${fmtK(S.febitda)} · margin ${em.toFixed(1)}%</small></div>
+  const tiles = `<div class="tiles"><div class="tile"><small>Revenue today · ${Math.round(day * 24)}h in</small><b>${fmtK(S.rev)}</b><small class="${cls(S.rev - S.fcRev)}">${fmtKs(S.rev - S.fcRev)} (${pc(S.rev, S.fcRev)}) vs forecast</small></div>
+    <div class="tile"><small>EBITDA today</small><b class="${cls(S.ebitda)}">${fmtK(S.ebitda)}</b><small>forecast ${fmtK(S.febitda)} · margin ${em.toFixed(1)}%</small></div>
     <div class="tile"><small>Gross margin</small><b>${gm.toFixed(1)}%</b><small class="${cls(gm - fgm)}">forecast ${fgm.toFixed(1)}%</small></div>
     <div class="tile"><small>Cash</small><b class="${F.cash < 1200 ? 'bad' : ''}">${fmtK(F.cash)}</b><small>run-rate ${fmtKs(rt.ebitda)}/mo · ${runway}</small></div></div>`;
   // drivers
@@ -69,10 +69,10 @@ UI.renderFin = function (force) {
     const pl = (f, c, dash) => `<polyline fill="none" stroke="${c}" stroke-width="2" ${dash ? 'stroke-dasharray="4 3"' : ''} points="${D.map((d, i) => X(i).toFixed(1) + ',' + Y(f(d)).toFixed(1)).join(' ')}"/>`;
     chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:rgba(255,255,255,.04);border-radius:8px">${mnv < 0 ? `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" opacity=".2"/>` : ''}${pl(d => d.fc, '#9a96b0', true)}${pl(d => d.rev, '#7be0d0')}${pl(d => d.ebitda, '#ffa860')}</svg><div class="sm mut"><span style="color:#7be0d0">━</span> revenue run-rate <span style="color:#9a96b0">╍</span> forecast <span style="color:#ffa860">━</span> EBITDA run-rate (per month, by day)</div>`;
   }
-  const hist = F.hist.slice(0, 4).map(h => `<tr><td>Month ${h.month}</td><td>${fmtK(h.rev)}</td><td class="${cls(h.rev - h.fcRev)}">${pc(h.rev, h.fcRev)}</td><td class="${cls(h.ebitda - h.febitda)}">${fmtK(h.ebitda)}</td></tr>`).join('');
+  const hist = F.hist.slice(0, 4).map(h => `<tr><td>Day ${h.month}</td><td>${fmtK(h.rev)}</td><td class="${cls(h.rev - h.fcRev)}">${pc(h.rev, h.fcRev)}</td><td class="${cls(h.ebitda - h.febitda)}">${fmtK(h.ebitda)}</td></tr>`).join('');
   const ledger = F.ledger.slice(0, 8).map(l => `<div class="sm" style="margin:2px 0">• ${esc(l.label)} <b class="bad">−${fmtK(l.amt)}</b> <span class="mut">${fmtT(l.min)}</span></div>`).join('');
-  const html = `<div class="sm mut" style="margin-bottom:6px">Month ${F.month} · £ · all figures are illustrative.</div>${tiles}
-    ${cashHTML()}${window.initsHTML ? initsHTML() : ""}${bizHTML()}<h3>Month to date</h3>${table}
+  const html = `<div class="sm mut" style="margin-bottom:6px">Day ${SIM.day()} · £ · these are daily figures; "per month" labels are run-rates. All figures are illustrative.</div>${tiles}
+    ${cashHTML()}${window.initsHTML ? initsHTML() : ""}${bizHTML()}<h3>Today so far</h3>${table}
     ${spendHTML()}`;
   if (performance.now() - this.finLock < 1500) return; this.setHTML('fin', html, force);
 };
@@ -129,7 +129,7 @@ function payRow(a) {
 UI.renderInbox = function (force) {
   const G = SIM.gov, open = openDecisions(), done = SIM.decisions.filter(d => d.status !== 'open').slice(0, 8);
   const card = d => { const k = DK[d.kind], from = k.from ? SIM.byId[k.from(d.data)] : null, left = Math.max(0, Math.round((d.expires - SIM.min) / 60));
-    return `<div class="card" style="border-color:rgba(255,207,106,.45)"><div class="row"><b>${k.icon} ${esc(k.title(d.data))}</b></div><div class="sm mut">${esc(k.body(d.data))}${from ? ` · raised by ${from.name} (${from.role})` : ''} · ${left}h left</div>
+    return `<div class="card" style="border-color:rgba(255,207,106,.45)"><div class="row"><b>${k.icon} ${esc(k.title(d.data))}</b></div><div class="sm mut">${esc(k.body(d.data))}${from ? ` · raised by ${from.name} (${from.role})` : ''} · <b>${left >= 24 ? Math.floor(left / 24) + 'd ' : ''}${left % 24}h</b> left</div><div style="height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin:4px 0"><div style="height:100%;width:${clamp((d.expires - SIM.min) / Math.max(1, d.expires - d.min) * 100, 0, 100)}%;background:#ffd24a;border-radius:2px"></div></div>
       <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${k.opts(d.data).map((o, i) => `<button class="btn" style="text-align:left" data-dec="${d.id}" data-opt="${i}">${esc(o.label)}${o.hint ? `<br><small class="mut">${esc(o.hint)}</small>` : ''}</button>`).join('')}</div></div>`; };
   const hist = done.map(d => { const k = DK[d.kind]; return `<div class="sm" style="margin:3px 0">${d.status === 'done' ? '✅' : '⌛'} ${esc(k.title(d.data))}<br><span class="mut">→ ${esc(d.choice || '')}${d.result ? ' · ' + esc(d.result) : ''}</span></div>`; }).join('');
   const html = `<div class="sm mut" style="margin-bottom:8px">Your team brings you the calls only the CEO can make. Undecided items expire after a day, and indecision has a cost.</div>${this.orgMsg ? `<div class="card" style="border-color:#ff8a6a">${esc(this.orgMsg)}</div>` : ''}

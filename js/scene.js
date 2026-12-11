@@ -137,7 +137,7 @@ class TownScene extends Phaser.Scene {
     SIM.agents.forEach(a => { const v = this.vs(a); if (v.off) return; const d = Math.hypot(v.x - w.x, v.y - 22 - w.y); if (d < bd) { bd = d; best = a; } });
     if (best) UI.select(best.id); else UI.select(null);
   }
-  fitZ() { const c = this.cameras.main; return Math.max(.6, Math.min(c.width / WW, c.height / WH)); }
+  fitZ() { const c = this.cameras.main, a = c.width / WW, b = c.height / WH; return Math.max(.6, document.body.classList.contains("m") ? Math.max(a, b) : Math.min(a, b)); }
   applyViewport() {
     const W = this.scale.width, H = this.scale.height, i = this.insets, cam = this.cameras.main;
     cam.setViewport(i.l, i.t, Math.max(100, W - i.l - i.r), Math.max(100, H - i.t - i.b));

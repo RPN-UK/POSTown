@@ -1,7 +1,7 @@
 // ===== POStown core loop: cash -> customers -> ARPU =====
 // Start small. Win customers (sales + marketing), build more to sell (product + platform, costs cash and time),
 // earn more from each customer (ARPU, grown by CPO/CTO innovation), keep them (churn), and reinvest the cash.
-const CORE = { PUSH: 37, REF: .0008, SAT: 46, IDEA: .0012, PAYMAX: .8, AXMAX: 1.35 };
+const CORE = { PUSH: 39, REF: .0008, SAT: 46, IDEA: .0012, PAYMAX: .8, AXMAX: 1.35 };
 const PROD_LV = [['Retail & hospitality templates', 150, 6], ['Loyalty & gift cards', 300, 9], ['Multi-site & kitchen display', 550, 13], ['Open API & app marketplace', 900, 18], ['AI back-office assistant', 1400, 24]];
 const PLAT_LV = [['Reliability sprint', 120, 6, 'fewer outages'], ['Payments v2', 260, 9, 'payments attach grows faster'], ['Business-account rails', 480, 13, 'banking can launch'], ['Scale-out infrastructure', 800, 18, 'running costs per merchant fall 6%'], ['Fraud & risk engine', 1250, 24, 'fewer chargebacks, steadier payments']];
 const ROUNDS = [[10000, 500, 'Seed extension'], [15000, 1000, 'Series A'], [25000, 1800, 'Series B'], [40000, 3000, 'Series C']];
@@ -43,13 +43,13 @@ function coreMinute() {
   ['prod', 'plat'].forEach(tr => { const B = b.build[tr]; if (!B) return; const k = tr === 'prod' ? 'product' : 'platform', o = owner(k);
     B.left -= (.6 + (K[k] ?? 60) / 120) * (1 + staffFx().innov * 2) * (o && !o.gone ? Math.sqrt(skillOf(o)) * moraleF(o) : .5) * d; if (B.left <= 0) finishBuild(tr, B); });
   if (b.tl) b.pay += .0004 * b.tl * d; if (b.pay > CORE.PAYMAX) b.pay = CORE.PAYMAX;
-  const R = ROUNDS[b.rounds || 0]; if (R && m >= R[0]) { const RR = Math.round(R[1] * DF().round * cfoRound()); b.rounds++; F.cash += RR; F.ledger.unshift({ min: SIM.min, label: 'Investment: ' + R[2], amt: -RR }); addXP(150, R[2]);
+  const R = ROUNDS[b.rounds || 0]; if (R && m >= R[0]) { const RR = Math.round(R[1] * DF().round * cfoRound()); b.rounds++; if (window.fundingOffer) { fundingOffer(R, RR); return; } F.cash += RR; F.ledger.unshift({ min: SIM.min, label: 'Investment: ' + R[2], amt: -RR }); addXP(150, R[2]);
     toast('💰', `${R[2]}: +${fmtK(RR)}`, `Investors back POStown at ${R[0].toLocaleString('en-GB')} customers`, 'big'); emit('work', '💰', `${R[2]} closed: ${fmtK(R[1])} invested at ${R[0].toLocaleString('en-GB')} customers`, [], null, { big: true }); }
 }
 { const _om = orgMinute; orgMinute = function () { _om(); coreMinute(); }; }
 function startBuild(tr) {
   const b = SIM.biz, F = SIM.fin, L = tr === 'prod' ? PROD_LV : PLAT_LV, lv = tr === 'prod' ? b.pl : b.tl; if (b.build[tr]) return { ok: false, msg: 'A build is already under way' }; if (lv >= L.length) return { ok: false, msg: 'Fully built' };
-  const [n, c, days] = L[lv]; if (F.cash < c + 300) return { ok: false, msg: 'Not enough cash headroom' };
+  const [n, c, days] = L[lv]; if (F.cash < c + 200) return { ok: false, msg: 'Not enough cash headroom' };
   finOneOff((tr === 'prod' ? 'Product build: ' : 'Platform build: ') + n, c); b.build[tr] = { n, left: days, tot: days, lv: lv + 1 }; addXP(25, 'investing in the roadmap');
   toast(tr === 'prod' ? '🧩' : '⚙️', `Building: ${n}`, `−${fmtK(c)} · about ${days} days`); return { ok: true };
 }
@@ -83,7 +83,7 @@ function renameDialog(id) {
 TABS.forEach(t => { if (t[0] === 'cust') t[1] = '📈 Business'; if (t[0] === 'org') t[1] = '👥 Team'; }); { const i = TABS.findIndex(t => t[0] === 'people'); if (i >= 0) TABS.splice(i, 1); TABS.splice(TABS.findIndex(t => t[0] === 'org') + 1, 0, ['office', '🏗 Office']); } UI.tab = 'cust';
 custHTML = function () {
   const b = SIM.biz, F = SIM.fin, K = SIM.kpi, m = merchants(), a = arpuNow(), fl = flows(), P = b.fl || { add: 0, lost: 0, net: 0 }, sx = staffFx();
-  const net = fl.n ? fl.net : P.net, add = fl.n ? fl.add : P.add, lost = fl.n ? fl.ch : P.lost, mo = F.rate.ebitda, mk = F.mkt, can = c => F.cash >= c + 300, tm = teamMorale();
+  const net = fl.n ? fl.net : P.net, add = fl.n ? fl.add : P.add, lost = fl.n ? fl.ch : P.lost, mo = F.rate.ebitda, mk = F.mkt, can = c => F.cash >= c + 200, tm = teamMorale();
   const cls = v => v >= 0 ? 'up' : 'dn', n0 = v => Math.round(v).toLocaleString('en-GB'), ar = v => v >= 0 ? '▲' : '▼';
   const av = k => { const o = owner(k); return o ? `<img class="av" src="${o.def.portrait}" title="${esc(o.name)} · ${esc(o.role)}">` : ''; };
   const by = (...ks) => ks.reduce((s, k) => s + (sx.by[k] || 0), 0);

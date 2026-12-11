@@ -135,7 +135,7 @@ const CAMPS = [
 ];
 function launchCamp(id) {
   const b = B_(), C = CAMPS.find(x => x.id === id), F = SIM.fin; b.camp = (b.camp || []).filter(x => SIM.min < x.until); b.campCd = b.campCd || {};
-  if (b.camp.some(x => x.id === id)) return { ok: false, msg: 'Already running' }; if ((b.campCd[id] || 0) > SIM.min) return { ok: false, msg: `Cooling down for ${Math.ceil(((b.campCd[id] || 0) - SIM.min) / 1440)} more days` }; if (b.camp.length >= 2) return { ok: false, msg: 'Two campaigns at a time is the limit' }; if (F.cash < C.c + 300) return { ok: false, msg: 'Not enough cash headroom' };
+  if (b.camp.some(x => x.id === id)) return { ok: false, msg: 'Already running' }; if ((b.campCd[id] || 0) > SIM.min) return { ok: false, msg: `Cooling down for ${Math.ceil(((b.campCd[id] || 0) - SIM.min) / 1440)} more days` }; if (b.camp.length >= 2) return { ok: false, msg: 'Two campaigns at a time is the limit' }; if (F.cash < C.c + 200) return { ok: false, msg: 'Not enough cash headroom' };
   finOneOff('Campaign: ' + C.n, C.c); b.camp.push({ id, start: SIM.min, until: SIM.min + C.d * 1440, p: C.odds() }); b.campCd[id] = SIM.min + C.cd * 1440; C.start(); addXP(15, 'launched a campaign'); sfx('blip'); toast(C.ic, C.n + ' launched', `${C.d} days · ${oddsTag(C.odds())}`); return { ok: true };
 }
 function campTick() { const b = B_(); if (!b || !b.camp || !b.camp.length) return; b.camp.forEach(x => { if (!x.done && SIM.min >= x.until) { x.done = true; const C = CAMPS.find(c => c.id === x.id), r = C.end(x.p) || { t: '', ok: true };
@@ -159,7 +159,7 @@ function nowHTML() { const b = B_(); if (!b) return ''; const rows = [], dl = u 
 function campHTML() { const b = B_(); const act = (b.camp || []).filter(x => SIM.min < x.until); const cd = b.campCd || {};
   return `<div class="sm" style="margin:8px 0 4px"><b>🎲 Campaigns</b> <span class="mut">spend to surge, but results are rolled</span></div>` + CAMPS.map(C => { const a = act.find(x => x.id === C.id), left = (cd[C.id] || 0) - SIM.min, p = C.odds();
     if (a) return `<div class="camp on"><span class="ci">${C.ic}</span><div style="flex:1"><b>${C.n}</b><div class="bar"><i style="width:${(1 - (a.until - SIM.min) / (C.d * 1440)) * 100}%"></i></div></div><span class="sm mut">${((a.until - SIM.min) / 1440).toFixed(1)}d</span></div>`;
-    const dis = left > 0 || SIM.fin.cash < C.c + 300 || act.length >= 2; return `<div class="camp"><span class="ci">${C.ic}</span><div style="flex:1"><b>${C.n}</b><div class="sm mut">${oddsTag(p)} · ${C.d}d · ${esc(C.risk)}</div></div><button class="btn sm" data-camp="${C.id}" ${dis ? 'disabled' : ''}>${left > 0 ? Math.ceil(left / 1440) + 'd' : fmtK(C.c)}</button></div>`; }).join(''); }
+    const dis = left > 0 || SIM.fin.cash < C.c + 200 || act.length >= 2; return `<div class="camp"><span class="ci">${C.ic}</span><div style="flex:1"><b>${C.n}</b><div class="sm mut">${oddsTag(p)} · ${C.d}d · ${esc(C.risk)}</div></div><button class="btn sm" data-camp="${C.id}" ${dis ? 'disabled' : ''}>${left > 0 ? Math.ceil(left / 1440) + 'd' : fmtK(C.c)}</button></div>`; }).join(''); }
 
 // ---- underperformance: spot it, then choose
 function watchList() { return SIM.agents.filter(a => live(a) && (a.flags.watch || a.pip)); }
@@ -211,13 +211,13 @@ INCS.push(
 // ---- quick plays: cheap tactical levers with cooldowns
 const PLAYS = [
   { id: 'lead', ic: '☎️', n: 'Hot lead: call now', c: 10, cd: 2, h: 'Up to 250 new customers today', run: () => { const n = Math.round(120 + Math.random() * 160); bonusCust(n / merchants()); sfx('coin'); screenFx('win', 1200); return `Closed ${n} new customers.`; } },
-  { id: 'keep', ic: '🛟', n: 'Retention push', c: 15, cd: 4, h: 'Churn −0.8 pts for 5 days', run: () => { addMod('churn', -.8, 5, '🛟', 'Retention push'); return 'Churn is down for the next 5 days.'; } },
+  { id: 'keep', ic: '🛟', n: 'Retention push', c: 15, cd: 4, h: 'Churn −2.5 pts for 6 days', run: () => { addMod('churn', -2.5, 6, '🛟', 'Retention push'); return 'Churn is down for the next 6 days.'; } },
   { id: 'fix', ic: '🛠', n: 'Bug-fix sprint', c: 20, cd: 5, h: 'Platform +5, fewer outages', run: () => { kpiAdd('platform', 5); return 'The engineers cleared the backlog.'; } }
 ];
-function playPlay(id) { const b = B_(), P = PLAYS.find(x => x.id === id); b.playCd = b.playCd || {}; if ((b.playCd[id] || 0) > SIM.min) return toast('⏳', 'Cooling down', P.n, 'bad'); if (SIM.fin.cash < P.c + 300) return toast('⚠️', 'Not enough cash', '', 'bad');
+function playPlay(id) { const b = B_(), P = PLAYS.find(x => x.id === id); b.playCd = b.playCd || {}; if ((b.playCd[id] || 0) > SIM.min) return toast('⏳', 'Cooling down', P.n, 'bad'); if (SIM.fin.cash < P.c + 200) return toast('⚠️', 'Not enough cash', '', 'bad');
   finOneOff('Quick play: ' + P.n, P.c); b.playCd[id] = SIM.min + P.cd * 1440; const t = P.run(); toast(P.ic, P.n, t, 'big'); addXP(8, 'quick play'); }
 function playsHTML() { const b = B_(); b.playCd = b.playCd || {};
-  return `<div class="sm" style="margin:8px 0 4px"><b>⚡ Quick plays</b> <span class="mut">cheap, instant, short cooldown</span></div><div class="plays">${PLAYS.map(P => { const l = (b.playCd[P.id] || 0) - SIM.min, dis = l > 0 || SIM.fin.cash < P.c + 300; return `<button class="btn sm" data-play="${P.id}" ${dis ? 'disabled' : ''} title="${esc(P.h)}">${P.ic} ${P.n}<small>${l > 0 ? Math.ceil(l / 1440) + 'd cooldown' : fmtK(P.c) + ' · ' + P.h}</small></button>`; }).join('')}</div>`; }
+  return `<div class="sm" style="margin:8px 0 4px"><b>⚡ Quick plays</b> <span class="mut">cheap, instant, short cooldown</span></div><div class="plays">${PLAYS.map(P => { const l = (b.playCd[P.id] || 0) - SIM.min, dis = l > 0 || SIM.fin.cash < P.c + 200; return `<button class="btn sm" data-play="${P.id}" ${dis ? 'disabled' : ''} title="${esc(P.h)}">${P.ic} ${P.n}<small>${l > 0 ? Math.ceil(l / 1440) + 'd cooldown' : fmtK(P.c) + ' · ' + P.h}</small></button>`; }).join('')}</div>`; }
 { const _cH = campHTML; campHTML = function () { return _cH() + playsHTML(); }; }
 { const _bc2 = UI.bodyClick; UI.bodyClick = function (e) { const t = e.target.closest('[data-play]'); if (t) { playPlay(t.dataset.play); this.renderTab(true); return; } return _bc2.call(this, e); }; }
 

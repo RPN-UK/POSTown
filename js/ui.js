@@ -5,8 +5,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function titled(s) { SIM.agents.forEach(a => { s = s.replace(new RegExp('\\b' + a.name + '\\b(?! \\()'), `${a.name} (${a.role})`); }); return s; }
 const roleTag = a => `<span class="role">${esc(a.role)}</span>`;
 const CAT_COL = { sleep: '#4a5a9a', work: '#e0a040', social: '#ff7a9a', eat: '#8bd06a', leisure: '#6ab8e8', scheme: '#b05aff', conflict: '#ff5a4a', god: '#ffd24a' };
-const EV_TYPES = [['all', 'All'], ['conv', 'Chat'], ['god', 'Directive'], ['conflict', 'Conflict'], ['comp', 'Competitor'], ['kind', 'Kindness'], ['gossip', 'Gossip'], ['work', 'Work'], ['life', 'Life']];
-const TABS = [['feed', '📰 Feed'], ['people', '👥 Team'], ['perf', '🏆 Perf'], ['kpi', '🎯 KPIs'], ['diary', '📖 Diary'], ['gossip', '🗣 Gossip'], ['graph', '🕸 Graph'], ['god', '👑 CEO']];
+const EV_TYPES = [['all', 'All'], ['conv', 'Chat'], ['god', 'Directive'], ['conflict', 'Conflict'], ['comp', 'Competitor'], ['kind', 'Kindness'], ['work', 'Work'], ['life', 'Life']];
+const TABS = [['feed', '📰 Feed'], ['people', '👥 Team'], ['perf', '🏆 Perf'], ['kpi', '🎯 KPIs'], ['diary', '📖 Diary'], ['graph', '🕸 Graph'], ['god', '👑 CEO']];
 
 const UI = {
   directorOn: true, labelMode: 'all', tab: 'feed', evFilter: 'all', evAgent: 'all', diaryAgent: 'all', blockSel: null, markers: [], acc: { a: 0, b: 0, c: 0 }, gossipSel: null, godForm: { agent: 'ava', type: 'meet', target: 'raj', note: '', text: '', sid: 'churn', stext: '', sowner: 'auto' }, lastToast: 0, dirty: {},
@@ -87,7 +87,7 @@ const UI = {
   renderFeed(force) {
     const b = $('#tabbody'); const key = 'feed|' + this.evFilter + '|' + this.evAgent + '|' + (SIM.events[0] ? SIM.events[0].id : 0);
     if (!force && this._k === key) return; this._k = key;
-    const evs = SIM.events.filter(e => (this.evFilter === 'all' || e.type === this.evFilter) && (this.evAgent === 'all' || e.ids.includes(this.evAgent))).slice(0, 80);
+    const evs = SIM.events.filter(e => ((this.evFilter === 'all' && e.type !== 'conv') || e.type === this.evFilter) && (this.evAgent === 'all' || e.ids.includes(this.evAgent))).slice(0, 80);
     const st = b.scrollTop;
     b.innerHTML = `<div class="chips">${EV_TYPES.map(([k, l]) => `<span class="chip ${this.evFilter === k ? 'on' : ''}" data-f="${k}">${l}</span>`).join('')}</div><select data-fa="1" style="margin-bottom:8px">${this.agentOpts(this.evAgent, true)}</select>` +
       (evs.length ? evs.map(e => `<div class="ev" data-ev="${e.id}"><div class="i">${e.icon}</div><div class="x">${esc(titled(e.text))}<div class="t">Day ${Math.floor(e.min / 1440) + 1} · ${fmtT(e.min)}${SIM.min - e.min < 60 && SIM.snaps.length > 5 ? ` · <a data-rp="${e.id}" style="color:var(--ac2)">⏪ replay</a>` : ''}</div></div></div>`).join('') : '<p class="mut">Nothing yet — give the office a minute…</p>');
@@ -127,7 +127,7 @@ const UI = {
     const b = $('#tabbody'); const key = 'gossip|' + SIM.rumors.map(r => r.id + ':' + r.chain.length).join(','); if (!force && this._k === key) return; this._k = key;
     b.innerHTML = SIM.rumors.length ? SIM.rumors.map(r => { const ch = r.chain.map(i => `<span>${SIM.byId[i].name} · ${SHORT[i]}</span>`).join('<em>→</em>'); const all = r.known.size >= 7 ? '<em>→</em><span>whole office</span>' : ''; return `<div class="card" data-r="${r.id}" style="cursor:pointer;${this.gossipSel === r.id ? 'border-color:var(--ac)' : ''}"><div>${r.neg ? '😈' : '💬'} “${esc(r.text)}”</div><div class="chain">${ch}${all}</div><div class="mut sm">known by ${r.known.size}/8 · started ${fmtT(r.min)} · click to show on graph</div></div>`; }).join('') : '<p class="mut">No rumours yet.</p>';
   },
-  graphHTML() { return `<canvas id="gcv" width="296" height="296" style="width:100%;border-radius:10px;background:rgba(255,255,255,.04)"></canvas><p class="sm mut">Green = warm relationship, red = hostile. Click a rumour in the Gossip tab to trace its path in gold.</p>`; },
+  graphHTML() { return `<canvas id="gcv" width="296" height="296" style="width:100%;border-radius:10px;background:rgba(255,255,255,.04)"></canvas><p class="sm mut">Green = warm relationship, red = hostile.</p>`; },
   renderGod(force) {
     const b = $('#tabbody'); const f = this.godForm; const T = GOD_TYPES.find(x => x.id === f.type);
     const key = 'god|' + SIM.godTasks.map(g => g.id + g.status + g.steps.map(s => +s.done).join('')).join(',') + '|' + f.type + f.agent + f.target + '|' + SIM.hr.map(h => h.id + h.status).join(',') + '|' + SIM.strategies.map(s => s.id + s.status + Object.keys(s.responses).length + Math.round(SIM.kpi[s.kpi] ?? 0)).join(','); if (!force && this._k === key) return; this._k = key;

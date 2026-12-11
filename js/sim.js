@@ -96,7 +96,7 @@ const MOOD_COL = { frustrated: '#ff4a4a', stressed: '#ffa23a', low: '#5a7aff', e
 
 function newRumor(text, subject, source, kind, neg) {
   const r = { id: SIM.nextId++, text, subject, kind, neg: !!neg, chain: [source], min: SIM.min, known: new Set([source]) };
-  SIM.rumors.unshift(r); const s = SIM.byId[source]; if (s) s.knows.add(r.id); return r;
+  return r; // gossip removed: rumours are no longer stored or spread
 }
 function tellRumor(r, from, to) {
   if (r.known.has(to.id)) return false; r.known.add(to.id); to.knows.add(r.id); r.chain.push(to.id);
@@ -723,7 +723,7 @@ const STRATEGIES = [
 function parseStrategy(text) { const t = (text || '').toLowerCase(); return STRATEGIES.find(s => s.words.test(t)) || STRATEGIES[7]; }
 function issueStrategy(text, strategyId, ownerId) {
   const S0 = STRATEGIES.find(s => s.id === strategyId) || parseStrategy(text); const custom = text && text.trim() && text.trim() !== S0.label;
-  const st = { id: SIM.nextId++, text: custom ? text.trim() : S0.label, kpi: S0.kpi, min: SIM.min, due: SIM.min + 300, start: SIM.kpi[S0.kpi] ?? 60, status: 'active', responses: {}, owner: ownerId || (SIM.agents.find(a => a.kpiKey === S0.kpi) || {}).id };
+  const st = { id: SIM.nextId++, text: custom ? text.trim() : S0.label, kpi: S0.kpi, min: SIM.min, due: SIM.min + 200, start: SIM.kpi[S0.kpi] ?? 60, status: 'active', responses: {}, owner: ownerId || (SIM.agents.find(a => a.kpiKey === S0.kpi) || {}).id };
   SIM.strategies.unshift(st); const owner = SIM.byId[st.owner];
   emit('god', '👑', `CEO directive: “${st.text}” — owner ${owner ? owner.name + ' (' + owner.role + ')' : 'everyone'}`, owner ? [owner.id] : [], owner && !owner.offsite ? owner.pos : null, { big: true });
   SIM.agents.forEach(a => applyStrategy(a, st));

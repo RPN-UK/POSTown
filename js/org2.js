@@ -79,7 +79,7 @@ const DK = {
 };
 function addDecision(kind, data) {
   if (SIM.decisions.filter(d => d.status === 'open').length >= 6) return null; const k = DK[kind];
-  const d = { id: SIM.nextId++, kind, data, min: SIM.min, expires: SIM.min + 1440, status: 'open' }; SIM.decisions.unshift(d);
+  const d = { id: SIM.nextId++, kind, data, min: SIM.min, expires: SIM.min + 3 * 1440, status: 'open' }; SIM.decisions.unshift(d);
   emit('god', '📥', `Decision needed: ${k.title(data)}`, k.from ? [k.from(data)] : [], null, { big: true }); return d;
 }
 function decide(id, i) {

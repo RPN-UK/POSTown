@@ -23,7 +23,7 @@ const LEVERS = {
 const lv = (L, k) => typeof L[k] === 'function' ? L[k]() : L[k];
 function pullLever(id) {
   const L = LEVERS[id], b = SIM.biz, cost = lv(L, 'cost'); if (b.cd[id] > 0) return { ok: false, msg: `On cooldown for ${b.cd[id].toFixed(1)} more days` };
-  if (SIM.fin.cash < cost + 300) return { ok: false, msg: 'Not enough cash headroom' };
+  if (SIM.fin.cash < cost + 200) return { ok: false, msg: 'Not enough cash headroom' };
   finOneOff(lv(L, 'label'), cost); L.run(); b.cd[id] = L.cd; addXP(20, 'growth lever'); toast(L.icon, lv(L, 'label'), `−${fmtK(cost)} · ${lv(L, 'desc')}`); return { ok: true };
 }
 // ---- UI block (Goals + P&L)

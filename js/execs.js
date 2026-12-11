@@ -19,7 +19,7 @@ const ensureStars = a => { if (!a.def.hired && !a.stars) { a.stars = 3; a.skill 
 function addSkillXp(a, x) { ensureStars(a); a.skillXp += x; if (a.skillXp >= 100 && starsOf(a) < 5) { a.skillXp = 0; setStars(a, starsOf(a) + 1); } else if (a.skillXp > 100) a.skillXp = 100; }
 { const _adv = advanceProject; advanceProject = function (a, P) { const n0 = a.stats.projects; _adv(a, P); if (a.stats.projects > n0) addSkillXp(a, 6); }; }
 function coachExec(a) {
-  ensureStars(a); const s = starsOf(a); if (s >= 5) return 'Already at the top of their craft.'; const cost = 6 * (s + 1); if (SIM.fin.cash < cost + 300) return 'Not enough cash headroom.';
+  ensureStars(a); const s = starsOf(a); if (s >= 5) return 'Already at the top of their craft.'; const cost = 6 * (s + 1); if (SIM.fin.cash < cost + 200) return 'Not enough cash headroom.';
   if (SIM.min - (a.xCoach || -1e9) < 5 * 1440) return 'They are still absorbing the last coaching block.';
   finOneOff(`Executive coaching: ${a.name}`, cost); a.xCoach = SIM.min; addSkillXp(a, 38); eng(a, 4); mood(a, 'stress', -3); remember(a, 'The CEO invested in my development.', 4, 1); sfx('coin'); return `${a.name} gained a big chunk of experience.`;
 }
@@ -44,7 +44,7 @@ function execCand(id, tier) {
   if (beh.comp > .75) notes.push('⚔️ Fiercely competitive');
   return { cid: SIM.nextId++, name, look, traits: tr, beh, color: base.ring, stars: s, seen, ask: Math.round((SALARY[id] || 100) * STAR_PAY[s - 1] * rnd(.95, 1.06)), notes, checked: false, portrait: portraitFor(look) };
 }
-function startSearch(id, tier) { const v = vac()[id], T = TIERS[tier]; if (!v || v.tier) return 'Search already running.'; const fee = Math.round((SALARY[id] || 100) * T.pct); if (SIM.fin.cash < fee + 300) return 'Not enough cash headroom.';
+function startSearch(id, tier) { const v = vac()[id], T = TIERS[tier]; if (!v || v.tier) return 'Search already running.'; const fee = Math.round((SALARY[id] || 100) * T.pct); if (SIM.fin.cash < fee + 200) return 'Not enough cash headroom.';
   finOneOff(`${T.n} search: ${SIM.byId[id].role}`, fee); v.tier = tier; v.ready = SIM.min + T.days * 1440; v.short = null; sfx('blip'); return `${T.n} search started. About ${T.days} days.`; }
 function installExec(id, c) {
   const a = SIM.byId[id]; if (!a) return { ok: false }; if (!a.gone) return { ok: false, msg: 'The previous executive is still clearing their desk.' }; const base = baseOf(id);
