@@ -62,8 +62,8 @@ ACH.push(
 
 // ===== Role scorecards: top-3 KPIs for each person, month to date =====
 function mtd() { const F = SIM.fin, A = F.acc, S = finSum(A), day = Math.max(.25, Math.min(30, (SIM.min - F.mStart) / 1440)), K = SIM.kpi, b = SIM.biz;
-  const leads = Math.round(1200 * day / 30 * (K.brand / 100) * Math.sqrt(F.mkt)), conv = .22 * clamp(K.pipeline / 80, .5, 1.2), cust = Math.max(1, leads * conv);
-  return { F, A, S, day, K, b, leads, fcLeads: 1200 * day / 30, cac: FIN.mkt * F.mkt * 1000 / Math.max(1, 1200 * (K.brand / 100) * Math.sqrt(F.mkt) * conv), newM: b ? merchants() - (b.m0 ?? merchants()) : 0 }; }
+  const leads = Math.round(1200 * day / 30 * (K.brand / 100) * mktEff(F.mkt)), conv = .22 * clamp(K.pipeline / 80, .5, 1.2), cust = Math.max(1, leads * conv);
+  return { F, A, S, day, K, b, leads, fcLeads: 1200 * day / 30, cac: FIN.mkt * F.mkt * 1000 / Math.max(1, 1200 * (K.brand / 100) * mktEff(F.mkt) * conv), newM: b ? merchants() - (b.m0 ?? merchants()) : 0 }; }
 const pcs = v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%', rate = (v, g, w) => v >= g ? 2 : v >= w ? 1 : 0;
 const SCORE = {
   brand: [m => ({ l: 'Leads MTD', v: m.leads.toLocaleString('en-GB'), s: `plan ${Math.round(m.fcLeads).toLocaleString('en-GB')} · ${(m.leads / m.fcLeads * 100).toFixed(0)}%`, r: rate(m.leads / m.fcLeads, 1, .85) }),

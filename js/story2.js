@@ -46,7 +46,6 @@ function rivalsHTML() { const R = S2(), d = SIM.day(), top = SIM.comps.reduce((m
   return `<div class="sm mut" style="margin-bottom:6px">Take the initiative. Each rival can be targeted once every 12 days. Poaching and exposing take share from them; an alliance weakens the leader and boosts your sales.</div><div class="tiles4" style="grid-template-columns:1fr">${rows}</div>`; }
 POPS.rivals = { t: '🥊 Rivals', key: 'v', html: () => rivalsHTML() };
 { const dk = document.getElementById('pdock'); if (dk && !dk.querySelector('[data-pd=rivals]')) dk.insertAdjacentHTML('beforeend', '<button data-pd="rivals" title="Rivals (V)" aria-label="Rivals (V)">🥊</button>'); }
-document.addEventListener('click', e => { const b = e.target.closest('#pdock [data-pd=rivals]'); if (b) { e.stopPropagation(); if (pop && pop.id === 'rivals' && !popEl().hidden) closePop(); else openPop('rivals'); } }, true);
 
 // ---- 3. the last 30 days escalate
 const HB = [

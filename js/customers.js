@@ -2,7 +2,7 @@
 // Merchants still come from market share. This layer adds churn as a live force, tracks daily adds/churn, and shows who owns each step.
 const CHURN_BASE = 1.6;
 const priceNow = () => (typeof priceP === 'function' ? priceP() : 1);
-function churnM() { const K = SIM.kpi; return clamp(1.4 + (100 - K.nps) * .04 + Math.max(0, priceNow() - 1.1) * 5 - (typeof staffFx === 'function' ? staffFx().churn : 0), .6, 7); }
+function churnM() { const K = SIM.kpi; return clamp(1.4 + (100 - K.nps) * .04 + Math.max(0, priceNow() - 1) * 8 + Math.max(0, .9 - priceNow()) * 3 - (typeof staffFx === 'function' ? staffFx().churn : 0), 1, 7); }
 const owner = k => SIM.agents.find(a => a.kpiKey === k);
 const _isCu = initSim; initSim = function () { _isCu(); SIM.cu = { log: [], day: SIM.day(), m0: merchants(), t0: SIM.min }; };
 LEVERS.keep = { icon: '🛟', label: 'Retention push', cost: 70, cd: 4, desc: 'Account-manager calls and a fix-it sprint: NPS +2, churn falls', can: () => true, run: () => { kpiAdd('nps', 2); } };

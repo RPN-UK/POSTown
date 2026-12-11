@@ -29,7 +29,7 @@ const TSTEPS = [
   { id: 'hire', t: 'Make your first hire', h: 'Open Team (T) and hire someone to back up your execs.', sel: '#pdock [data-pd=team]', ok: () => SIM.agents.some(a => a.def.hired) },
   { id: 'mkt', t: 'Turn up marketing', h: 'Business tab: try ×1.3 to win more customers (costs more).', sel: '[data-cmkt="1.3"]', ok: () => SIM.fin.mkt > 1.05 },
   { id: 'build', t: 'Start a product build', h: 'Business tab, step 2: a build costs cash and time but sells more.', sel: '[data-up="prod"]', ok: () => !!(SIM.biz.build && (SIM.biz.build.prod || SIM.biz.build.plat)) || (SIM.biz.pl || 0) > 0 },
-  { id: 'play', t: 'Use a quick play', h: 'Hot lead (£10k) is instant. Plays have a cooldown.', sel: '[data-play=lead]', ok: () => Object.keys((SIM.biz.playCd) || {}).length > 0 },
+  { id: 'play', t: 'Use a quick play', h: 'Hot lead (£10k) is instant. Plays have a cooldown.', sel: '[data-qplay=lead]', ok: () => Object.keys((SIM.biz.playCd) || {}).length > 0 },
   { id: 'perf', t: 'Open Performance (P)', h: 'See where you rank. Your goal: pass the company above you.', sel: '#pdock [data-pd=perf]', ok: () => !!(SIM.biz.tour && SIM.biz.tour.sawPerf) },
   { id: 'mkt2', t: 'Open Market & Seasons (K)', h: 'Segments, the calendar, discounts and your milestone chain.', sel: '#pdock [data-pd=market]', ok: () => !!(SIM.biz.tour && SIM.biz.tour.sawMkt) },
   { id: 'rnd2', t: 'Visit the R&D Lab (R)', h: 'Sign off a feature to grow sales. Features cost cash and Focus.', sel: '#pdock [data-pd=rnd]', ok: () => !!(SIM.biz.tour && SIM.biz.tour.sawRnd) },

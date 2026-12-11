@@ -9,7 +9,7 @@ const fraudDay = p => { const pl = (SIM.kpi && SIM.kpi.platform) || 70, ctl = cl
 const priceLbl = p => '£' + (PRICE_BASE * p).toFixed(0) + '/mo';
 { const _fr = finRates; finRates = function () { const o = _fr(), m = revMult(priceP()); if (o.hw) o.hw.rev *= m; if (o.rec) o.rec.rev *= m; const pm = Math.pow(priceP(), .4); if (o.pay) o.pay.rev *= pm; if (o.ef) o.ef.rev *= pm; return o; }; }
 { const _om = orgMinute; orgMinute = function () { _om(); if (SIM.over || !SIM.pr || !SIM.fin) return; const p = priceP(), L = leadMult(p);
-    SIM.share += (L - 1) * .00007; kpiAdd('pipeline', (L - 1) * .0006);
+    kpiAdd('pipeline', (L - 1) * .0006);
     if (p > 1.15) kpiAdd('nps', -(p - 1.15) * .0007);
     if (p < .9) { kpiAdd("brand", -(.9 - p) * .0004); kpiAdd("nps", -(.9 - p) * .0012); }
     SIM.pr.fraudAcc += fraudDay(p) / 1440;

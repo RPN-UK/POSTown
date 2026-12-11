@@ -25,7 +25,7 @@ const FIND = [
 const RB = () => { const b = SIM.biz; if (!b.rnd) b.rnd = { live: {}, proj: [], debt: 0, appeal: {}, tested: {}, bonus: { a: 0, c: 0, k: 0, r: 0 }, find: null, diveCd: 0, refCd: 0, n: 0 }; return b.rnd; };
 const featOf = id => FEATS.find(f => f.id === id);
 const teamSk = () => { const m = SIM.byId.mia, r = SIM.byId.raj, L = [m, r].filter(a => a && live(a)); return L.length ? L.reduce((s, a) => s + (a.skill || 1), 0) / L.length : .8; };
-const slots = () => 2 + (SIM.byId.mia && SIM.byId.raj && live(SIM.byId.mia) && live(SIM.byId.raj) && teamSk() >= 1.18 ? 1 : 0);
+const slots = () => 2 + (SIM.byId.mia && SIM.byId.raj && live(SIM.byId.mia) && live(SIM.byId.raj) && teamSk() >= 1.18 ? 1 : 0) + ((SIM.biz && SIM.biz.rnd && SIM.biz.rnd.teams) || 0);
 const appealOf = id => { const R = RB(); if (R.appeal[id] === undefined) R.appeal[id] = +(.75 + Math.random() * .55).toFixed(2); return R.appeal[id]; };
 const appealTxt = v => v >= 1.12 ? ['🔥', 'High demand'] : v >= .9 ? ['👍', 'Decent demand'] : ['😐', 'Lukewarm'];
 function rndTot() { const R = RB(), T = { a: R.bonus.a, c: R.bonus.c, k: R.bonus.k, r: R.bonus.r, arpu: R.bonus.arpu || 0 }; Object.entries(R.live).forEach(([id, L]) => { const f = featOf(id); if (!f) return; Object.entries(f.fx).forEach(([k, v]) => { T[k] = (T[k] || 0) + v * L.mult; }); }); return T; }

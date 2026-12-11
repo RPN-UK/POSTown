@@ -1,7 +1,8 @@
 // ===== POStown core loop: cash -> customers -> ARPU =====
 // Start small. Win customers (sales + marketing), build more to sell (product + platform, costs cash and time),
 // earn more from each customer (ARPU, grown by CPO/CTO innovation), keep them (churn), and reinvest the cash.
-const CORE = { PUSH: 39, REF: .0008, SAT: 46, IDEA: .0012, PAYMAX: .8, AXMAX: 1.35 };
+const CORE = { PUSH: 39, REF: .0007, SAT: 46, IDEA: .0012, PAYMAX: .8, AXMAX: 1.35 };
+const mktEff = x => Math.pow(x, .4);
 const PROD_LV = [['Retail & hospitality templates', 150, 6], ['Loyalty & gift cards', 300, 9], ['Multi-site & kitchen display', 550, 13], ['Open API & app marketplace', 900, 18], ['AI back-office assistant', 1400, 24]];
 const PLAT_LV = [['Reliability sprint', 120, 6, 'fewer outages'], ['Payments v2', 260, 9, 'payments attach grows faster'], ['Business-account rails', 480, 13, 'banking can launch'], ['Scale-out infrastructure', 800, 18, 'running costs per merchant fall 6%'], ['Fraud & risk engine', 1250, 24, 'fewer chargebacks, steadier payments']];
 const ROUNDS = [[10000, 500, 'Seed extension'], [15000, 1000, 'Series A'], [25000, 1800, 'Series B'], [40000, 3000, 'Series C']];
@@ -35,7 +36,7 @@ const coreDef = () => ({ pl: 0, tl: 0, build: { prod: null, plat: null }, ax: 1,
 function coreMinute() {
   const b = SIM.biz, F = SIM.fin; if (!b || !F || SIM.over || !b.build) return; const K = SIM.kpi, d = 1 / 1440, m = merchants();
   const sat = Math.max(.3, 1 - SIM.share / CORE.SAT);
-  const push = CORE.PUSH * clamp((K.brand ?? 60) / 70, .4, 1.6) * clamp((K.pipeline ?? 60) / 70, .4, 1.6) * Math.sqrt(F.mkt || 1) * readiness() * sat * modF('push') * (b.luck || 1);
+  const push = CORE.PUSH * clamp((K.brand ?? 60) / 70, .4, 1.6) * clamp((K.pipeline ?? 60) / 70, .4, 1.6) * mktEff(F.mkt || 1) * leadMult(priceP()) * readiness() * sat * modF('push') * (b.luck || 1);
   const ref = m * CORE.REF * clamp(((K.nps ?? 60) - 35) / 45, 0, 1.5) * sat, lost = m * churnM() / 100 / 30, add = push + ref;
   b.fl = b.fl ? { add: b.fl.add + (add - b.fl.add) * .02, lost: b.fl.lost + (lost - b.fl.lost) * .02 } : { add, lost }; b.fl.net = b.fl.add - b.fl.lost;
   const dS = (add - lost) * d / b.market * 100; shareRaw(() => { SIM.share = Math.max(1, SIM.share + dS); });
@@ -122,7 +123,7 @@ custHTML = function () {
     h = `<span title="Cash in the bank">💷 <b>${fmtK(F.cash)}</b> <em class="${mo >= 0 ? 'up' : 'dn'}">${mo >= 0 ? '▲' : '▼'}${fmtK(Math.abs(mo))}/mo</em></span><span title="Customers and net change a day">👥 <b>${m.toLocaleString('en-GB')}</b> <em class="${net >= 0 ? 'up' : 'dn'}">${net >= 0 ? '▲' : '▼'}${Math.abs(Math.round(net))}/day</em></span><span title="Average revenue per customer per month">🏷 ARPU <b>£${arpuNow().tot.toFixed(0)}</b></span>${R ? `<span title="Next funding round">⭐ ${R[2]} at ${(R[0] / 1000)}k</span>` : ''}${typeof statusChips === 'function' ? statusChips() : ''}`; } catch (e) { return; } if (el._h !== h) { el.innerHTML = h; el._h = h; } }, 700); }
 
 // ---- tabs: five that matter, the rest under More
-{ const PRIM = ['cust', 'org', 'office', 'inbox', 'feed'], _init = UI.init;
+{ const PRIM = ['cust', 'inbox', 'org', 'office', 'fin', 'god', 'feed'], _init = UI.init;
   UI.init = function (sc) { _init.call(this, sc); const tabs = document.getElementById('tabs'), left = document.getElementById('left'); if (!tabs) return;
     tabs.querySelectorAll('button').forEach(b => { if (!PRIM.includes(b.dataset.t)) b.classList.add('sec'); }); const mb = document.createElement('button'); mb.id = 'bMore'; mb.innerHTML = '<i>⋯</i>More'; tabs.appendChild(mb);
     const more = document.createElement('div'); more.id = 'more'; more.innerHTML = [...tabs.querySelectorAll('button.sec')].map(b => `<button class="chip" data-mt="${b.dataset.t}">${b.innerHTML}</button>`).join(''); tabs.after(more);

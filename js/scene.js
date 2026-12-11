@@ -126,9 +126,9 @@ class TownScene extends Phaser.Scene {
     const cam = this.cameras.main; this.drag = null;
     this.input.on('pointerdown', p => { this.drag = { x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY, moved: false, over: p.event && p.event.target !== this.game.canvas }; });
     this.input.addPointer(1);
-    this.input.on('pointermove', p => { const p1 = this.input.pointer1, p2 = this.input.pointer2; if (p1 && p2 && p1.isDown && p2.isDown) { const d = Math.hypot(p1.x - p2.x, p1.y - p2.y); if (this.pinch0) this.zoomTarget = clamp(this.zoomTarget * d / this.pinch0, this.fitZ() * .98, 4); this.pinch0 = d; if (this.drag) this.drag.moved = true; SIM.followId = null; this.dir.until = this.time.now + 6000; return; } this.pinch0 = 0; if (!this.drag || !p.isDown) return; const dx = p.x - this.drag.x, dy = p.y - this.drag.y; if (Math.hypot(dx, dy) > (document.body.classList.contains('m') ? 12 : 5)) this.drag.moved = true; if (this.drag.moved) { cam.scrollX = this.drag.sx - dx / cam.zoom; cam.scrollY = this.drag.sy - dy / cam.zoom; SIM.followId = null; this.dir.until = this.time.now + 6000; window.UI && UI.followChanged(); } });
+    this.input.on('pointermove', p => { const p1 = this.input.pointer1, p2 = this.input.pointer2; if (p1 && p2 && p1.isDown && p2.isDown) { const d = Math.hypot(p1.x - p2.x, p1.y - p2.y); if (this.pinch0) this.zoomTarget = clamp(this.zoomTarget * d / this.pinch0, this.fitZ() * .98, 4); this.pinch0 = d; if (this.drag) this.drag.moved = true; SIM.followId = null; this.dir.until = this.time.now + 30000; return; } this.pinch0 = 0; if (!this.drag || !p.isDown) return; const dx = p.x - this.drag.x, dy = p.y - this.drag.y; if (Math.hypot(dx, dy) > (document.body.classList.contains('m') ? 12 : 5)) this.drag.moved = true; if (this.drag.moved) { cam.scrollX = this.drag.sx - dx / cam.zoom; cam.scrollY = this.drag.sy - dy / cam.zoom; this.camGoal = null; SIM.followId = null; this.dir.until = this.time.now + 30000; window.UI && UI.followChanged(); } });
     this.input.on('pointerup', p => { this.pinch0 = 0; if (!this.drag) return; if (!this.drag.moved) this.clickWorld(p); this.drag = null; });
-    this.input.on('wheel', (p, o, dx, dy) => { this.zoomTarget = clamp(this.zoomTarget * (dy > 0 ? .88 : 1.14), this.fitZ() * .98, 4); });
+    this.input.on('wheel', (p, o, dx, dy) => { const z0 = this.zoomTarget, z1 = clamp(z0 * (dy > 0 ? .88 : 1.14), this.fitZ() * .98, 4); this.zoomTarget = z1; if (dy < 0) { const wx = p.worldX, wy = p.worldY; this.camGoal = { x: wx - (p.x - cam.width / 2) / z1, y: wy - (p.y - cam.height / 2) / z1 }; SIM.followId = null; this.dir.until = this.time.now + 30000; } });
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
     this.input.keyboard.on('keydown', e => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; window.UI && UI.key(e); });
   }
@@ -187,8 +187,10 @@ class TownScene extends Phaser.Scene {
     cam.setZoom(lerp(cam.zoom, this.zoomTarget, 1 - Math.pow(.0005, dt)));
     if (this.camGoal) { const k = 1 - Math.pow(sel ? .0009 : .004, dt); const mp = cam.midPoint; cam.centerOn(lerp(mp.x, this.camGoal.x, k), lerp(mp.y, this.camGoal.y, k)); if (!sel && Math.hypot(mp.x - this.camGoal.x, mp.y - this.camGoal.y) < 1.5) this.camGoal = null; }
     const sp = 380 * dt / cam.zoom, K = this.keys; let kx = (K.D.isDown || K.RIGHT.isDown) - (K.A.isDown || K.LEFT.isDown), ky = (K.S.isDown || K.DOWN.isDown) - (K.W.isDown || K.UP.isDown);
-    if (kx || ky) { cam.scrollX += kx * sp; cam.scrollY += ky * sp; this.camGoal = null; SIM.followId = null; this.dir.until = time + 6000; }
-    { const vw = cam.width / cam.zoom, vh = cam.height / cam.zoom, mp = cam.midPoint; cam.centerOn(vw >= WW ? WW / 2 : clamp(mp.x, vw / 2, WW - vw / 2), vh >= WH ? WH / 2 : clamp(mp.y, vh / 2, WH - vh / 2)); }
+    if (kx || ky) { cam.scrollX += kx * sp; cam.scrollY += ky * sp; this.camGoal = null; SIM.followId = null; this.dir.until = time + 30000; }
+    { const z = cam.zoom, vw = cam.width / z, vh = cam.height / z, mp = cam.midPoint, mob = document.body.classList.contains('m'), PL = mob ? 0 : ((document.getElementById('left') || {}).offsetWidth || 0), PR = mob ? 0 : 56, PT = 46, PB = mob ? 0 : 40;
+      const minX = vw / 2 - PL / z, maxX = WW - vw / 2 + PR / z, minY = vh / 2 - PT / z, maxY = WH - vh / 2 + PB / z;
+      cam.centerOn(minX > maxX ? (minX + maxX) / 2 : clamp(mp.x, minX, maxX), minY > maxY ? (minY + maxY) / 2 : clamp(mp.y, minY, maxY)); }
     this.pips.forEach(p => { const a = SIM.byId[p.id]; const v = this.vs(a); p.cam.centerOn(v.x, v.y - 20); });
     // lighting & grading
     this.updateLighting(vm, dt);

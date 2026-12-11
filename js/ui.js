@@ -5,7 +5,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function titled(s) { SIM.agents.forEach(a => { s = s.replace(new RegExp('\\b' + a.name + '\\b(?! \\()'), `${a.name} (${a.role})`); }); return s; }
 const roleTag = a => `<span class="role">${esc(a.role)}</span>`;
 const CAT_COL = { sleep: '#4a5a9a', work: '#e0a040', social: '#ff7a9a', eat: '#8bd06a', leisure: '#6ab8e8', scheme: '#b05aff', conflict: '#ff5a4a', god: '#ffd24a' };
-const EV_TYPES = [['all', 'All'], ['conv', 'Chat'], ['god', 'Directive'], ['conflict', 'Conflict'], ['comp', 'Competitor'], ['kind', 'Kindness'], ['work', 'Work'], ['life', 'Life']];
+const EV_TYPES = [['all', 'All'], ['work', 'Work'], ['comp', 'Competitor'], ['conflict', 'People issues'], ['life', 'Life']];
 const TABS = [['feed', '📰 Feed'], ['people', '👥 Team'], ['perf', '🏆 Perf'], ['kpi', '🎯 KPIs'], ['diary', '📖 Diary'], ['graph', '🕸 Graph'], ['god', '👑 CEO']];
 
 const UI = {

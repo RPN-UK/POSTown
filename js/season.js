@@ -86,7 +86,6 @@ function marketHTML() { const m = MKS(), ns = nextSeason(), fOn = m.focus && SIM
 <div class="mk-h">🎩 Board</div><div class="sm mut"><span class="sm mut">confidence ${Math.round(SIM.gov.conf)}% · votes won ${m.board.won}, lost ${m.board.lost}. A proposal arrives each month in your Inbox.</span></div>`; }
 POPS.market = { t: '🌍 Market & Seasons', key: 'k', html: () => marketHTML() };
 { const dk = document.getElementById('pdock'); if (dk && !dk.querySelector('[data-pd=market]')) { dk.insertAdjacentHTML('beforeend', '<button data-pd="market" title="Market and Seasons (K)" aria-label="Market and Seasons (K)">🌍</button>'); } }
-document.addEventListener('click', e => { const b = e.target.closest('#pdock [data-pd=market]'); if (b) { e.stopPropagation(); if (pop && pop.id === 'market' && !popEl().hidden) closePop(); else openPop('market'); } }, true);
 
 // ---- calendar chip
 { const st = document.createElement('style'); st.textContent = `#schip{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:11;background:rgba(26,21,40,.9);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:3px 12px;font:11px "Segoe UI",system-ui,sans-serif;color:#f3ecff;cursor:pointer;white-space:nowrap}#schip.hot{border-color:#ffd24a;color:#ffd24a}body.m #schip{display:none}

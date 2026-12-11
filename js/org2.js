@@ -121,7 +121,7 @@ function orgDaily() {
   const foes = []; ppl.forEach(a => ppl.forEach(b => { if (a.id < b.id && rel(a, b).aff < -22 && rel(b, a).aff < -22) foes.push([a, b]); }));
   if (foes.length && !openDecisions().some(d => d.kind === 'dispute') && Math.random() < .5) { const [a, b] = pick(foes); addDecision('dispute', { a: a.id, b: b.id }); }
   if (!openDecisions().some(d => d.kind === 'budget') && Math.random() < .3) { const a = pick(ppl.filter(x => ['brand', 'pipeline', 'nps', 'product', 'platform'].includes(x.kpiKey))); if (a) addDecision('budget', { a: a.id, amt: pick([40, 60, 80, 100]), kpi: a.kpiKey }); }
-  if (SIM.fin.cash < 600 && (SIM.min - (SIM.flags.lastFund || -1e9)) > 1440 * 10 && !openDecisions().some(d => d.kind === 'funding')) { SIM.flags.lastFund = SIM.min; addDecision('funding', {}); }
+  if (SIM.fin.cash < 600 && (SIM.min - (SIM.flags.lastFund || -1e9)) > 1440 * 10 && !openDecisions().some(d => d.kind === 'funding')) { if (addDecision('funding', {})) SIM.flags.lastFund = SIM.min; }
 }
 function orgMinute() {
   if (!SIM.gov) return; expireDecisions(); const tod = SIM.tod();

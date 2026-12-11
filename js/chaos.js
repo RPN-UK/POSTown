@@ -210,16 +210,16 @@ INCS.push(
 
 // ---- quick plays: cheap tactical levers with cooldowns
 const PLAYS = [
-  { id: 'lead', ic: '☎️', n: 'Hot lead: call now', c: 10, cd: 2, h: 'Up to 250 new customers today', run: () => { const n = Math.round(120 + Math.random() * 160); bonusCust(n / merchants()); sfx('coin'); screenFx('win', 1200); return `Closed ${n} new customers.`; } },
+  { id: 'lead', ic: '☎️', n: 'Hot lead: call now', c: 20, cd: 3, h: 'About 80-180 new customers today', run: () => { const n = Math.round(80 + Math.random() * 100); bonusCust(n / merchants()); sfx('coin'); screenFx('win', 1200); return `Closed ${n} new customers.`; } },
   { id: 'keep', ic: '🛟', n: 'Retention push', c: 15, cd: 4, h: 'Churn −2.5 pts for 6 days', run: () => { addMod('churn', -2.5, 6, '🛟', 'Retention push'); return 'Churn is down for the next 6 days.'; } },
   { id: 'fix', ic: '🛠', n: 'Bug-fix sprint', c: 20, cd: 5, h: 'Platform +5, fewer outages', run: () => { kpiAdd('platform', 5); return 'The engineers cleared the backlog.'; } }
 ];
 function playPlay(id) { const b = B_(), P = PLAYS.find(x => x.id === id); b.playCd = b.playCd || {}; if ((b.playCd[id] || 0) > SIM.min) return toast('⏳', 'Cooling down', P.n, 'bad'); if (SIM.fin.cash < P.c + 200) return toast('⚠️', 'Not enough cash', '', 'bad');
   finOneOff('Quick play: ' + P.n, P.c); b.playCd[id] = SIM.min + P.cd * 1440; const t = P.run(); toast(P.ic, P.n, t, 'big'); addXP(8, 'quick play'); }
 function playsHTML() { const b = B_(); b.playCd = b.playCd || {};
-  return `<div class="sm" style="margin:8px 0 4px"><b>⚡ Quick plays</b> <span class="mut">cheap, instant, short cooldown</span></div><div class="plays">${PLAYS.map(P => { const l = (b.playCd[P.id] || 0) - SIM.min, dis = l > 0 || SIM.fin.cash < P.c + 200; return `<button class="btn sm" data-play="${P.id}" ${dis ? 'disabled' : ''} title="${esc(P.h)}">${P.ic} ${P.n}<small>${l > 0 ? Math.ceil(l / 1440) + 'd cooldown' : fmtK(P.c) + ' · ' + P.h}</small></button>`; }).join('')}</div>`; }
+  return `<div class="sm" style="margin:8px 0 4px"><b>⚡ Quick plays</b> <span class="mut">cheap, instant, short cooldown</span></div><div class="plays">${PLAYS.map(P => { const l = (b.playCd[P.id] || 0) - SIM.min, dis = l > 0 || SIM.fin.cash < P.c + 200; return `<button class="btn sm" data-qplay="${P.id}" ${dis ? 'disabled' : ''} title="${esc(P.h)}">${P.ic} ${P.n}<small>${l > 0 ? Math.ceil(l / 1440) + 'd cooldown' : fmtK(P.c) + ' · ' + P.h}</small></button>`; }).join('')}</div>`; }
 { const _cH = campHTML; campHTML = function () { return _cH() + playsHTML(); }; }
-{ const _bc2 = UI.bodyClick; UI.bodyClick = function (e) { const t = e.target.closest('[data-play]'); if (t) { playPlay(t.dataset.play); this.renderTab(true); return; } return _bc2.call(this, e); }; }
+{ const _bc2 = UI.bodyClick; UI.bodyClick = function (e) { const t = e.target.closest('[data-qplay]'); if (t) { playPlay(t.dataset.qplay); this.renderTab(true); return; } return _bc2.call(this, e); }; }
 
 // ---- end of run: win and exit summary, plus extra lines on game over
 function runStats() { const b = B_() || {}, g = SIM.gm || {}; return `<p class="sm" style="margin:0 0 14px;color:#9FC3FF">Day <b style="color:#fff">${SIM.day()}</b> · <b style="color:#fff">${merchants().toLocaleString('en-GB')}</b> merchants · ${SIM.share.toFixed(1)}% share · crises won ${b.incOk || 0}, lost ${b.incBad || 0} · ${Object.keys(g.ach || {}).length} achievements</p>`; }

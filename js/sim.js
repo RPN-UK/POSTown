@@ -792,7 +792,7 @@ SIM.stepKPI = function () {
   const dv = avg - 84, g = dv * (dv > 0 ? .000028 : .000008) * (.4 + Math.min(onsite, 10) / 8) * Math.max(.15, 1 - SIM.share / 42);
   SIM.share = Math.max(1, SIM.share + g * .2);
   const sumC = SIM.comps.reduce((s, c) => s + c.share, 0) || 1;
-  SIM.comps.forEach(c => { if (c.base === undefined) c.base = c.share; c.share += (c.base * (1 + .0015 * DIFF * SIM.day()) - c.share) * .00004; c.mom = (c.mom || 0) * .9995; if (g > 0) c.share -= g * .55 * c.share / sumC; const threat = clamp(SIM.share - c.share + 6, 0, 20); c.share = Math.max(3, c.share + .000006 + c.mom * .000002 + threat * .0000012 + (c.share > SIM.share ? .000004 : 0) + (SIM.share > c.share ? (SIM.share - c.share) * .0000015 : 0)); });
+  SIM.comps.forEach(c => { if (c.base === undefined) c.base = c.share; c.share += (c.base * (1 + .0015 * DIFF * SIM.day()) - c.share) * .00004; c.mom = (c.mom || 0) * .9995; if (g > 0) c.share -= g * .55 * c.share / sumC; const threat = clamp(SIM.share - c.share + 6, 0, 20); c.share = Math.max(3, c.share + .000006 + c.mom * .000002 + threat * .0000012 + (c.share > SIM.share ? .000004 : 0) + (SIM.share > c.share ? (SIM.share - c.share) * (SIM.share - SIM.rival > 3 ? .000003 : .0000015) : 0)); });
   { const tot = SIM.share + SIM.comps.reduce((s, c) => s + c.share, 0); if (tot > 96) { const f = 96 / tot; SIM.comps.forEach(c => c.share *= f); SIM.share *= f; } }
   SIM.rival = Math.max(...SIM.comps.map(c => c.share)); SIM.rank = 1 + SIM.comps.filter(c => c.share > SIM.share).length;
   // #1 only counts once it is held: 30 days with a clear lead
