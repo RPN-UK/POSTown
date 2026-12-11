@@ -152,7 +152,7 @@ UI.boardHTML = function () {
 }
 setInterval(() => { const b = document.querySelector('#tabs [data-t=inbox]'); if (b && SIM.decisions) b.dataset.n = openDecisions().length; }, 700);
 $('#svNow').onclick = () => { $('#svInfo').textContent = autosave() ? `Saved at Day ${SIM.day()} ${fmtT(SIM.min)}.` : 'Could not save (browser storage is blocked).'; };
-$('#svNew').onclick = () => { if (!$('#svNew').dataset.sure) { $('#svNew').dataset.sure = 1; $('#svNew').textContent = '⚠ Click again to wipe the saved company'; return; } window.noSave = true; localStorage.removeItem(SAVE_KEY); location.reload(); };
+$('#svNew').onclick = () => { if (!$('#svNew').dataset.sure) { $('#svNew').dataset.sure = 1; $('#svNew').textContent = '⚠ Click again to restart from day 1'; return; } window.noSave = true; localStorage.removeItem(SAVE_KEY); location.reload(); };
 
 // ----- live diary tab -----
 Object.assign(UI, { diaryKind: 'all' });
