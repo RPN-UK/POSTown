@@ -326,3 +326,19 @@ const compCost = () => (typeof merchants === 'function' && SIM.biz ? Math.max(0,
   document.head.appendChild(st);
   setInterval(() => { try { const p = document.getElementById('pop'), open = !!p && !p.hidden && getComputedStyle(p).display !== 'none'; document.body.classList.toggle('popopen', open); } catch (e) { } }, 250);
   document.addEventListener('click', e => { if (document.body.classList.contains('popopen') && e.target.closest && e.target.closest('#inc')) { e.stopPropagation(); closePop(); } }, true); }
+
+// ---- mobile polish: compact headline strip, no tour card over the map, taller bottom tab bar
+{ const st = document.createElement('style'); st.textContent = `
+body.m{--shh:92px}
+body.m #kbar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;left:0;right:0;top:68px;max-width:100vw;transform:none;border-radius:0;border-width:0 0 1px 0;overflow:hidden}
+body.m #kbar .kt{min-width:0!important;padding:2px 4px;border-radius:6px}
+body.m #kbar .kv{font-size:13px}body.m #kbar .kl{font-size:7.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.m #kbar .kd{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.m #kbar .kn{grid-column:1/-1;flex-basis:auto;font-size:10px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.m #tour{display:none!important}
+body.m #shh{height:26px}
+body.m #tabs button{min-height:52px;padding-bottom:6px}
+body.m #fchip,body.m #mchip,body.m #schip{display:none}
+body.m #caption{top:128px}body.m #toast{top:auto;bottom:calc(var(--shh) + 8px)}body.m #inc{top:132px}
+`; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.textContent = 'body.m #toast{bottom:calc(var(--shh) + 66px)!important;top:auto!important;left:8px!important;right:8px!important;transform:none!important;max-width:none!important;width:auto}body.m #ach{left:8px!important;right:8px!important;width:auto!important;bottom:calc(var(--shh) + 124px)!important;top:auto!important}body.m #ach .at:nth-child(n+2){display:none}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.textContent = '@media (orientation:landscape){body.m.sh1 #kbar,body.m.sh2 #kbar,body.m.rsel #kbar{right:46vw}body.m #pdock{left:8px!important;right:auto!important;bottom:8px!important;top:auto!important}body.m.sh0 #pdock{bottom:calc(var(--shh) + 8px)!important}body.m #kbar .kv{font-size:12px}body.m #toast{left:8px!important;right:auto!important;width:48vw!important;bottom:60px!important}}'; document.head.appendChild(st); }

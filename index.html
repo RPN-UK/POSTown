@@ -264,13 +264,51 @@ body.m #speed .btn[data-s="2"] { display: none; } body.m #speed .btn { padding: 
 <script src="js/mobile.js"></script>
 <script src="js/team.js"></script>
 <div id="owner">© 2026 Richard Pell-Nolan · POStown</div>
-<div id="welcome" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(13,34,62,.88);align-items:center;justify-content:center"><div style="background:#0D223E;border:1px solid #3D9BE9;border-radius:14px;max-width:480px;padding:26px 28px;color:#C7D6EE;font:14px/1.5 Poppins,'Segoe UI',system-ui,sans-serif">
-<span class="pl big"><svg class="pi" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="14" height="3" fill="#ff7a5a"/><rect x="1" y="1" width="3" height="3" fill="#fff"/><rect x="7" y="1" width="3" height="3" fill="#fff"/><rect x="13" y="1" width="2" height="3" fill="#fff"/><rect x="2" y="4" width="12" height="1" fill="#c9503a"/><rect x="3" y="6" width="10" height="4" fill="#1a2a44"/><rect x="4" y="7" width="8" height="2" fill="#7be0d0"/><rect x="2" y="11" width="12" height="4" fill="#2fb8a4"/><rect x="3" y="12" width="2" height="1" fill="#fff"/><rect x="7" y="12" width="2" height="1" fill="#fff"/><rect x="11" y="12" width="2" height="1" fill="#fff"/><rect x="3" y="14" width="2" height="1" fill="#fff"/><rect x="7" y="14" width="2" height="1" fill="#fff"/><rect x="11" y="14" width="2" height="1" fill="#ffd24a"/></svg><span>POS<i>town</i></span></span><h2 style="color:#fff;margin:14px 0 4px;font-weight:600">Welcome to POStown</h2>
-<p style="margin:0 0 10px">You’re the CEO. You start small: a challenger with eight AI executives and a modest bank balance. Grow cash, customers and what each customer pays, and reinvest to become the biggest POS platform in the world. <b style="color:#fff">Hold #1 for 30 days</b> while seven rivals fight back.</p>
-<ul style="margin:0 0 12px;padding-left:18px"><li><b style="color:#fff">Four numbers matter:</b> customers, revenue per customer, revenue a month and cash in the bank. They sit in the strip at the top of the map.</li><li><b style="color:#fff">📥 Inbox</b>: the calls only you can make. <b style="color:#fff">👥 Team</b> and <b style="color:#fff">🏗 Office</b>: hire, manage, keep people happy.</li><li>Press <b style="color:#fff">C</b> for where the money goes and <b style="color:#fff">H</b> for how it all works.</li></ul>
-<p class="sm" style="margin:0 0 14px;color:#9FC3FF">Your company autosaves in this browser. Use 1×/2×/4×/8× to speed time up.</p>
-<button id="wgo" style="background:#0143C5;color:#fff;border:0;border-radius:8px;padding:9px 20px;font:600 14px Poppins,'Segoe UI',system-ui,sans-serif;cursor:pointer">Start playing</button></div></div>
-<script>(function(){var w=document.getElementById('welcome'),k='pt_welcome_v1',seen=false;try{var s=JSON.parse(localStorage.getItem('pt_save_v2')||'null');seen=!!(s&&s.biz&&s.biz.teamDone)}catch(e){}if(!seen){w.style.display='flex';if(window.UI&&0){}}document.getElementById('wgo').onclick=function(){w.style.display='none';try{localStorage.setItem(k,1)}catch(e){}};})();</script>
+<div id="welcome" style="display:none;position:fixed;inset:0;z-index:50;background:#120f24;align-items:center;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch">
+<div class="wl-box">
+<canvas id="wcv" width="240" height="96" aria-hidden="true"></canvas>
+<div class="wl-logo"><svg class="pi" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="14" height="3" fill="#ff7a5a"/><rect x="1" y="1" width="3" height="3" fill="#fff"/><rect x="7" y="1" width="3" height="3" fill="#fff"/><rect x="13" y="1" width="2" height="3" fill="#fff"/><rect x="2" y="4" width="12" height="1" fill="#c9503a"/><rect x="3" y="6" width="10" height="4" fill="#1a2a44"/><rect x="4" y="7" width="8" height="2" fill="#7be0d0"/><rect x="2" y="11" width="12" height="4" fill="#2fb8a4"/><rect x="3" y="12" width="2" height="1" fill="#fff"/><rect x="7" y="12" width="2" height="1" fill="#fff"/><rect x="11" y="12" width="2" height="1" fill="#fff"/><rect x="3" y="14" width="2" height="1" fill="#fff"/><rect x="7" y="14" width="2" height="1" fill="#fff"/><rect x="11" y="14" width="2" height="1" fill="#ffd24a"/></svg><span>POS<i>town</i></span></div>
+<p class="wl-tag">You run a small challenger in the point-of-sale business. Beat seven rivals and become the biggest POS platform in the world.</p>
+<ul class="wl-pts"><li><b>Four numbers matter:</b> customers, revenue per customer, revenue a month and cash. They sit at the top of the map.</li><li><b>You decide:</b> hire your team, answer the Inbox, pull the levers. Every run tells a different story.</li></ul>
+<button id="wgo" class="wl-go">▶ Start game</button>
+<div class="wl-sub"><button id="wnew" type="button" style="display:none">Start a new company</button><span class="mut">Autosaves in this browser · works on phone and desktop</span></div>
+</div></div>
+<style>
+#welcome .wl-box{width:min(620px,94vw);margin:auto;padding:12px 0 24px;text-align:center;font:14px/1.5 'Segoe UI',system-ui,sans-serif;color:#d4cdea}
+#wcv{width:100%;height:auto;aspect-ratio:240/96;image-rendering:pixelated;border-radius:14px;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 40px rgba(0,0,0,.5);display:block}
+.wl-logo{display:inline-flex;align-items:center;gap:12px;margin:16px 0 4px;font:700 clamp(30px,8vw,46px) 'Pixelify Sans',monospace;color:#fff;letter-spacing:2px}.wl-logo .pi{width:clamp(36px,9vw,52px);height:clamp(36px,9vw,52px);image-rendering:pixelated}.wl-logo i{font-style:normal;color:#7be0d0}
+.wl-tag{margin:6px auto 12px;max-width:34em;font-size:15px;color:#fff}
+.wl-pts{list-style:none;margin:0 auto 18px;padding:0;max-width:36em;text-align:left;font-size:13px;color:#b8b0d4}.wl-pts li{padding:5px 10px;margin:4px 0;border-radius:8px;background:rgba(255,255,255,.05)}.wl-pts b{color:#fff}
+.wl-go{background:#ffcf6a;color:#2a2030;border:0;border-radius:12px;padding:14px 38px;font:700 18px 'Pixelify Sans','Segoe UI',monospace;letter-spacing:1px;cursor:pointer;min-height:52px;box-shadow:0 6px 0 #b8892f,0 10px 24px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}.wl-go:hover{filter:brightness(1.06)}.wl-go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8892f}
+.wl-sub{margin-top:18px;font-size:11.5px;display:flex;flex-direction:column;gap:8px;align-items:center}.wl-sub button{background:none;border:1px solid rgba(255,255,255,.25);color:#d4cdea;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-size:12px;min-height:40px}.wl-sub .mut{color:#8d86a8}@media(max-width:820px),(pointer:coarse){.wl-keys{display:none}}@media(max-height:480px){#wcv{width:auto;max-height:30vh;margin:0 auto}.wl-pts{display:none}.wl-logo{margin:8px 0 0}.wl-tag{margin:4px auto 8px;font-size:13px}.wl-go{padding:10px 30px;min-height:44px}.wl-sub{margin-top:10px}}
+</style>
+<script>(function(){
+var w=document.getElementById('welcome'),go=document.getElementById('wgo'),nw=document.getElementById('wnew'),cv=document.getElementById('wcv'),saved=false;
+try{var s=JSON.parse(localStorage.getItem('pt_save_v2')||'null');saved=!!(s&&s.biz&&s.biz.teamDone)}catch(e){}
+w.style.display='flex'; if(saved){go.textContent='▶ Continue';nw.style.display='inline-block';}
+// pixel skyline at night
+var c=cv.getContext('2d'),W=240,H=96,t=0,raf=0,rnd=function(a){return (Math.sin(a*91.7)*43758.5453)%1},stars=[],cars=[{x:20,y:84,v:.6,c:'#ff7a5a'},{x:150,y:88,v:-.45,c:'#7be0d0'},{x:210,y:84,v:.35,c:'#ffd24a'}];
+for(var i=0;i<40;i++)stars.push([Math.abs(rnd(i+1))*W|0,Math.abs(rnd(i+7))*44|0,Math.abs(rnd(i+3))*6]);
+var B=[[14,34,38,'#2a2f5a','HQ'],[66,22,46,'#33406e','ENG'],[124,40,34,'#3a2f5a','SALES'],[170,28,40,'#2c3a66','']],
+trees=[8,60,118,164,226];
+function px(x,y,w2,h,col){c.fillStyle=col;c.fillRect(x|0,y|0,w2,h)}
+function draw(){t+=1;
+ var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0e0b22');g.addColorStop(.6,'#3a2457');g.addColorStop(1,'#6b3a6a');c.fillStyle=g;c.fillRect(0,0,W,H);
+ stars.forEach(function(s){var a=.4+.6*Math.abs(Math.sin(t/20+s[2]));c.globalAlpha=a;px(s[0],s[1],1,1,'#fff')});c.globalAlpha=1;
+ px(198,10,9,9,'#ffe9a8');px(201,8,5,1,'#ffe9a8');px(201,19,5,1,'#ffe9a8');px(196,12,1,5,'#ffe9a8');px(207,12,1,5,'#ffe9a8');
+ B.forEach(function(b,bi){var x=b[0],h=b[1],w2=b[2],y=78-h;px(x,y,w2,h,b[3]);px(x,y,w2,2,'#ffffff22');px(x+w2/2-2,y-4,4,4,b[3]);
+  for(var r=0;r<Math.floor(h/7);r++)for(var q=0;q<Math.floor(w2/7);q++){var on=Math.sin((t/90)+(r*7+q*3+bi*5))>-.35;px(x+3+q*7,y+4+r*7,3,4,on?'#ffd86a':'#1b1b3a')}
+  px(x+w2/2-3,72,6,6,'#7be0d0')});
+ px(0,78,W,18,'#231c3a');px(0,86,W,1,'#ffffff18');for(var d=0;d<W;d+=12)px(d+((t/2)%12),89,5,1,'#ffffff30');
+ trees.forEach(function(x){px(x+2,70,2,8,'#4a3320');px(x,64,6,8,'#2f7a52');px(x+1,61,4,4,'#3f9a66')});
+ cars.forEach(function(k){k.x+=k.v;if(k.x>W+10)k.x=-12;if(k.x<-12)k.x=W+10;px(k.x,k.y,10,4,k.c);px(k.x+2,k.y-2,6,2,k.c);px(k.x+1,k.y+3,2,2,'#111');px(k.x+7,k.y+3,2,2,'#111');px(k.v>0?k.x+10:k.x-1,k.y+1,1,2,'#fff7c0')});
+}
+var last=0;function loop(ts){if(w.style.display==='none')return;if(ts-last>70){last=ts;draw()}raf=requestAnimationFrame(loop)}draw();raf=requestAnimationFrame(loop);
+// nothing moves behind the title screen
+var hold=setInterval(function(){if(w.style.display==='none'){clearInterval(hold);return}try{if(typeof UI!=='undefined'&&UI.setSpeed&&typeof SIM!=='undefined'&&SIM.biz&&!SIM.paused){UI.setSpeed(0)}}catch(e){}},250);
+go.onclick=function(){w.style.display='none';clearInterval(hold);cancelAnimationFrame(raf);try{localStorage.setItem('pt_welcome_v1',1)}catch(e){}try{if(saved&&typeof UI!=='undefined'&&UI.setSpeed)UI.setSpeed(UI.lastSpeed||1)}catch(e){}};
+nw.onclick=function(){if(confirm('Start a new company? Your saved game will be deleted.')){try{hardReset()}catch(e){try{localStorage.removeItem('pt_save_v2');localStorage.removeItem('pt_save_v1')}catch(x){}}location.reload()}};
+})();</script>
 <script src="js/main.js"></script>
 </body>
 </html>

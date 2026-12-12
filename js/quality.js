@@ -22,7 +22,7 @@ setInterval(labelIcons, 3000);
 
 // ---- clearer wording and a glossary
 { const _c = custHTML; custHTML = function () { let h = _c(); try { h = h.replace('🏷 ARPU', '🏷 <abbr title="Average revenue per customer per month">ARPU</abbr>').replace('Customers</small>', 'Customers</small>'); } catch (e) { } return h; }; }
-window.addEventListener('load', () => { const w = document.getElementById('welcome'), btn = w && w.querySelector('#wgo'); if (btn) btn.insertAdjacentHTML('beforebegin', `<div style="margin:0 0 12px;color:#C7D6EE;font-size:12px">Keys: <b>P</b> performance · <b>T</b> team · <b>O</b> office · <b>G</b> goals · <b>R</b> R&amp;D lab · <b>K</b> market &amp; seasons · <b>M</b> mute · <b>Space</b> pause. The buttons down the right edge do the same.</div>`); });
+window.addEventListener('load', () => { const w = document.getElementById('welcome'), btn = w && w.querySelector('#wgo'); if (btn) btn.insertAdjacentHTML('beforebegin', `<div class="wl-keys" style="margin:0 0 12px;color:#C7D6EE;font-size:12px">Keys: <b>P</b> performance · <b>T</b> team · <b>O</b> office · <b>G</b> goals · <b>R</b> R&amp;D lab · <b>K</b> market &amp; seasons · <b>M</b> mute · <b>Space</b> pause. The buttons down the right edge do the same.</div>`); });
 
 // ---- the first-day tour
 const TSTEPS = [

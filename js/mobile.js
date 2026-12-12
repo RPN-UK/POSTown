@@ -24,7 +24,7 @@
       const m = isM(); B.classList.toggle('m', m); menu.style.display = m ? 'inline-flex' : 'none'; if (!m) { top.classList.remove('mo'); B.classList.remove('sh0', 'sh1', 'sh2', 'rsel'); return _layout.call(this); }
       if (!/sh[012]/.test(B.className)) B.classList.add('sh' + st);
       const sel = !!SIM.selected; B.classList.toggle('rsel', sel); document.getElementById('right').style.display = sel ? 'block' : 'none';
-      const vh = innerHeight, land = innerWidth > innerHeight; let bot = st === 0 ? 68 : Math.round(vh * .46); if (sel) bot = Math.round(vh * .54);
+      const vh = innerHeight, land = innerWidth > innerHeight; let bot = st === 0 ? 92 : Math.round(vh * .46); if (sel) bot = Math.round(vh * .54);
       if (land && (st > 0 || sel)) this.sc.setInsets(0, Math.round(innerWidth * .46), 94, 0); else this.sc.setInsets(0, 0, 94, bot);
       this.pipsChanged(); };
     window.addEventListener('resize', () => UI.layout()); window.addEventListener('orientationchange', () => setTimeout(() => UI.layout(), 250));
