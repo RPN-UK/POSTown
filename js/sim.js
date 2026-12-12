@@ -784,7 +784,7 @@ function minuteTick(a) {
 }
 // The mission is a real contest: KPIs decay harder as months pass and as we grow, share is zero-sum, and rivals hit back.
 let DIFF = 1; try { DIFF = +localStorage.getItem("pt_diff") || 1; } catch (e) { }
-const hardness = () => DIFF * (1 + .04 * ((SIM.fin ? SIM.fin.month : 1) - 1) + Math.max(0, SIM.share - 21) * .05);
+const hardness = () => DIFF * (1 + .033 * ((SIM.fin ? SIM.fin.month : 1) - 1) + Math.max(0, SIM.share - 21) * .05);
 SIM.stepKPI = function () {
   const hard = hardness(); Object.keys(KPI_DEF).forEach(k => { SIM.kpi[k] = clamp((SIM.kpi[k] ?? 60) - .0049 * hard, 5, 100); });
   const avg = Object.values(SIM.kpi).reduce((s, v) => s + v, 0) / Object.keys(KPI_DEF).length; SIM.avg = avg;
@@ -792,7 +792,7 @@ SIM.stepKPI = function () {
   const dv = avg - 84, g = dv * (dv > 0 ? .000028 : .000008) * (.4 + Math.min(onsite, 10) / 8) * Math.max(.15, 1 - SIM.share / 42);
   SIM.share = Math.max(1, SIM.share + g * .2);
   const sumC = SIM.comps.reduce((s, c) => s + c.share, 0) || 1;
-  SIM.comps.forEach(c => { if (c.base === undefined) c.base = c.share; c.share += (c.base * (1 + .0015 * DIFF * SIM.day()) - c.share) * .00004; c.mom = (c.mom || 0) * .9995; if (g > 0) c.share -= g * .55 * c.share / sumC; const threat = clamp(SIM.share - c.share + 6, 0, 20); c.share = Math.max(3, c.share + .000006 + c.mom * .000002 + threat * .0000012 + (c.share > SIM.share ? .000004 : 0) + (SIM.share > c.share ? (SIM.share - c.share) * (SIM.share - SIM.rival > 3 ? .000003 : .0000015) : 0)); });
+  SIM.comps.forEach(c => { if (c.base === undefined) c.base = c.share; c.share += (c.base * (1 + .0015 * DIFF * SIM.day()) - c.share) * .00004; c.mom = (c.mom || 0) * .9995; if (g > 0) c.share -= g * .55 * c.share / sumC; const threat = clamp(SIM.share - c.share + 6, 0, 20); c.share = Math.max(3, c.share + .000006 + c.mom * .000002 + threat * .0000012 + (c.share > SIM.share ? .000004 : 0) + (SIM.share > c.share ? (SIM.share - c.share) * (SIM.share - SIM.rival > 3 ? .0000022 : .0000015) : 0)); });
   { const tot = SIM.share + SIM.comps.reduce((s, c) => s + c.share, 0); if (tot > 96) { const f = 96 / tot; SIM.comps.forEach(c => c.share *= f); SIM.share *= f; } }
   SIM.rival = Math.max(...SIM.comps.map(c => c.share)); SIM.rank = 1 + SIM.comps.filter(c => c.share > SIM.share).length;
   // #1 only counts once it is held: 30 days with a clear lead
