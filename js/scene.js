@@ -185,7 +185,7 @@ class TownScene extends Phaser.Scene {
     this.updateDirector(time);
     const sel = SIM.followId && SIM.byId[SIM.followId]; if (sel) { const v = this.vs(sel); this.camGoal = { x: v.x, y: v.y - 20 }; }
     cam.setZoom(lerp(cam.zoom, this.zoomTarget, 1 - Math.pow(.0005, dt)));
-    if (this.camGoal) { const k = 1 - Math.pow(sel ? .0009 : .004, dt); const mp = cam.midPoint; cam.centerOn(lerp(mp.x, this.camGoal.x, k), lerp(mp.y, this.camGoal.y, k)); if (!sel && Math.hypot(mp.x - this.camGoal.x, mp.y - this.camGoal.y) < 1.5) this.camGoal = null; }
+    if (this.camGoal) { const k = 1 - Math.pow(sel ? .0009 : .12, dt); const mp = cam.midPoint; cam.centerOn(lerp(mp.x, this.camGoal.x, k), lerp(mp.y, this.camGoal.y, k)); if (!sel && Math.hypot(mp.x - this.camGoal.x, mp.y - this.camGoal.y) < 1.5) this.camGoal = null; }
     const sp = 380 * dt / cam.zoom, K = this.keys; let kx = (K.D.isDown || K.RIGHT.isDown) - (K.A.isDown || K.LEFT.isDown), ky = (K.S.isDown || K.DOWN.isDown) - (K.W.isDown || K.UP.isDown);
     if (kx || ky) { cam.scrollX += kx * sp; cam.scrollY += ky * sp; this.camGoal = null; SIM.followId = null; this.dir.until = time + 30000; }
     { const z = cam.zoom, vw = cam.width / z, vh = cam.height / z, mp = cam.midPoint, mob = document.body.classList.contains('m'), PL = mob ? 0 : ((document.getElementById('left') || {}).offsetWidth || 0), PR = mob ? 0 : 56, PT = 46, PB = mob ? 0 : 40;
@@ -323,7 +323,7 @@ class TownScene extends Phaser.Scene {
     if (time - (d.last || 0) < 700) return; d.last = time;
     let best = null, bs = -1; SIM.agents.forEach(a => { const s = interestOf(a) + (a === d.cur ? 1.5 : 0) + Math.random() * .2; a.interest = s; if (s > bs) { bs = s; best = a; } });
     if (!best) return;
-    if (best !== d.cur && (time - (d.switchT || 0) > 7000 || bs > (d.curScore || 0) + 4)) { d.cur = best; d.switchT = time; d.curScore = bs; const v = this.vs(best); this.camGoal = { x: v.x, y: v.y - 20 }; this.zoomTarget = Math.max(this.zoomTarget, Math.min(2.2, this.fitZ() * 1.5)); }
+    if (best !== d.cur && (time - (d.switchT || 0) > 25000 || (time - (d.switchT || 0) > 12000 && bs > (d.curScore || 0) + 8))) { d.cur = best; d.switchT = time; d.curScore = bs; const v = this.vs(best); this.camGoal = { x: v.x, y: v.y - 20 }; this.zoomTarget = Math.max(this.zoomTarget, Math.min(2.2, this.fitZ() * 1.5)); }
     if (d.cur) { const a = d.cur; d.curScore = a.interest; const t = a.task; d.caption = (t && t.caption) || `${a.name} is ${taskLabel(a)}`; const v = this.vs(a); if (time - d.switchT > 1200) this.camGoal = { x: v.x, y: v.y - 20 }; }
   }
 }

@@ -81,7 +81,7 @@ function advice() {
   const n = openDecisions().length; if (n) add('📥', `${n} decision${n > 1 ? 's' : ''} waiting — undecided items expire`, 'inbox');
   const ks = Object.keys(KPI_DEF).sort((a, b) => SIM.kpi[a] - SIM.kpi[b]); const w = ks[0];
   if (SIM.kpi[w] < 40) { const o = SIM.agents.find(a => a.kpiKey === w); add('🎯', `${KPI_DEF[w].label} is only ${Math.round(SIM.kpi[w])}% — ${o ? o.name + ' owns it: give them a directive or a bonus' : 'nobody owns it: hire for it'}`, o ? 'god' : 'org'); }
-  if (SIM.fin && SIM.fin.cash < 2000) add('💸', `Cash is down to ${fmtK(SIM.fin.cash)} — cut costs or raise funds`, 'fin');
+  if (SIM.fin && SIM.fin.cash < 700) add('💸', `Cash is down to ${fmtK(SIM.fin.cash)} — cut costs or raise funds`, 'fin');
   if (SIM.gov && SIM.gov.conf < 40) add('🎩', `Board confidence is ${Math.round(SIM.gov.conf)}% — hit forecast to avoid a hiring freeze`, 'fin');
   const risky = SIM.agents.filter(a => a.def.hired || true).map(a => [a, flightRisk(a)]).sort((x, y) => y[1] - x[1])[0]; if (risky && risky[1] > .55) add('🚪', `${risky[0].name} is a flight risk (${Math.round(risky[1] * 100)}%) — pay or promote them`, 'org');
   if (SIM.rank > 1) add('🏁', `You're #${SIM.rank}. Gap to ${TOP().name}: ${(SIM.rival - SIM.share).toFixed(1)} pts — run a sprint and answer rival moves`, 'perf'); else add('🔥', `You're #1 — hold it ${Math.max(0, 30 - Math.floor(SIM.flags.hold || 0))} more days`, 'perf');

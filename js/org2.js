@@ -97,7 +97,7 @@ runCompMove = function (m) { const r = _rcm(m); if (r && Math.random() < .25 && 
 // ----- the board -----
 function boardReview(S) {
   const G = SIM.gov, F = SIM.fin; const varE = (S.ebitda - S.febitda) / Math.max(100, Math.abs(S.febitda)), sh = SIM.share - (G.lastShare ?? SIM.share); G.lastShare = SIM.share;
-  const d = clamp(varE * 25, -14, 10) + clamp(sh * 10, -6, 8) + (F.cash < 1500 ? -8 : F.cash > 6000 ? 3 : 0) + ((SIM.kpi.culture ?? 60) > 70 ? 2 : -1);
+  const d = clamp(varE * 25, -14, 10) + clamp(sh * 10, -6, 8) + (F.cash < 700 ? -8 : F.cash > 6000 ? 3 : 0) + ((SIM.kpi.culture ?? 60) > 70 ? 2 : -1);
   G.conf = clamp(G.conf + d, 0, 100); G.history.unshift({ month: F.month, conf: Math.round(G.conf), d: +d.toFixed(1) }); if (G.history.length > 12) G.history.pop();
   const dan = SIM.byId.dan, ava = SIM.byId.ava, pres = live(dan) && !dan.offsite ? dan : live(ava) && !ava.offsite ? ava : null;
   emit('work', '🏛️', `Board meeting: confidence ${Math.round(G.conf)}% (${d >= 0 ? '+' : ''}${d.toFixed(0)}) after month ${F.month}`, pres ? [pres.id] : [], null, { big: true });

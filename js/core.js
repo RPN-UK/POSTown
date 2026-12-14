@@ -18,7 +18,7 @@ function teamMorale() { const L = SIM.agents.filter(a => !a.gone); if (!L.length
 
 // ---- economics that scale with customers (so a small company has a small cost base)
 { const cut = () => 1 - .06 * Math.max(0, platLv() - 3);
-  Object.defineProperties(FIN, { wider: { get: () => (60 + .012 * merchants() * cut()) * cfoCost(), enumerable: true, configurable: true }, ga: { get: () => (30 + .002 * merchants()) * cfoCost(), enumerable: true, configurable: true },
+  Object.defineProperties(FIN, { wider: { get: () => (20 + .012 * merchants() * cut()) * cfoCost(), enumerable: true, configurable: true }, ga: { get: () => (30 + .002 * merchants()) * cfoCost(), enumerable: true, configurable: true },
     oth: { get: () => (20 + .001 * merchants()) * cfoCost(), enumerable: true, configurable: true }, tech: { get: () => (90 + .003 * merchants()) * cfoCost(), enumerable: true, configurable: true } }); }
 const arpuX = () => SIM.biz ? (SIM.biz.ax || 1) * (1 + .04 * (SIM.biz.pl || 0)) : 1;
 { const _fr = finRates; finRates = function () { const o = _fr(); if (SIM.biz) { const x = arpuX() * modF('arpu'); o.rec.rev *= x; o.ef.rev *= x; o.pay.rev *= 1 + (x - 1) * .6; } return o; }; }

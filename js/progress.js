@@ -61,12 +61,12 @@ function progCatchUp() { const P = PG(); if (P.caught) return; P.caught = 1; if 
 #coach .bd{padding:0 12px 12px}#coach h4{margin:0 0 2px;color:#fff;font-size:15px}#coach p{margin:0 0 10px;font-size:12.5px}
 #coach .go{display:block;width:100%;min-height:40px;background:#ffd86a;color:#0D223E;font-weight:700;border-radius:10px}
 #coach .rw{margin-top:6px;font-size:11px;color:#9FC3FF;text-align:center}#coach .rw button{text-decoration:underline;color:#C7D6EE;padding:4px}
-#coach.min{width:auto;border-radius:999px}#coach.min .hd{min-height:36px}
+#coach.min{width:auto;border-radius:999px;bottom:130px}#coach.min .hd{min-height:36px}
 #coach.flash{animation:cflash .9s ease-out 2}@keyframes cflash{40%{box-shadow:0 0 0 6px rgba(255,216,106,.45)}}
 body.popopen #coach{display:none}
 body.ch-early #kbar .kn{display:none!important}
 #xp,#mchip,#tour{display:none!important}
-body.m #coach{left:8px;right:8px;width:auto;bottom:calc(var(--shh,92px) + 62px)}body.m #coach.min{right:auto}
+body.m #coach,body.m #coach.min{left:8px;right:8px;width:auto;bottom:calc(var(--shh,92px) + 62px)}body.m #coach.min{right:auto}
 body.m #coach p{margin-bottom:6px}
 body.m.coach-open #toast,body.m.coach-open #ach{display:none!important}
 body.coach-open #owner{visibility:hidden}

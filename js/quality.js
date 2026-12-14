@@ -28,6 +28,6 @@ setInterval(labelIcons, 3000);
 function hardReset() { window.noSave = true; try { autosave = () => false; SIM.over = true; } catch (e) { } try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('pt_save_v1'); } catch (e) { } }
 document.addEventListener('click', e => { const b = e.target.closest('#goNew,#goNew2,#svNew'); if (!b) return; if (b.id === 'svNew' && !b.dataset.sure) return; hardReset(); }, true);
 
-// ---- game pace: a day passes ~4x faster than before (1x ~ 3 real minutes per day). Set localStorage pt_pace to tune (1 = original).
-const PACE = (() => { try { const v = parseFloat(localStorage.getItem('pt_pace')); return v > 0 ? clamp(v, 1, 8) : 4; } catch (e) { return 4; } })();
+// ---- game pace: a day passes ~2x faster than the original (1x ~ 6 real minutes per day). Walking speed follows this, so keep it modest. Set localStorage pt_pace to tune (1 = original).
+const PACE = (() => { try { const v = parseFloat(localStorage.getItem('pt_pace')); return v > 0 ? clamp(v, 1, 8) : 2; } catch (e) { return 2; } })();
 { const _us = updateSim; updateSim = function (dt) { if (window.QA || PACE <= 1 || SIM.paused || SIM.replay) return _us(dt); const keep = SIM.speed || 1, total = keep * PACE, n = clamp(Math.ceil(total * dt * 2 * (SIM.skipping ? 10 : 1)), 1, 14), per = total / n; SIM.speed = per; try { for (let i = 0; i < n; i++) { _us(dt); if (SIM.paused || SIM.replay) break; } } finally { SIM.speed = keep; } }; }

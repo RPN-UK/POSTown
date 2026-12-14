@@ -185,7 +185,9 @@ function finTick() {
   if (SIM.day() !== F.lastDay) { F.lastDay = SIM.day(); if (window.autosave) autosave(); F.daily.push({ d: SIM.day() - 1, rev, fc: Object.values(FIN.lines).reduce((s, L) => s + L.fc, 0), ebitda: F.rate.ebitda, cash: F.cash }); if (F.daily.length > 90) F.daily.shift(); }
   F.month = Math.floor((SIM.day() - 1) / 30) + 1; F.pn = F.pn || 1;
   if (SIM.min - F.mStart >= FIN.period) { const S = finSum(A); F.hist.unshift({ month: F.pn, ...S }); if (F.hist.length > 60) F.hist.pop(); emit('work', S.ebitda >= S.febitda ? '📗' : '📕', `Day ${F.pn} summary: earned ${fmtK(S.rev)}, spent ${fmtK(S.rev - S.ebitda)}, EBITDA ${fmtKs(S.ebitda)} (forecast ${fmtKs(S.febitda)}). Cash ${fmtK(F.cash)}`, [], null, { big: false }); if (F.pn % 30 === 0) { const S30 = { ebitda: 0, febitda: 0, rev: 0, fcRev: 0 }; F.hist.slice(0, 30).forEach(h => { S30.ebitda += h.ebitda; S30.febitda += h.febitda; S30.rev += h.rev; S30.fcRev += h.fcRev; }); boardReview(S30); } F.pn++; F.mStart = SIM.min; F.acc = finAcc(); }
-  if (F.cash < 1200 && !F.low) { F.low = true; emit('conflict', '💸', `Cash is down to ${fmtK(F.cash)} — the CFO is worried about runway`, ['dan'], null, { big: true }); } else if (F.cash > 1800) F.low = false;
+  // only worry when money is really short: under £500k, or under three months left while losing money
+  const short = F.cash < 500 || (F.rate.ebitda < 0 && F.cash < 1200 && F.cash / -F.rate.ebitda < 3);
+  if (short && !F.low) { F.low = true; emit('conflict', '💸', `Cash is down to ${fmtK(F.cash)} — the CFO is worried about runway`, ['dan'], null, { big: true }); } else if (!short && F.cash > 900) F.low = false;
 }
 const _stepKPI = SIM.stepKPI;
 SIM.stepKPI = function () { _stepKPI(); finTick(); orgMinute(); };

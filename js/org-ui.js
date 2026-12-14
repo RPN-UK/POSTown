@@ -48,7 +48,7 @@ UI.renderFin = function (force) {
   const tiles = `<div class="tiles"><div class="tile"><small>Revenue today · ${Math.round(day * 24)}h in</small><b>${fmtK(S.rev)}</b><small class="${cls(S.rev - S.fcRev)}">${fmtKs(S.rev - S.fcRev)} (${pc(S.rev, S.fcRev)}) vs forecast</small></div>
     <div class="tile"><small>EBITDA today</small><b class="${cls(S.ebitda)}">${fmtK(S.ebitda)}</b><small>forecast ${fmtK(S.febitda)} · margin ${em.toFixed(1)}%</small></div>
     <div class="tile"><small>Gross margin</small><b>${gm.toFixed(1)}%</b><small class="${cls(gm - fgm)}">forecast ${fgm.toFixed(1)}%</small></div>
-    <div class="tile"><small>Cash</small><b class="${F.cash < 1200 ? 'bad' : ''}">${fmtK(F.cash)}</b><small>run-rate ${fmtKs(rt.ebitda)}/mo · ${runway}</small></div></div>`;
+    <div class="tile"><small>Cash</small><b class="${F.cash < 500 ? 'bad' : ''}">${fmtK(F.cash)}</b><small>run-rate ${fmtKs(rt.ebitda)}/mo · ${runway}</small></div></div>`;
   // drivers
   const sf = R.hw.sf, up = { hw: `Leads vs forecast ${Math.round(SIM.kpi.brand)}% feed the sales pipeline`, rec: `Product ${Math.round(SIM.kpi.product)}% and culture ${Math.round(SIM.kpi.culture)}% feed retention`, pay: `Platform reliability · price pressure from ${TOP().name}`, ef: 'Product roadmap delivery and merchant onboarding' };
   const drivers = Object.entries(FIN.lines).map(([k, L]) => {
@@ -172,6 +172,10 @@ const _bc2 = UI.bodyChange; UI.bodyChange = function (e) { if (e.target.dataset.
 
 // ----- live speech subtitles -----
 { const el = document.createElement('div'); el.id = 'subs'; document.body.appendChild(el);
-  setInterval(() => { const now = performance.now(), r = SIM.selected ? 352 : 12; el.style.right = r + 'px';
-    const rows = (SIM.speech || []).filter(s => now - s.t < 16000 / Math.max(1, SIM.speed * .6) && SIM.byId[s.id]).slice(0, 4).reverse();
-    const h = rows.map(s => { const a = SIM.byId[s.id]; return `<div class="sb"><b style="color:${a.def.color}">${esc(a.name)}</b> <span class="mut">${esc(a.role)}</span> ${esc(s.text)}</div>`; }).join(''); if (el._h !== h) { el.innerHTML = h; el._h = h; } el.style.display = h && !SIM.replay ? 'block' : 'none'; }, 300); }
+  // one short line at a time, with quiet in between. Clicking a person shows everything they say; the Feed tab keeps the rest
+  const SHOW = 7000, GAP = 20000; let cur = null, shownAt = -GAP;
+  setInterval(() => { const now = performance.now(), sel = SIM.selected, pick = sel && (sel.id || sel); el.style.right = (sel ? 352 : 58) + 'px';
+    if (cur && (now - shownAt > SHOW || !SIM.byId[cur.id])) cur = null;
+    if (!cur && (pick || now - shownAt > GAP)) { const s = (SIM.speech || []).find(x => now - x.t < 4000 && SIM.byId[x.id] && (!pick || x.id === pick)); if (s && s.t !== el._t) { cur = s; el._t = s.t; shownAt = now; } }
+    let h = ''; if (cur) { const a = SIM.byId[cur.id], x = cur.text.length > 80 ? cur.text.slice(0, 78).replace(/\s+\S*$/, '') + '…' : cur.text; h = `<div class="sb"><b style="color:${a.def.color}">${esc(a.name)}</b> ${esc(x)}</div>`; }
+    if (el._h !== h) { el.innerHTML = h; el._h = h; } el.style.display = h && !SIM.replay && !document.body.classList.contains('coach-open') ? 'block' : 'none'; }, 300); }
