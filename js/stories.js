@@ -170,7 +170,7 @@ function stTick() {
   if (SIM.selected || document.getElementById('ixn')?.style.display === 'block') return;
   let card = null, ctx = null; const i = S.queue.findIndex(q => q.day <= d);
   if (i >= 0) { const q = S.queue.splice(i, 1)[0]; card = ST_NEXT.find(c => c.id === q.id); ctx = q.ctx; }
-  if (!card) { if (!S.deck.length) S.deck = stShuffle(ST_DECK.map(c => c.id)); const id = S.deck.pop(); card = ST_DECK.find(c => c.id === id); ctx = stCtx(); }
+  if (!card) { card = typeof stDraw === 'function' ? stDraw(S) : pick(ST_DECK); ctx = stCtx(); }
   S.next = stGap(); if (!card) return; S.count++; stShow(card, ctx);
 }
 setInterval(() => { try { if (SIM.biz && SIM.biz.teamDone) stTick(); } catch (e) { console.warn('stories', e); } }, 900);

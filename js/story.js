@@ -13,7 +13,7 @@ function actCards() { const S = STY(), d = SIM.day(); ACTS.forEach((a, i) => { i
 
 const BEATS = [
   { id: 'chain', d: 8, ok: () => true, ic: '🏪', k: 'Chapter 1 · First big customer', t: 'Penny’s Chain wants you',
-    x: () => 'Forty shops, one decision-maker, and a missed call from Marcus Vale on her desk. “He phoned them first,” says Jack. “They called us anyway.”',
+    x: () => 'Four hundred tills, one decision-maker, and a missed call from Marcus Vale on her desk. “He phoned them first,” says Jack. “They called us anyway.”',
     o: [{ l: 'Premium service · £40k', h: 'Gold onboarding. Slower now, stickier later.', run: () => { finOneOff('Premium onboarding', 40); addMod('arpu', 1.06, 14, '🏪', 'Penny’s Chain (gold)', 'good'); addMod('push', 1.05, 14, '🏪', 'Chain reference', 'good'); SF().chain = 'gold'; return 'Signed. A proud logo for the wall.'; } },
       { l: 'Discount to win it', h: 'Cheaper, faster, thinner margins.', safe: 1, run: () => { addMod('arpu', .95, 10, '🏪', 'Penny’s Chain (cheap)', 'bad'); addMod('push', 1.12, 10, '🏪', 'Chain reference', 'good'); SF().chain = 'cheap'; return 'Signed on a discount.'; } },
       { l: 'Pass on them', h: 'Culture +2. They go to Titan.', run: () => { kpiAdd('culture', 2); SF().chain = 'none'; return 'The team respects it. The chain goes elsewhere.'; } }],
