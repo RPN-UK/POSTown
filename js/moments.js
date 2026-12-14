@@ -115,7 +115,8 @@ const moEndBtns = (first) => { try { progTick(); } catch (e) { } const g = moNex
 const MO_SPOTS = [[3, 3], [33, 6], [5, 19], [36, 3], [2, 6], [31, 3], [13, 20], [35, 9], [5, 3], [3, 21], [30, 1], [16, 20], [1, 3], [37, 6], [8, 21], [33, 1], [4, 9], [6, 6], [14, 22], [34, 4]];
 const moShops = () => SIM.biz.shops || (SIM.biz.shops = []);
 let moDrawn = [];
-function moAddShop(name, col) { const L = moShops(); if (L.length >= MO_SPOTS.length) return null; const s = { n: name, c: col, spot: L.length, born: 1 }; L.push(s); moSyncShops(); return s; }
+function moAddShop(name, col) { const L = moShops(); if (L.length >= MO_SPOTS.length) return null; const used = new Set(L.map(x => x.spot)), spot = MO_SPOTS.findIndex((x, i) => !used.has(i)); const s = { n: name, c: col, spot, born: 1 }; L.push(s); moSyncShops(); return s; }
+function moRemoveShop(name) { const L = moShops(), i = L.findIndex(s => s.n === name); if (i < 0) return; L.splice(i, 1); moDrawn.forEach(g => g.destroy()); moDrawn = []; moSyncShops(); }
 const moShopXY = s => { const [tx, ty] = MO_SPOTS[s.spot]; return { x: tx * TILE + 16, y: ty * TILE + 30 }; };
 function moSyncShops() {
   const sc = typeof UI !== 'undefined' && UI.sc; if (!sc || !sc.add || !SIM.biz) return; const L = SIM.biz.shops || [];
@@ -140,7 +141,9 @@ function moShowShop(s) { if (!s) return; const p = moShopXY(s); UI.sc.jumpTo(p.x
 const MO_PITCH = {
   rel: { l: '“It keeps selling when the internet drops.”', h: 'Lead on reliability' },
   price: { l: '“A fair monthly price, and you can leave any time.”', h: 'Lead on price' },
-  feat: { l: '“Stock, staff and card payments on one screen.”', h: 'Lead on features' }
+  feat: { l: '“Stock, staff and card payments on one screen.”', h: 'Lead on features' },
+  fast: { l: '“We set you up this afternoon, before the evening rush.”', h: 'Lead on speed' },
+  help: { l: '“A real person answers, seven days a week.”', h: 'Lead on support' }
 };
 const MO_LEADS = [
   { n: 'Rosa’s Café', sign: "ROSA'S CAFE", who: 'Rosa', c: '#d8584a', want: 'rel', look: { top: '#c04a8a', hair: '#17141c', long: true }, q: 'My till froze on Saturday with a queue out of the door. Never again.', yes: 'If it really stays up, I’m in.' },
@@ -150,25 +153,29 @@ const MO_LEADS = [
   { n: 'Juno Records', sign: 'JUNO RECORDS', who: 'Marlon', c: '#8a5fd0', want: 'feat', look: { top: '#6a6f7a', hair: '#1a1a1a' }, q: 'Nine thousand records and I never know which ones I’ve sold.', yes: 'It counts them for me? Sold.' },
   { n: 'Greenleaf Grocers', sign: 'GREENLEAF', who: 'Owen', c: '#4a9a6a', want: 'price', look: { top: '#2f9aa8', hair: '#d8c070' }, q: 'Margins are thin. My last supplier put prices up twice this year.', yes: 'A price that stays put. Go on then.' },
   { n: 'Fry Day', sign: 'FRY DAY', who: 'Sana', c: '#e0a030', want: 'rel', look: { top: '#a83a3a', hair: '#2a1a14' }, q: 'Friday night is half my week. If the till dies, so do I.', yes: 'Fridays are safe with you, then.' },
-  { n: 'Paws & Co', sign: 'PAWS & CO', who: 'Kit', c: '#c85a9a', want: 'feat', look: { top: '#3a5aa8', hair: '#5a3a22' }, q: 'I run out of dog food and find out when a Labrador tells me.', yes: 'Low-stock alerts? The dogs thank you.' }
+  { n: 'Paws & Co', sign: 'PAWS & CO', who: 'Kit', c: '#c85a9a', want: 'feat', look: { top: '#3a5aa8', hair: '#5a3a22' }, q: 'I run out of dog food and find out when a Labrador tells me.', yes: 'Low-stock alerts? The dogs thank you.' },
+  { n: 'Bloom Room', sign: 'BLOOM ROOM', who: 'Femi', c: '#c85a9a', want: 'fast', look: { top: '#3f8a5a', hair: '#17141c' }, q: 'Mother’s Day is Sunday and my old till has just died.', yes: 'This afternoon? You’re an angel.' },
+  { n: 'Spoke & Chain', sign: 'SPOKE & CHAIN', who: 'Greta', c: '#3f6fb8', want: 'help', look: { top: '#e0873a', hair: '#d8c070', long: true }, q: 'Last time it broke I spent two hours talking to a chatbot.', yes: 'A human. What a thought.' },
+  { n: 'The Pantry', sign: 'THE PANTRY', who: 'Hamish', c: '#4a9a6a', want: 'help', look: { top: '#6a6f7a', hair: '#9a9aa4' }, q: 'I’m no good with computers. Who do I shout for when it beeps?', yes: 'Seven days? Even Sundays? Right then.' },
+  { n: 'Scoop Dreams', sign: 'SCOOP DREAMS', who: 'Lotte', c: '#e0a030', want: 'fast', look: { top: '#c04a8a', hair: '#5a3a22', long: true }, q: 'Heatwave on Saturday. I can’t be shut a single hour.', yes: 'Be quick and it’s yours.' }
 ];
 let moForced = 0;
 { const P = PLAYS.find(x => x.id === 'lead'); const _run = P.run; P.run = () => { if (!moForced) return _run(); const n = moForced; bonusCust(n / merchants()); sfx('coin'); screenFx('win', 1200); return `Closed ${n} new customers.`; }; P.h = 'Call a shop owner: 80-180 new customers, more if your pitch fits'; }
 
 function moCall(doPlay) {
-  const b = SIM.biz; b.leadN = b.leadN || 0; const L = MO_LEADS[b.leadN % MO_LEADS.length], P = PLAYS.find(x => x.id === 'lead');
+  const b = SIM.biz; if (!b.leadDeck || !b.leadDeck.length) b.leadDeck = stShuffle(MO_LEADS.map((x, i) => i)); const L = MO_LEADS[b.leadDeck[b.leadDeck.length - 1]] || MO_LEADS[0], twist = Math.random() < .14 ? 'chain' : Math.random() < .12 ? 'rival' : '', P = PLAYS.find(x => x.id === 'lead');
   const d = { sign: L.sign, c: L.c, look: L.look, phase: 'ring' }, M = moment('shop', d);
-  M.say({ kicker: '☎️ Hot lead', title: `${L.who} at ${L.n} is waiting`, text: `A shop owner with a till problem. The call costs £${P.c}k and 1 Focus.`, btns: [
+  M.say({ kicker: '☎️ Hot lead', title: `${L.who} at ${L.n} is waiting`, text: `${twist === 'chain' ? '<b>⭐ ' + L.who + ' also runs two other shops.</b> ' : twist === 'rival' ? '<b>🦈 A rival is on the other line. Get it right.</b> ' : 'A shop owner with a till problem. '}The call costs £${P.c}k and 1 Focus.`, btns: [
     { l: `📞 Call ${L.who}`, run: talk }, { l: 'Not now', ghost: 1, run: m => m.close() }] });
   function talk() {
     d.phase = 'talk'; sfx('blip');
-    M.say({ kicker: 'On the phone', title: 'What do you say?', who: L.who + ':', quote: L.q, btns: Object.entries(MO_PITCH).map(([k, v]) => ({ l: v.l, h: v.h, run: () => close(k) })) });
+    M.say({ kicker: 'On the phone', title: 'What do you say?', who: L.who + ':', quote: L.q, btns: stShuffle([L.want].concat(stShuffle(Object.keys(MO_PITCH).filter(k => k !== L.want)).slice(0, 2))).map(k => ({ l: MO_PITCH[k].l, h: MO_PITCH[k].h, run: () => close(k) })) });
   }
   function close(k) {
-    const fit = k === L.want, n = Math.round(fit ? 150 + Math.random() * 30 : 80 + Math.random() * 35);
+    const fit = k === L.want, n = Math.round((fit ? 140 + Math.random() * 50 : twist === 'rival' ? 35 + Math.random() * 30 : 75 + Math.random() * 45) * (twist === 'chain' ? 1.7 : twist === 'rival' && fit ? 1.3 : 1));
     const was = (b.playCd || {}).lead, t0 = toast; moForced = n; toast = () => { }; try { doPlay(); } finally { toast = t0; moForced = 0; }
     if ((b.playCd || {}).lead === was) { M.close(); return doPlay(); }
-    b.leadN++; const shop = moAddShop(L.n, L.c); let mo = 0; try { mo = n * arpuNow().tot / 1000; } catch (e) { }
+    b.leadDeck.pop(); const shop = moAddShop(L.n, L.c); if (twist === 'chain' && fit) { moAddShop(L.who + '’s No. 2', L.c); moAddShop(L.who + '’s No. 3', L.c); } let mo = 0; try { mo = n * arpuNow().tot / 1000; } catch (e) { }
     d.phase = 'win'; d.n = n; d.t0 = d.t; sfx('win'); confetti(24);
     M.say({ kicker: fit ? '⭐ Great pitch' : '✅ Signed', title: `${L.n} is on POStown`, who: L.who + ':', quote: fit ? L.yes : 'All right, we’ll give it a go.',
       text: `${L.who} tells the neighbours: <b>${n} new customers</b>${mo ? `, about <b>£${mo.toFixed(1)}k more a month</b>` : ''}.${fit ? '' : ` Listen for what worries them: a pitch that fits wins far more.`}`,
@@ -206,21 +213,21 @@ function moLabTick() {
 
 // ---------- chapters ----------
 const MO_STORY = [
-  { in: 'The café your family ran closed after three days with a dead till. You quit Titan POS the same week.', out: 'First calls made, first hire in, first build on the bench. It looks like a company now.' },
-  { in: 'Shop owners talk. Give them a reason to say your name.', out: 'Regulars. People you have never met are recommending you.' },
-  { in: 'Titan has not noticed yet. Get big enough that they must.', out: 'You are on the map, and Marcus Vale has just asked who you are.' },
-  { in: 'Growth costs money. Investors want proof.', out: 'The money is in. Dame Margaret, your new chair, expects a return on it.' },
-  { in: 'Three companies stand between you and third place.', out: 'Contender. The trade press has stopped spelling your name wrong.' },
-  { in: 'Titan stops being polite from here.', out: 'Only Titan is left above you.' },
-  { in: 'Pass Marcus Vale.', out: 'Number one. In your old office, someone has gone very quiet.' },
-  { in: 'One good week is luck. Open a real gap.', out: 'Clear water. Now hold it.' },
-  { in: 'Thirty days at the top and it is yours.', out: 'The town runs on your tills. Rosa would have liked that.' }
+  { in: 'The café your family ran closed after three days with a dead till. You quit Titan POS the same week.', out: ['First calls made, first hire in, first build on the bench. It looks like a company now.', 'Someone has ordered business cards. That makes it real.', 'Three weeks ago this was a kitchen table. Look at it now.'] },
+  { in: 'Shop owners talk. Give them a reason to say your name.', out: ['Regulars. People you have never met are recommending you.', 'A stranger in the queue says your name. You pretend not to hear, and grin.'] },
+  { in: 'Titan has not noticed yet. Get big enough that they must.', out: ['You are on the map, and Marcus Vale has just asked who you are.', 'A Titan salesman was seen reading your leaflet. Twice.'] },
+  { in: 'Growth costs money. Investors want proof.', out: ['The money is in. Dame Margaret, your new chair, expects a return on it.', 'The bank now answers on the first ring.'] },
+  { in: 'Three companies stand between you and third place.', out: ['Contender. The trade press has stopped spelling your name wrong.', 'Rivals are holding meetings about you.'] },
+  { in: 'Titan stops being polite from here.', out: ['Only Titan is left above you.', 'Second place. Nobody remembers second place, so keep going.'] },
+  { in: 'Pass Marcus Vale.', out: ['Number one. In your old office, someone has gone very quiet.', 'Top of the table. Your mum has framed the article.'] },
+  { in: 'One good week is luck. Open a real gap.', out: ['Clear water. Now hold it.', 'The gap is real. So is the target on your back.'] },
+  { in: 'Thirty days at the top and it is yours.', out: ['The town runs on your tills. Rosa would have liked that.', 'Every shop window on the high street has your sticker in it.'] }
 ];
 function moChapterTick() {
   if (window.QA || moBusy()) return; const P = PG(); if (!P.fresh) return; const p = document.getElementById('pop'); if (p && !p.hidden) return;
   const i = P.fresh - 1, D = CHAPTERS[i], N = CHAPTERS[P.n], M = moment(i % 3 === 0 ? 'party' : i % 3 === 1 ? 'money' : 'party', {}); P.fresh = 0; sfx('win'); confetti(40);
   const shop = moAddShop(['The Flower Stall', 'Book Nook', 'Sweet Tooth', 'Bike Shed', 'Deli Uno', 'Plant Room', 'Toy Box', 'Noodle Bar', 'Old Forge'][i % 9], ['#c85a9a', '#3f6fb8', '#e0a030', '#4a9a6a', '#d8584a'][i % 5]);
-  M.say({ kicker: `Chapter ${i + 1} complete`, title: D.n, text: MO_STORY[i].out, extra: `<div class="mo-rw">🎁 ${D.r}${shop ? ` · ${shop.n} signs up` : ''}</div>${N ? `<div class="mo-next"><b>Chapter ${P.n + 1}: ${N.n}</b><span>${MO_STORY[P.n].in}</span><ul>${N.g.map(g => `<li>${g.n}</li>`).join('')}</ul></div>` : ''}`,
+  M.say({ kicker: `Chapter ${i + 1} complete`, title: D.n, text: pick(MO_STORY[i].out), extra: `<div class="mo-rw">🎁 ${D.r}${shop ? ` · ${shop.n} signs up` : ''}</div>${N ? `<div class="mo-next"><b>Chapter ${P.n + 1}: ${N.n}</b><span>${MO_STORY[P.n].in}</span><ul>${N.g.map(g => `<li>${g.n}</li>`).join('')}</ul></div>` : ''}`,
     btns: N ? [{ l: `Start: ${N.g[0].n} →`, run: m => m.close(N.g[0].go) }, { l: 'Back to the town', ghost: 1, run: m => m.close() }] : [{ l: 'Finish', run: m => m.close() }] });
 }
 setInterval(() => { try { moLabTick(); moChapterTick(); } catch (e) { console.warn('moments', e); } }, 500);
