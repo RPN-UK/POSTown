@@ -22,31 +22,7 @@ setInterval(labelIcons, 3000);
 
 // ---- clearer wording and a glossary
 { const _c = custHTML; custHTML = function () { let h = _c(); try { h = h.replace('🏷 ARPU', '🏷 <abbr title="Average revenue per customer per month">ARPU</abbr>').replace('Customers</small>', 'Customers</small>'); } catch (e) { } return h; }; }
-window.addEventListener('load', () => { const w = document.getElementById('welcome'), btn = w && w.querySelector('#wgo'); if (btn) btn.insertAdjacentHTML('beforebegin', `<div class="wl-keys" style="margin:0 0 12px;color:#C7D6EE;font-size:12px">Keys: <b>P</b> performance · <b>T</b> team · <b>O</b> office · <b>G</b> goals · <b>R</b> R&amp;D lab · <b>K</b> market &amp; seasons · <b>M</b> mute · <b>Space</b> pause. The buttons down the right edge do the same.</div>`); });
 
-// ---- the first-day tour
-const TSTEPS = [
-  { id: 'hire', t: 'Make your first hire', h: 'Open Team (T) and hire someone to back up your execs.', sel: '#pdock [data-pd=team]', ok: () => SIM.agents.some(a => a.def.hired) },
-  { id: 'mkt', t: 'Turn up marketing', h: 'Business tab: try ×1.3 to win more customers (costs more).', sel: '[data-cmkt="1.3"]', ok: () => SIM.fin.mkt > 1.05 },
-  { id: 'build', t: 'Start a product build', h: 'Business tab, step 2: a build costs cash and time but sells more.', sel: '[data-up="prod"]', ok: () => !!(SIM.biz.build && (SIM.biz.build.prod || SIM.biz.build.plat)) || (SIM.biz.pl || 0) > 0 },
-  { id: 'play', t: 'Use a quick play', h: 'Hot lead (£10k) is instant. Plays have a cooldown.', sel: '[data-qplay=lead]', ok: () => Object.keys((SIM.biz.playCd) || {}).length > 0 },
-  { id: 'perf', t: 'Open Performance (P)', h: 'See where you rank. Your goal: pass the company above you.', sel: '#pdock [data-pd=perf]', ok: () => !!(SIM.biz.tour && SIM.biz.tour.sawPerf) },
-  { id: 'mkt2', t: 'Open Market & Seasons (K)', h: 'Segments, the calendar, discounts and your milestone chain.', sel: '#pdock [data-pd=market]', ok: () => !!(SIM.biz.tour && SIM.biz.tour.sawMkt) },
-  { id: 'rnd2', t: 'Visit the R&D Lab (R)', h: 'Sign off a feature to grow sales. Features cost cash and Focus.', sel: '#pdock [data-pd=rnd]', ok: () => !!(SIM.biz.tour && SIM.biz.tour.sawRnd) },
-  { id: 'inbox', t: 'Answer a decision', h: 'Decisions in the Inbox expire. Open it when it shows a badge.', sel: '#tabs [data-t=inbox]', ok: () => (gm().stats.dec || 0) >= 1 }
-];
-const TR = () => { const b = SIM.biz; return b.tour || (b.tour = { done: {}, skip: false, sawPerf: false }); };
-{ const _op = openPop; openPop = function (id, sub) { try { if (SIM.biz) { if (id === 'perf') TR().sawPerf = true; if (id === 'market') TR().sawMkt = true; if (id === 'rnd') TR().sawRnd = true; } } catch (e) { } return _op(id, sub); }; }
-function tourTick() { const b = SIM.biz; if (!b || !b.build) return; const T = TR(); let card = document.getElementById('tour'); document.querySelectorAll('.tour-pulse').forEach(e => e.classList.remove('tour-pulse'));
-  if (T.skip || T.complete || SIM.day() > 9) { if (card) card.remove(); return; } if (document.getElementById('welcome') && getComputedStyle(document.getElementById('welcome')).display !== 'none') return; if (document.querySelector('[data-tm-go]')) return;
-  TSTEPS.forEach(s => { if (!T.done[s.id] && s.ok()) { T.done[s.id] = 1; addXP(30, 'tour: ' + s.t); toast('✅', s.t, '+30 XP'); sfx('coin'); } });
-  const cur = TSTEPS.find(s => !T.done[s.id]); if (!cur) { T.complete = 1; addXP(150, 'completed the tour'); toast('🎓', 'Tour complete', '+150 XP. You know your way around.', 'big'); confetti(30); if (card) card.remove(); return; }
-  if (!card) { card = document.createElement('div'); card.id = 'tour'; document.body.appendChild(card); card.addEventListener('click', e => { if (e.target.dataset.skip) { T.skip = true; card.remove(); } }); }
-  const lw = document.getElementById('left'); card.style.left = (lw && !document.body.classList.contains('m') ? lw.getBoundingClientRect().right + 12 : 8) + 'px'; card.style.top = '96px';
-  const html = `<b class="h">🎓 First days · ${Object.keys(T.done).length}/${TSTEPS.length}</b>${TSTEPS.map(s => `<div class="st ${T.done[s.id] ? 'd' : s.id === cur.id ? 'on' : ''}"><span>${T.done[s.id] ? '✓' : s.id === cur.id ? '▶' : '○'}</span><span>${s.t}${s.id === cur.id ? `<div class="sm mut">${s.h}</div>` : ''}</span></div>`).join('')}<div class="row2"><button data-skip="1">Skip tour</button><span class="sm mut">+30 XP each</span></div>`;
-  if (card.dataset.k !== html) { card.innerHTML = html; card.dataset.k = html; }
-  const el = document.querySelector(cur.sel); if (el) el.classList.add('tour-pulse'); }
-setInterval(() => { try { tourTick(); } catch (e) { } }, 900);
 
 // ---- every "new game" route: stop autosave, wipe the save, and land straight on the executive picker
 function hardReset() { window.noSave = true; try { autosave = () => false; SIM.over = true; } catch (e) { } try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('pt_save_v1'); } catch (e) { } }

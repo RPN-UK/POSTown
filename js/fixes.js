@@ -33,7 +33,7 @@ function whyDaily() { const b = SIM.biz, W = b.why || (b.why = { sh: SIM.share, 
   return _mh() + `<div class="mk-h">🔎 What is moving your sales <span class="sm mut">every active boost and drag</span></div>${rows}` + deadlineHTML(); }; } POPS.market.html = () => marketHTML();
 
 // ---- Chapter 1 hook: Titan turns up in the café on day 3
-BEATS.unshift({ id: 'welcome', d: 3, ok: () => true, ic: '🕴️', k: 'Chapter 1 · A stranger in the café', t: 'Someone is watching your tills',
+BEATS.unshift({ id: 'welcome', d: 3, ok: () => true, ic: '🕴️', k: 'A stranger in the café', t: 'Someone is watching your tills',
   x: () => 'A man in a very good suit has been nursing one coffee for an hour, watching your screens. His lanyard says TITAN POS. “Just a customer,” he says, smiling. Everyone in the café has stopped talking.',
   o: [{ l: 'Give him a demo and a coffee', h: 'Brand +2. He leaves with notes, and Titan learns your name.', run: () => { kpiAdd('brand', 2); SF().spy = 'demo'; headline('🦈', 'Marcus Vale on a new rival: “Cute. Let me know when it scales.”', false); return 'He nods, writes something down and leaves.'; } },
     { l: 'Show him the door', h: 'Culture +2. The team loves it.', safe: 1, run: () => { kpiAdd('culture', 2); SF().spy = 'door'; headline('🦈', 'A Titan rep was escorted out of a café in town. Vale is said to be “amused”.', false); return 'The café applauds.'; } },

@@ -4,7 +4,6 @@ const dayN = () => (SIM.day ? SIM.day() : 1);
 
 // ---- 1. a gentle first week: nothing pops up for the first days, then it builds
 { const _t = toast; let last = 0; toast = function (ic, t, s, c) { try { const d = dayN(); if (SIM.biz && SIM.biz.build && d <= 6) { const now = performance.now(), gap = d <= 3 ? 16000 : 9000; if (c !== 'big' && now - last < gap) return; if (c === 'big' && now - last < 4000) return; last = now; } } catch (e) { } return _t(ic, t, s, c); }; }
-{ const st = document.createElement('style'); st.textContent = 'body.early #ach{display:none!important}'; document.head.appendChild(st); setInterval(() => { try { document.body.classList.toggle('early', !!(SIM.biz && SIM.biz.build && dayN() <= 3)); } catch (e) { } }, 1000); }
 // incidents: none before day 6, then rarer until about day 22
 { const _om = orgMinute; orgMinute = function () { const b = SIM.biz; if (b && b.build && b.teamDone) { const d = dayN(), R = S4(); if (d < 6) b.nextInc = Math.max(b.nextInc || 0, 5 * 1440 + 8 * 60); _om(); if (b.nextInc !== R.ni) { if (d < 32 && R.ni) { const k = 1 - Math.max(0, d - 5) / 27; b.nextInc += 1440 * 2.6 * k; } R.ni = b.nextInc; } return; } return _om(); }; }
 // decisions from the team: none on days 1-2, one a day until day 6
@@ -27,10 +26,6 @@ const EDGES = [
 let s4adapted = false;
 function adaptRamp() { const b = SIM.biz; if (!b || !b.teamDone || s4adapted) return; s4adapted = true; const R = S4(); if (!R.edge) R.edge = R.legacy ? null : pick(EDGES).id; const E = EDGES.find(x => x.id === R.edge);
   const add = x => { if (!BEATS.some(y => y.id === x.id)) BEATS.push(x); };
-  if (E) add({ id: 'edge', d: 2, ok: () => true, ic: E.ic, k: 'Your starting edge', t: E.n, x: () => `${E.t} (${E.e}.)`, o: [{ l: 'Good to know', h: E.e, safe: 1, run: () => { if (!R.edgeDone) { R.edgeDone = 1; E.run(); } return E.e; } }] });
-  add({ id: 'ramp1', d: 4, ok: () => true, ic: '🌅', k: 'The first days', t: 'Your first morning', x: () => 'Nothing is on fire yet. Look at the four numbers along the top: customers, revenue per customer, revenue a month and cash. Everything you do moves them. Walk around, click your people, and open the Team tab.', o: [{ l: 'Let us begin', h: 'Quiet days ahead', safe: 1, run: () => '' }] });
-  add({ id: 'ramp2', d: 6, ok: () => true, ic: '🎛️', k: 'The first days', t: 'Your first levers', x: () => 'The Business tab has your levers: marketing spend, a few quick plays, and builds that raise what each customer pays. Try one now. Each shows what it should earn back. Trouble starts to arrive next week.', o: [{ l: 'Got it', h: '', safe: 1, run: () => '' }] });
-  add({ id: 'ramp3', d: 9, ok: () => true, ic: '📬', k: 'The first days', t: 'Now it gets real', x: () => 'From here you will get crises, chances and requests from your team in the Inbox. Perks you buy appear on the map: click them, or click a building, to use them. Pace yourself: you cannot do everything.', o: [{ l: 'Ready', h: '', safe: 1, run: () => '' }] });
   BEATS.sort((p, q) => p.d - q.d); }
 { const _bt = beatTick; beatTick = function () { try { adaptRamp(); } catch (e) { console.warn('story4', e); } return _bt(); }; }
 // old saves in progress: no edge card

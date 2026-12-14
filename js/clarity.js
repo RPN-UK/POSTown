@@ -334,7 +334,6 @@ body.m #kbar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3p
 body.m #kbar .kt{min-width:0!important;padding:2px 4px;border-radius:6px}
 body.m #kbar .kv{font-size:13px}body.m #kbar .kl{font-size:7.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.m #kbar .kd{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.m #kbar .kn{grid-column:1/-1;flex-basis:auto;font-size:10px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.m #tour{display:none!important}
 body.m #shh{height:26px}
 body.m #tabs button{min-height:52px;padding-bottom:6px}
 body.m #fchip,body.m #mchip,body.m #schip{display:none}

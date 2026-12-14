@@ -571,7 +571,10 @@ function buildCar(col) {
 function portraitFromAtlas(a) { const p = cv(64, 64); p.g.imageSmoothingEnabled = false; const fx = a.frames['stand_d_0']; p.g.drawImage(a.canvas, fx[0], fx[1] + 2, 32, 30, 0, 2, 64, 60); return p.c.toDataURL(); }
 function portraitFor(look) { return portraitFromAtlas(buildCharAtlas(look)); }
 function registerChar(scene, ch) {
-  const a = buildCharAtlas(ch.look), T = scene.textures; const key = 'char_' + ch.id; if (T.exists(key)) T.remove(key);
+  const a = buildCharAtlas(ch.look), T = scene.textures; const key = 'char_' + ch.id;
+  // sprites already on the map must be re-pointed at the new texture, or their old frame disappears under them
+  const using = scene.children ? scene.children.list.filter(o => o.texture && o.texture.key === key) : []; if (T.exists(key)) T.remove(key);
   const t = T.addCanvas(key, a.canvas); Object.entries(a.frames).forEach(([n, [x, y]]) => t.add(n, 0, x, y, 32, 48));
+  using.forEach(o => o.setTexture(key, 'stand_d_0'));
   ch.portrait = portraitFromAtlas(a);
 }

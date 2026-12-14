@@ -68,5 +68,3 @@ INCS.push(
 { const _nh = nowHTML; nowHTML = function () { const b = SIM.biz; if (!b || !b.build) return _nh(); const [ic, t] = rvMood(), row = `<div class="row sm"><span>${ic}</span><b style="flex:1">${esc(rvName())} ${t}</b><span class="mut">rival</span></div>`; const h = _nh();
   return h ? h.replace('<div class="sm mut" style="margin-bottom:3px">Happening now</div>', '<div class="sm mut" style="margin-bottom:3px">Happening now</div>' + row) : `<div class="card now"><div class="sm mut" style="margin-bottom:3px">Happening now</div>${row}</div>`; }; }
 
-// ---- difficulty picker in the welcome and team screens
-window.addEventListener("load", () => { const w = document.getElementById("welcome"), btn = w && w.querySelector("#wgo"); if (btn) btn.insertAdjacentHTML("beforebegin", `<div style="margin:0 0 12px;color:#C7D6EE">${diffRow()}</div>`); });
