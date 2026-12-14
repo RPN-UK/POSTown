@@ -10,7 +10,7 @@ const openHire = () => { openPop('team'); setTimeout(() => { const h = [...popEl
 // each goal: n = what to do, h = one line of why/how, ok = done test, b = button label, go = takes you there
 const CHAPTERS = [
   { n: 'Open for business', r: '£50k cash', give: cashR(50), g: [
-    { n: 'Win your first customers', h: 'Call a waiting shop owner. £20k, about 80 to 180 customers.', ok: () => Object.keys(SIM.biz.playCd || {}).length > 0, b: 'Call now', go: () => playPlay('lead') },
+    { n: 'Win your first customers', h: 'A shop owner is waiting. Pick the right pitch and they join you. £20k.', ok: () => Object.keys(SIM.biz.playCd || {}).length > 0, b: 'Call now', go: () => playPlay('lead') },
     { n: 'Hire one specialist', h: 'Extra hands earn more than they cost. Pick one in the Team window.', ok: () => hiresN() >= 1, b: 'Open Team', go: openHire },
     { n: 'Start your first build', h: 'In the lab, press Sign off on a feature, then pick how big to build it.', ok: building, b: 'Open the lab', go: openLab }] },
   { n: 'First regulars', r: '+1 Focus a day', give: () => { JNY().cap++; }, g: [
