@@ -79,7 +79,7 @@ body.coach-open #owner{visibility:hidden}
     else if (t.dataset.co === 'all') openPop('goals');
     else if (t.dataset.co === 'go' && C) { const i = C.g.findIndex((g, k) => !P.done[gKey(P.n, k)]); if (i >= 0) C.g[i].go(); if (document.body.classList.contains('m') || P.n >= 2) P.min = 1; }
     paint(); });
-  const hidden = () => !SIM.biz || !SIM.biz.build || !SIM.biz.teamDone || SIM.over || SIM.flags.ended || document.getElementById('ob') || document.querySelector('.jcard') || getComputedStyle(document.getElementById('welcome')).display !== 'none';
+  const hidden = () => !SIM.biz || !SIM.biz.build || !SIM.biz.teamDone || SIM.over || (SIM.flags.ended && !SIM.flags.continued) || document.getElementById('ob') || document.querySelector('.jcard') || getComputedStyle(document.getElementById('welcome')).display !== 'none';
   function paint() {
     if (hidden()) { el.style.display = 'none'; document.body.classList.remove('coach-open', 'ch-early'); return; }
     progCatchUp(); progTick();

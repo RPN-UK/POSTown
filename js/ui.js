@@ -43,6 +43,7 @@ const UI = {
     this.pipsChanged();
   },
   key(e) {
+    if (document.querySelector('.jcard,#ob')) return;
     const k = e.key.toLowerCase();
     if (k === ' ') { e.preventDefault(); this.setSpeed(SIM.paused ? (this.lastSpeed || 1) : 0); } else if (k === '1') this.setSpeed(1); else if (k === '2') this.setSpeed(2); else if (k === '3') this.setSpeed(4);
     else if (k === 'd') this.toggleDirector(); else if (k === 'f') this.sc.fit(); else if (k === 'escape') this.select(null);

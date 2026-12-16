@@ -140,18 +140,19 @@ const stGap = () => SIM.day() + 2 + Math.floor(Math.random() * 3);
 const stShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const stFill = (s, ctx) => s.replace(/\{n\}/g, ctx.n).replace(/\{s\}/g, ctx.s).replace(/\{rival\}/g, ctx.rival);
 const stCtx = () => ({ n: pick(ST_NAMES), s: pick(ST_SHOPS), rival: (SIM.comps.length ? pick(SIM.comps).name : 'Titan POS') });
-function stShot() { return { cash: SIM.fin.cash, cust: merchants(), conf: SIM.gov.conf, k: Object.assign({}, SIM.kpi), mods: (SIM.biz.mods || []).length, shops: moShops().length }; }
+function stShot() { return { cash: SIM.fin.cash, cust: merchants(), conf: SIM.gov.conf, k: Object.assign({}, SIM.kpi), mods: (SIM.biz.mods || []).slice(), shops: moShops().length }; }
 function stChips(a, b) {
   const out = [], add = (v, txt) => out.push(`<span class="st-chip ${v > 0 ? 'up' : 'dn'}">${txt}</span>`), dc = Math.round(b.cash - a.cash), dm = Math.round(b.cust - a.cust);
   if (dc) add(dc, `${dc > 0 ? '+' : '−'}£${Math.abs(dc)}k`); if (dm) add(dm, `${dm > 0 ? '+' : ''}${dm} customers`);
   Object.keys(b.k).forEach(k => { const d = Math.round(b.k[k] - a.k[k]); if (d && k !== 'cash') add(d, `${KPI_DEF[k] ? KPI_DEF[k].label : k} ${d > 0 ? '+' : ''}${d}`); });
   const cf = Math.round(b.conf - a.conf); if (cf) add(cf, `Board ${cf > 0 ? '+' : ''}${cf}`);
-  (SIM.biz.mods || []).slice(a.mods).forEach(m => add((m.k === 'churn' ? -m.v : m.v - 1) || 1, `${m.n}`)); if (b.shops > a.shops) add(1, '🏪 New shop in town');
+  (SIM.biz.mods || []).filter(m => !a.mods.includes(m)).forEach(m => add((m.k === 'churn' ? -m.v : m.v - 1) || 1, `${m.label}`)); if (b.shops > a.shops) add(1, '🏪 New shop in town');
   return out.length ? `<div class="st-chips">${out.join('')}</div>` : '';
 }
 function stShow(card, ctx) {
   const F = s => stFill(s, ctx), M = moment(card.art, { sign: ctx.s.toUpperCase().slice(0, 16), c: '#b86a28', look: { top: '#3f8a5a', hair: '#c0583a', long: true }, phase: 'idle', done: false });
   const opts = card.o.map(o => { const poor = o.c && SIM.fin.cash < o.c + 200; return { l: F(o.l), h: `${o.c ? '£' + o.c + 'k · ' : ''}${poor ? 'not enough cash' : o.h}`, ghost: poor, run: () => { if (poor) return; choose(o); } }; });
+  if (opts.every(o => o.ghost)) opts.push({ l: 'Not this time', h: 'Free', run: () => M.close() });
   M.say({ kicker: F(card.k), title: F(card.t), text: F(card.x), btns: opts });
   function choose(o) {
     const tot = o.r.reduce((s, x) => s + x[0], 0); let roll = Math.random() * tot, res = o.r.find(x => (roll -= x[0]) < 0) || o.r[0];

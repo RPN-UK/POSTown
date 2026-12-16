@@ -1,19 +1,20 @@
 // ===== Hero customers: big named accounts that are hard to win, worth a lot, and easy to lose =====
 // mrr is £k a month. need = what they look for, both to sign and to stay.
 const HEROES = [
-  { id: 'harbour', n: 'Harbour Hotels', ic: '🏨', who: 'Delphine', role: 'Group Director', mrr: 45, sites: 90, col: '#3f6fb8', spot: [3, 4], ch: 0, need: { nps: 75, platform: 80 }, bio: 'Twelve seaside hotels. Cannot have a bar queue on a bank holiday.' },
-  { id: 'garden', n: 'Greenway Gardens', ic: '🌿', who: 'Ambrose', role: 'Owner', mrr: 35, sites: 60, col: '#3f8a5a', spot: [34, 5], ch: 0, need: { product: 72, nps: 75 }, bio: 'Nine garden centres and ninety thousand plant labels.' },
-  { id: 'rovers', n: 'Rovers Stadium', ic: '🏟️', who: 'Kwame', role: 'Operations Chief', mrr: 70, sites: 110, col: '#d8584a', spot: [5, 20], ch: 1, need: { platform: 88, brand: 80 }, bio: 'Forty kiosks, fifteen minutes at half-time, no second chances.' },
-  { id: 'marlowe', n: 'Marlowe’s Store', ic: '🏬', who: 'Vivienne', role: 'Chair', mrr: 90, sites: 150, col: '#8a5fd0', spot: [34, 1], ch: 2, need: { product: 85, brand: 82 }, bio: 'A department store older than your grandparents.' },
-  { id: 'foodhall', n: 'Fork & Field', ic: '🍜', who: 'Rafa', role: 'Founder', mrr: 60, sites: 130, col: '#e0a030', spot: [13, 20], ch: 3, need: { platform: 85, product: 82 }, bio: 'Food halls with thirty traders under one roof and one bill.' },
-  { id: 'pharma', n: 'Northside Pharmacy', ic: '💊', who: 'Dr Iyer', role: 'Superintendent', mrr: 120, sites: 220, col: '#2f9aa8', spot: [37, 9], ch: 4, need: { platform: 92, nps: 85 }, bio: 'Sixty branches. An error here is not just money.' }
+  { id: 'harbour', n: 'Harbour Hotels', ic: '🏨', who: 'Delphine', role: 'Group Director', pct: .02, sites: 90, col: '#3f6fb8', spot: [3, 4], ch: 0, need: { nps: 75, platform: 80 }, bio: 'Twelve seaside hotels. Cannot have a bar queue on a bank holiday.' },
+  { id: 'garden', n: 'Greenway Gardens', ic: '🌿', who: 'Ambrose', role: 'Owner', pct: .015, sites: 60, col: '#3f8a5a', spot: [34, 5], ch: 0, need: { product: 72, nps: 75 }, bio: 'Nine garden centres and ninety thousand plant labels.' },
+  { id: 'rovers', n: 'Rovers Stadium', ic: '🏟️', who: 'Kwame', role: 'Operations Chief', pct: .03, sites: 110, col: '#d8584a', spot: [5, 20], ch: 1, need: { platform: 88, brand: 80 }, bio: 'Forty kiosks, fifteen minutes at half-time, no second chances.' },
+  { id: 'marlowe', n: 'Marlowe’s Store', ic: '🏬', who: 'Vivienne', role: 'Chair', pct: .035, sites: 150, col: '#8a5fd0', spot: [34, 1], ch: 2, need: { product: 85, brand: 82 }, bio: 'A department store older than your grandparents.' },
+  { id: 'foodhall', n: 'Fork & Field', ic: '🍜', who: 'Rafa', role: 'Founder', pct: .025, sites: 130, col: '#e0a030', spot: [13, 20], ch: 3, need: { platform: 85, product: 82 }, bio: 'Food halls with thirty traders under one roof and one bill.' },
+  { id: 'pharma', n: 'Northside Pharmacy', ic: '💊', who: 'Dr Iyer', role: 'Superintendent', pct: .045, sites: 220, col: '#2f9aa8', spot: [37, 9], ch: 4, need: { platform: 92, nps: 85 }, bio: 'Sixty branches. An error here is not just money.' }
 ];
-for (let i = MO_SPOTS.length - 1; i >= 0; i--) if (HEROES.some(h => Math.abs(h.spot[0] - MO_SPOTS[i][0]) <= 3 && Math.abs(h.spot[1] - MO_SPOTS[i][1]) <= 3)) MO_SPOTS.splice(i, 1);
+let heroBase = 880;   // monthly revenue before hero accounts, £k
+HEROES.forEach(h => Object.defineProperty(h, 'mrr', { get: () => Math.max(8, Math.round(heroBase * h.pct)) }));
 const HS = () => { const b = SIM.biz; if (!b.heroes) b.heroes = {}; HEROES.forEach(h => { if (!b.heroes[h.id]) b.heroes[h.id] = { stage: 0, won: 0, health: 0, cd: 0, lost: 0 }; }); return b.heroes; };
 const heroOpen = h => PG().n >= h.ch;
 const heroesWon = () => HEROES.filter(h => HS()[h.id].won);
 const heroMRR = () => (SIM.biz && SIM.biz.heroes ? heroesWon().reduce((s, h) => s + h.mrr, 0) : 0);
-{ const _fr = finRates; finRates = function () { const o = _fr(); try { if (o.rec) o.rec.rev += heroMRR(); } catch (e) { } return o; }; }
+{ const _fr = finRates; finRates = function () { const o = _fr(); try { heroBase = Object.values(o).reduce((s, x) => s + x.rev, 0); if (o.rec) o.rec.rev += heroMRR(); } catch (e) { } return o; }; }
 const kv = k => Math.round(SIM.kpi[k] ?? 60);
 const heroUnmet = h => Object.entries(h.need).filter(([k, v]) => kv(k) < v);
 const heroOdds = h => clamp(.4 + Object.entries(h.need).reduce((s, [k, v]) => s + (kv(k) - v) / 100, 0), .1, .72);
@@ -32,10 +33,10 @@ function heroShow(h) {
   const value = `Worth <b>£${h.mrr}k a month</b> and ${h.sites} sites.`;
   if (!heroOpen(h)) return M.say({ kicker: '⭐ Hero customer', title: h.n, text: `${h.bio} ${value} They will not take your call until <b>Chapter ${h.ch + 1}</b>.`, btns: [{ l: 'Back to the town', run: m => m.close() }] });
   if (S.won) {
-    const care = (cost, gain, focus, line) => () => { if (S.cd > SIM.min) return; if (cost && SIM.fin.cash < cost + 200) return; if (focus && !spendFocus(focus)) return toast('🎯', 'Out of Focus', 'You get more tomorrow.', 'bad'); if (cost) finOneOff(`Account care: ${h.n}`, cost); S.health = Math.min(100, S.health + gain); S.cd = SIM.min + 2 * 1440; sfx('coin'); d.sad = S.health < 40; M.say({ kicker: 'Looked after', title: h.n, text: `${line} Happiness is now <b>${Math.round(S.health)}</b>.`, btns: [{ l: 'Back to the town', run: m => m.close() }] }); };
-    const wait = S.cd > SIM.min ? `again in ${Math.ceil((S.cd - SIM.min) / 1440)}d` : '';
+    const full = S.health > 70, fee = Math.max(30, h.mrr); const care = (cost, gain, focus, line) => () => { if (S.cd > SIM.min || full) return; if (cost && SIM.fin.cash < cost + 200) return; if (focus && !spendFocus(focus)) return toast('🎯', 'Out of Focus', 'You get more tomorrow.', 'bad'); if (cost) finOneOff(`Account care: ${h.n}`, cost); S.health = Math.min(100, S.health + gain); S.cd = SIM.min + 2 * 1440; sfx('coin'); d.sad = S.health < 40; M.say({ kicker: 'Looked after', title: h.n, text: `${line} Happiness is now <b>${Math.round(S.health)}</b>.`, btns: [{ l: 'Back to the town', run: m => m.close() }] }); };
+    const wait = S.cd > SIM.min ? `again in ${Math.ceil((S.cd - SIM.min) / 1440)}d` : full ? 'they are happy for now' : '';
     return M.say({ kicker: `⭐ Hero customer · ${S.health < 40 ? 'AT RISK' : 'signed'}`, title: h.n, text: `${value} They expect:`, extra: `<div class="st-chips">${heroNeeds(h)}</div><div class="hr-bar"><i style="width:${S.health}%;background:${S.health < 40 ? '#ff7a7a' : S.health < 65 ? '#ffd24a' : '#7be07a'}"></i></div><p class="sm">Happiness ${Math.round(S.health)} / 100. It slips every day, faster if you miss what they expect. At zero they leave.</p>`,
-      btns: [{ l: '🤝 Visit them yourself', h: wait || '1 Focus · happiness +25', ghost: !!wait, run: care(0, 25, 1, `You spend an afternoon with ${h.who}.`) }, { l: '🎁 Free upgrade and a dedicated manager', h: wait || '£15k · happiness +45', ghost: !!wait, run: care(15, 45, 0, `${h.who} is delighted.`) }, { l: 'Back to the town', ghost: 1, run: m => m.close() }] });
+      btns: [{ l: '🤝 Visit them yourself', h: wait || '1 Focus · happiness +20', ghost: !!wait, run: care(0, 20, 1, `You spend an afternoon with ${h.who}.`) }, { l: '🎁 Free upgrade and a dedicated manager', h: wait || `£${fee}k · happiness +30`, ghost: !!wait, run: care(fee, 30, 0, `${h.who} is delighted.`) }, { l: 'Back to the town', ghost: 1, run: m => m.close() }] });
   }
   const st = HSTAGE[S.stage], odds = Math.round(heroOdds(h) * 100), wait = S.cd > SIM.min ? `${h.who} will talk again in ${Math.ceil((S.cd - SIM.min) / 1440)} days.` : '';
   M.say({ kicker: `⭐ Hero customer · step ${S.stage + 1} of 3`, title: `${h.n}: ${st.n.toLowerCase()}`, text: `${h.bio} ${value} ${h.who}, ${h.role}, is looking for:`, extra: `<div class="st-chips">${heroNeeds(h)}</div>${wait ? `<p class="sm">${wait}</p>` : ''}`,
@@ -47,7 +48,7 @@ function heroShow(h) {
 }
 function heroDaily() {
   const b = SIM.biz; if (!b || !b.build || !b.teamDone || SIM.over) return; const S = HS(), raided = b.war && b.war.attacks.some(a => a.kind !== 'ads');
-  heroesWon().forEach(h => { const s = S[h.id]; s.health = Math.max(0, s.health - 2 - 3 * heroUnmet(h).length - (raided ? 2 : 0));
+  heroesWon().forEach(h => { const s = S[h.id]; s.health = Math.max(0, s.health - 2 - 5 * heroUnmet(h).length - (raided ? 2 : 0));
     if (s.health <= 0) { s.won = 0; s.stage = 0; s.lost = 1; s.cd = SIM.min + 14 * 1440; const c = TOP(); warShift(c, -h.sites); kpiAdd('brand', -5); headline('💔', `${h.n} has left for ${c.name}`, true); if (!window.QA) toast('💔', `${h.n} has gone to ${c.name}`, `−£${h.mrr}k a month`, 'bad'); heroDraw(); }
     else if (s.health < 40 && !s.warned) { s.warned = 1; if (!window.QA) toast('⭐', `${h.n} is unhappy`, 'Open Key accounts and look after them', 'bad'); } else if (s.health >= 40) s.warned = 0; });
 }

@@ -36,7 +36,7 @@ function rvAct(a) { const [k, id] = a.split(':'), R = S2(), c = SIM.comps.find(x
   if (k !== 'expose' && !spendFocus(1)) return toast('🎯', 'Needs 1 Focus', 'Focus refills tomorrow', 'bad');
   if (cost) finOneOff(`Rival play: ${k} vs ${c.name}`, cost); R.cd[id] = d + 12;
   const brand = SIM.kpi.brand ?? 60;
-  if (k === 'poach') { if (Math.random() < clamp(.42 + (brand - 60) / 200, .25, .7)) { c.share = Math.max(.3, c.share - .5); shareRaw(() => { SIM.share += .35; }); headline('🥊', `POStown wins a key account from ${c.name}`, true); toast('🥊', 'Account poached', `${c.name} −0.5 pts, you +0.35`, 'big'); sfx('win'); } else { kpiAdd('brand', -2); toast('🥊', 'They held on to it', 'Brand −2', 'bad'); } }
+  if (k === 'poach') { if (Math.random() < clamp(.42 + (brand - 60) / 200, .25, .7)) { c.share = Math.max(.3, c.share - .5); shareRaw(() => { shareAdd(.35); }); headline('🥊', `POStown wins a key account from ${c.name}`, true); toast('🥊', 'Account poached', `${c.name} −0.5 pts, you +0.35`, 'big'); sfx('win'); } else { kpiAdd('brand', -2); toast('🥊', 'They held on to it', 'Brand −2', 'bad'); } }
   if (k === 'expose') { if (Math.random() < .5) { c.share = Math.max(.3, c.share - .4); headline('🥊', `${c.name} hit by a bad week: outage details leak`, true); toast('🥊', 'Story landed', `${c.name} −0.4 pts`, 'big'); } else toast('🥊', 'Nobody picked it up', 'The money is gone', 'bad'); }
   if (k === 'ally') { if (c.id === top.id) return; top.share = Math.max(.3, top.share - .3); addMod('push', 1.04, 10, '🤝', `Alliance with ${c.name}`, 'good'); headline('🤝', `${c.name} and POStown co-announce a partnership against ${top.name}`, true); toast('🤝', 'Alliance struck', `${top.name} −0.3 pts, your sales +4%`, 'big'); }
   popRefresh && popRefresh(true); }

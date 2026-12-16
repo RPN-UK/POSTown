@@ -15,7 +15,7 @@ const _om4 = orgMinute; orgMinute = function () {
 };
 // ---- levers the CEO can pull
 const LEVERS = {
-  acq: { icon: '📣', label: 'Merchant promo', cost: 90, cd: 3, desc: 'Free-hardware promo: wins about 130 merchants', can: () => true, run: () => { SIM.share += .06; kpiAdd('pipeline', 2); } },
+  acq: { icon: '📣', label: 'Merchant promo', cost: 40, cd: 3, desc: 'Free-hardware promo: wins about 130 merchants', can: () => true, run: () => { shareAdd(.06); kpiAdd('pipeline', 2); } },
   pay: { icon: '💳', label: 'Payments migration push', cost: 80, cd: 4, desc: 'Moves merchants onto POStown Payments: +1.2 pts attach', can: () => true, run: () => { SIM.biz.pay = Math.min(.95, SIM.biz.pay + .012); kpiAdd('platform', 1); } },
   bank: { icon: '🏦', label: () => SIM.biz.bankLive ? 'Banking push' : 'Launch POStown Business Account', cost: () => SIM.biz.bankLive ? 100 : 250, cd: 4, desc: () => SIM.biz.bankLive ? 'Cross-sells business accounts: +0.6 pts attach' : 'Unlocks banking: a new revenue line that lifts ARPU', can: () => true,
     run: () => { const b = SIM.biz; if (!b.bankLive) { b.bankLive = true; b.bank += .005; addXP(100, 'banking launched'); toast('🏦', 'POStown Business Account is live!', 'Banking attach will now grow with product & NPS', 'big'); emit('work', '🏦', 'POStown Business Account launched — merchants can now bank with us', [], null, { big: true }); } else { b.bank = Math.min(.6, b.bank + .006); kpiAdd('product', 1); } } }

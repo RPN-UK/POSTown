@@ -1,16 +1,18 @@
 // ===== Funding that scales, and much more happening in payments =====
 // ---------- bigger rounds, and something worth spending them on ----------
 ROUNDS.splice(0, ROUNDS.length, [10000, 1500, 'Seed extension'], [15000, 4000, 'Series A'], [25000, 9000, 'Series B'], [40000, 18000, 'Series C'], [60000, 30000, 'Series D']);
-{ const _f = fundingOffer; fundingOffer = function (R, RR) { SIM.biz.deploy = { n: R[2], amt: RR }; return _f(R, RR); }; }
+{ const _f = fundingOffer; fundingOffer = function (R, RR) { SIM.biz.pendingRound = { n: R[2], amt: RR }; return _f(R, RR); }; }
+{ const _sc = storyCard; storyCard = function (o) { if (o.opts) o = Object.assign({}, o, { opts: o.opts.map(x => /^(Lead VC|Friendly angels|Venture debt)/.test(x.l) ? Object.assign({}, x, { run: () => { const r = x.run(); if (SIM.biz.pendingRound) { SIM.biz.deploy = SIM.biz.pendingRound; SIM.biz.pendingRound = null; } return r; } }) : x) }); return _sc(o); }; }
 const PAYF = () => SIM.biz.pay;
 const payLift = v => { SIM.biz.pay = clamp(SIM.biz.pay + v, .05, CORE.PAYMAX); };
 function deployOptions(D) {
-  const at = p => Math.round(D.amt * p), buy = p => Math.round(at(p) / .9), small = SIM.comps.filter(c => c.share > 1).sort((a, b) => a.share - b.share)[1] || SIM.comps[0];
+  const at = p => Math.round(D.amt * p), small = SIM.comps.slice().sort((a, b) => b.share - a.share)[0];
+  const book = Math.max(0, Math.min(Math.round(at(.5) / .4), Math.floor(small.share / 100 * SIM.biz.market * .25)));
   return [
     { l: '📣 National marketing blitz', c: at(.35), h: '+60% sales for 30 days', run: () => { addMod('push', 1.6, 30, '📣', 'Funded blitz', 'good'); kpiAdd('brand', 12); return 'Your name is on buses, podcasts and every beer mat.'; } },
     { l: '💳 All-in on payments', c: at(.3), h: '+8 points of payments attach, lower churn', run: () => { payLift(.08); addMod('churn', -.8, 40, '💳', 'Payments funded', 'good'); return 'Instant settlement, free readers, a proper payments team. Merchants move their card takings to you.'; } },
     { l: '🧑‍💻 Double the engineers', c: at(.3), h: 'Platform +15, product +15', run: () => { kpiAdd('platform', 15); kpiAdd('product', 15); return 'A whole new floor of laptops and very strong opinions.'; } },
-    { l: `🏢 Buy ${small.name}’s merchant book`, c: at(.5), h: `About ${buy(.5).toLocaleString('en-GB')} merchants, ${warWorth(buy(.5))} a month`, run: () => { const n = warShift(small, buy(.5)); return `${n.toLocaleString('en-GB')} merchants move across.`; } }
+    { l: `🏢 Buy ${small.name}’s merchant book`, c: Math.round(book * .4), h: `${book.toLocaleString('en-GB')} merchants, ${warWorth(book)} a month`, run: () => { const n = warShift(small, book); return `${n.toLocaleString('en-GB')} merchants move across.`; } }
   ];
 }
 function deployShow() {
@@ -93,3 +95,14 @@ function stDraw(S) {
 
 { const _dt = debtTick; debtTick = function () { const d = JNY().debt; if (d && !d.long && d.per > 0 && d.left > 800) { d.long = 1; d.per = Math.round(d.left / 120 * 10) / 10; } return _dt.apply(this, arguments); }; }
 { const _sc = storyCard; storyCard = function (o) { if (o.opts) o = Object.assign({}, o, { opts: o.opts.map(x => /^Venture debt/.test(x.l) ? Object.assign({}, x, { h: 'No dilution, but you repay 115% (over 30 days, or 120 for a large loan)' }) : x) }); return _sc(o); }; }
+
+// ---------- a product that stops shipping starts to age ----------
+function ageDaily() {
+  const b = SIM.biz; if (!b || !b.build || !b.teamDone || SIM.over) return; const d = SIM.day(), n = builtN();
+  if (n !== b.relN || b.relDay === undefined) { b.relN = n; b.relDay = d; }
+  if (d <= 45 || d - b.relDay <= 20) return;
+  if ((SIM.kpi.product ?? 60) > 45) kpiAdd('product', -.6); if ((SIM.kpi.platform ?? 60) > 45) kpiAdd('platform', -.5);
+  addMod('churn', .6, 1.5, '🕸️', 'Product is ageing', 'bad');
+  if (!window.QA && (d - (b.ageWarn || 0)) >= 12) { b.ageWarn = d; toast('🕸️', 'Your product is ageing', 'Nothing has shipped for weeks. Churn is up: build something in the R&D Lab.', 'bad'); }
+}
+{ const _od = orgDaily; orgDaily = function () { _od(); try { ageDaily(); } catch (e) { console.warn('ageing', e); } }; }

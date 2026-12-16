@@ -45,7 +45,7 @@ const DK = {
   price: { icon: '🏷️', from: d => live(SIM.byId.jack) ? 'jack' : live(SIM.byId.dan) ? 'dan' : SIM.agents[0].id, title: d => `${SIM.comps.find(c => c.id === d.c).name} ${d.t}: how do we respond?`,
     body: d => 'Matching protects volume but costs margin. Holding keeps margin but may cost deals.',
     opts: d => [{ label: 'Match their pricing', hint: '£90k discount cost · pipeline up', run: () => { finOneOff('Price-match discounts', 90); kpiAdd('pipeline', 6); kpiAdd('cash', -2); SIM.comps.find(c => c.id === d.c).mom -= 2; return 'Matched. Sales is relieved; Finance is not.'; } },
-      { label: 'Hold the line', hint: 'protects margin, risks deals', run: () => { kpiAdd('pipeline', -4); SIM.share -= .08; kpiAdd('cash', 1.5); return 'Held. Some deals walked.'; } },
+      { label: 'Hold the line', hint: 'protects margin, risks deals', run: () => { kpiAdd('pipeline', -4); shareAdd(-.08); kpiAdd('cash', 1.5); return 'Held. Some deals walked.'; } },
       { label: 'Out-market them', hint: '£40k campaign · brand up', run: () => { finOneOff('Counter-campaign', 40); kpiAdd('brand', 6); return 'Campaign launched.'; } }],
     expire: d => { kpiAdd('pipeline', -3); } },
   dispute: { icon: '⚖️', from: d => live(SIM.byId.helen) ? 'helen' : d.a, title: d => `${nm(d.a)} and ${nm(d.b)} are in open conflict`,

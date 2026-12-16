@@ -81,7 +81,7 @@ const MO_DRAW = {
 };
 
 // ---------- the overlay ----------
-const moBusy = () => !!(document.querySelector('.jcard') || document.getElementById('ob') || !SIM.biz || !SIM.biz.teamDone || SIM.over || SIM.flags.ended || getComputedStyle(document.getElementById('welcome')).display !== 'none');
+const moBusy = () => !!(document.querySelector('.jcard') || document.getElementById('ob') || !SIM.biz || !SIM.biz.teamDone || SIM.over || (SIM.flags.ended && !SIM.flags.continued) || getComputedStyle(document.getElementById('welcome')).display !== 'none');
 function moCanvas(kind, data) {
   const cv = document.createElement('canvas'); cv.width = MO_W; cv.height = MO_H; cv.setAttribute('aria-hidden', 'true'); cv.className = 'mo-cv';
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; let t = 0, last = 0, seen = false;
@@ -112,7 +112,7 @@ const moEndBtns = (first) => { try { progTick(); } catch (e) { } const g = moNex
   out.push({ l: 'Back to the town', ghost: 1, run: M => M.close() }); return out; };
 
 // ---------- shops around town ----------
-const MO_SPOTS = [[3, 3], [33, 6], [5, 19], [36, 3], [2, 6], [31, 3], [13, 20], [35, 9], [5, 3], [3, 21], [30, 1], [16, 20], [1, 3], [37, 6], [8, 21], [33, 1], [4, 9], [6, 6], [14, 22], [34, 4]];
+const MO_SPOTS = [[29, 7], [7, 6], [32, 8], [4, 7], [29, 4], [9, 19], [29, 10], [5, 15], [18, 19], [2, 10], [38, 5], [1, 14], [29, 1], [5, 1], [24, 20], [1, 7], [38, 2], [1, 17], [2, 1], [9, 22]];
 const moShops = () => SIM.biz.shops || (SIM.biz.shops = []);
 let moDrawn = [];
 function moAddShop(name, col) { const L = moShops(); if (L.length >= MO_SPOTS.length) return null; const used = new Set(L.map(x => x.spot)), spot = MO_SPOTS.findIndex((x, i) => !used.has(i)); const s = { n: name, c: col, spot, born: 1 }; L.push(s); moSyncShops(); return s; }
@@ -120,6 +120,8 @@ function moRemoveShop(name) { const L = moShops(), i = L.findIndex(s => s.n === 
 const moShopXY = s => { const [tx, ty] = MO_SPOTS[s.spot]; return { x: tx * TILE + 16, y: ty * TILE + 30 }; };
 function moSyncShops() {
   const sc = typeof UI !== 'undefined' && UI.sc; if (!sc || !sc.add || !SIM.biz) return; const L = SIM.biz.shops || [];
+  // older saves may point at spots that no longer exist
+  for (let i = L.length - 1; i >= 0; i--) if (!MO_SPOTS[L[i].spot]) { const used = new Set(L.map(x => x.spot)), free = MO_SPOTS.findIndex((x, k) => !used.has(k)); if (free < 0) L.splice(i, 1); else L[i].spot = free; }
   while (moDrawn.length > L.length) moDrawn.pop().destroy();
   for (let i = moDrawn.length; i < L.length; i++) {
     const s = L[i], p = moShopXY(s), g = sc.add.graphics(), col = parseInt(s.c.slice(1), 16);
@@ -163,7 +165,7 @@ let moForced = 0;
 { const P = PLAYS.find(x => x.id === 'lead'); const _run = P.run; P.run = () => { if (!moForced) return _run(); const n = moForced; bonusCust(n / merchants()); sfx('coin'); screenFx('win', 1200); return `Closed ${n} new customers.`; }; P.h = 'Call a shop owner: 80-180 new customers, more if your pitch fits'; }
 
 function moCall(doPlay) {
-  const b = SIM.biz; if (!b.leadDeck || !b.leadDeck.length) b.leadDeck = stShuffle(MO_LEADS.map((x, i) => i)); const L = MO_LEADS[b.leadDeck[b.leadDeck.length - 1]] || MO_LEADS[0], twist = Math.random() < .14 ? 'chain' : Math.random() < .12 ? 'rival' : '', P = PLAYS.find(x => x.id === 'lead');
+  const b = SIM.biz; if (!b.leadDeck || !b.leadDeck.length) b.leadDeck = stShuffle(MO_LEADS.map((x, i) => i)); const L = MO_LEADS[b.leadDeck[b.leadDeck.length - 1]] || MO_LEADS[0], twist = b.leadTwist !== undefined ? b.leadTwist : (b.leadTwist = Math.random() < .14 ? 'chain' : Math.random() < .12 ? 'rival' : ''), P = PLAYS.find(x => x.id === 'lead');
   const d = { sign: L.sign, c: L.c, look: L.look, phase: 'ring' }, M = moment('shop', d);
   M.say({ kicker: '☎️ Hot lead', title: `${L.who} at ${L.n} is waiting`, text: `${twist === 'chain' ? '<b>⭐ ' + L.who + ' also runs two other shops.</b> ' : twist === 'rival' ? '<b>🦈 A rival is on the other line. Get it right.</b> ' : 'A shop owner with a till problem. '}The call costs £${P.c}k and 1 Focus.`, btns: [
     { l: `📞 Call ${L.who}`, run: talk }, { l: 'Not now', ghost: 1, run: m => m.close() }] });
@@ -175,7 +177,7 @@ function moCall(doPlay) {
     const fit = k === L.want, n = Math.round((fit ? 140 + Math.random() * 50 : twist === 'rival' ? 35 + Math.random() * 30 : 75 + Math.random() * 45) * (twist === 'chain' ? 1.7 : twist === 'rival' && fit ? 1.3 : 1));
     const was = (b.playCd || {}).lead, t0 = toast; moForced = n; toast = () => { }; try { doPlay(); } finally { toast = t0; moForced = 0; }
     if ((b.playCd || {}).lead === was) { M.close(); return doPlay(); }
-    b.leadDeck.pop(); const shop = moAddShop(L.n, L.c); if (twist === 'chain' && fit) { moAddShop(L.who + '’s No. 2', L.c); moAddShop(L.who + '’s No. 3', L.c); } let mo = 0; try { mo = n * arpuNow().tot / 1000; } catch (e) { }
+    b.leadDeck.pop(); delete b.leadTwist; const shop = moAddShop(L.n, L.c); if (twist === 'chain' && fit) { moAddShop(L.who + '’s No. 2', L.c); moAddShop(L.who + '’s No. 3', L.c); } let mo = 0; try { mo = n * arpuNow().tot / 1000; } catch (e) { }
     d.phase = 'win'; d.n = n; d.t0 = d.t; sfx('win'); confetti(24);
     M.say({ kicker: fit ? '⭐ Great pitch' : '✅ Signed', title: `${L.n} is on POStown`, who: L.who + ':', quote: fit ? L.yes : 'All right, we’ll give it a go.',
       text: `${L.who} tells the neighbours: <b>${n} new customers</b>${mo ? `, about <b>£${mo.toFixed(1)}k more a month</b>` : ''}.${fit ? '' : ` Listen for what worries them: a pitch that fits wins far more.`}`,

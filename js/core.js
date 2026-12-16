@@ -2,7 +2,7 @@
 // Start small. Win customers (sales + marketing), build more to sell (product + platform, costs cash and time),
 // earn more from each customer (ARPU, grown by CPO/CTO innovation), keep them (churn), and reinvest the cash.
 const CORE = { PUSH: 39, REF: .0007, SAT: 46, IDEA: .0012, PAYMAX: .8, AXMAX: 1.35 };
-const mktEff = x => Math.pow(x, .4);
+const mktEff = x => { const v = Math.pow(x, .4), k = Math.pow(1.2, .4); return x <= 1.2 ? v : k + (v - k) * .3; };
 const PROD_LV = [['Retail & hospitality templates', 150, 6], ['Loyalty & gift cards', 300, 9], ['Multi-site & kitchen display', 550, 13], ['Open API & app marketplace', 900, 18], ['AI back-office assistant', 1400, 24]];
 const PLAT_LV = [['Reliability sprint', 120, 6, 'fewer outages'], ['Payments v2', 260, 9, 'payments attach grows faster'], ['Business-account rails', 480, 13, 'banking can launch'], ['Scale-out infrastructure', 800, 18, 'running costs per merchant fall 6%'], ['Fraud & risk engine', 1250, 24, 'fewer chargebacks, steadier payments']];
 const ROUNDS = [[10000, 500, 'Seed extension'], [15000, 1000, 'Series A'], [25000, 1800, 'Series B'], [40000, 3000, 'Series C']];

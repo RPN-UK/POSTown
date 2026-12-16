@@ -1,7 +1,9 @@
 // ===== Rival warfare: they raid your merchants and bid up your ads; you can hit them back =====
 const WAR = () => { const b = SIM.biz; return b.war || (b.war = { next: Math.max(5, SIM.day() + 2), attacks: [], cd: {}, lost: 0, won: 0, weak: {}, log: [] }); };
 const warM = () => Math.max(1, merchants());
-const warCost = (f = 1) => Math.round(clamp(warM() * .003, 15, 150) * f);
+const warCost = (f = 1) => Math.round(Math.max(15, warM() * .003) * f);
+// defending costs about what the attack would take from you in a month
+const warDefendCost = a => a.kind === 'raid' ? Math.round(Math.max(15, a.rate * a.days * arpuNow().tot / 1000 * 1.2)) : Math.round(Math.max(25, Object.values(finRates()).reduce((s, x) => s + x.rev, 0) * .012));
 const warWorth = n => { const v = Math.abs(n) * arpuNow().tot / 1000; return v >= 1000 ? `£${(v / 1000).toFixed(1)}m` : `£${v < 10 ? v.toFixed(1) : Math.round(v)}k`; };
 const warComp = id => SIM.comps.find(c => c.id === id);
 function warLog(t) { const W = WAR(); W.log.unshift({ d: SIM.day(), t }); if (W.log.length > 8) W.log.pop(); }
@@ -35,7 +37,7 @@ const WAR_KINDS = {
     x: () => 'Their rates are on a billboard outside your office. <b>Churn is up</b> and sales are slower until you answer.' }
 };
 function warApply(a) { if (a.kind === 'ads') addMod('push', .65, a.days, '📣', a.name + ' ad bidding', 'bad'); if (a.kind === 'price') { addMod('churn', 3, a.days, '🏷️', a.name + ' price war', 'bad'); addMod('push', .85, a.days, '🏷️', a.name + ' undercutting', 'bad'); } }
-function warLift(a) { SIM.biz.mods = (SIM.biz.mods || []).filter(m => !(m.n && m.n.startsWith(a.name + ' ') && ['📣', '🏷️'].includes(m.ic))); }
+function warLift(a) { SIM.biz.mods = (SIM.biz.mods || []).filter(m => !(m.label && m.label.startsWith(a.name + ' ') && ['📣', '🏷️'].includes(m.icon))); }
 function warEnd(a, msg) { const W = WAR(); W.attacks = W.attacks.filter(x => x !== a); warLift(a); if (msg) warLog(msg); }
 function warStart(c, kind) {
   const W = WAR(), m = warM(), weak = (W.weak[c.id] || 0) > SIM.min ? .5 : 1, a = { id: 'w' + Math.round(SIM.min), comp: c.id, name: c.name, kind, days: WAR_KINDS[kind].days, left: WAR_KINDS[kind].days, taken: 0,
@@ -43,7 +45,7 @@ function warStart(c, kind) {
   W.attacks.push(a); warApply(a); warLog(`${c.name}: ${kind === 'raid' ? 'started raiding your merchants' : kind === 'ads' ? 'started outbidding your ads' : 'started a price war'}`); headline(WAR_KINDS[kind].ic, WAR_KINDS[kind].t(c), true); return a;
 }
 function warAnswers(a) {
-  const c = warComp(a.comp), C = warCost(a.kind === 'raid' ? 1 : 1.1), done = (t, msg) => ({ t, msg });
+  const c = warComp(a.comp), C = warDefendCost(a), done = (t, msg) => ({ t, msg });
   if (a.kind === 'raid') return [
     { l: `🛡️ Defend: call every merchant at risk`, c: C, h: a.taken > 1 ? `Stops the raid and wins back ${Math.round(a.taken / 2)} of those gone` : "Stops the raid before it starts", run: () => { warShift(c, a.taken / 2); warEnd(a, `You held off ${c.name}`); return done(`${c.name} go home. Your people got there first.`); } },
     { l: `⚔️ Raid them back`, c: Math.round(C * 1.4), h: `60%: stops it and you take about ${warGain()} of theirs. 40%: it carries on`, run: () => { if (Math.random() < .6) { const n = warShift(c, warGain()); warEnd(a, `Counter-raid on ${c.name}: +${n}`); return done(`It works. ${n} of their merchants are yours.`); } a.rate = Math.round(a.rate * 1.2); return done(`They saw you coming. The raid speeds up.`); } },
@@ -57,31 +59,31 @@ function warAnswers(a) {
     { l: `💸 Match their price`, c: 0, h: 'Ends it, but 6% less per customer for 10 days', run: () => { warEnd(a, `You matched ${c.name}’s prices`); addMod('arpu', .94, 10, '💸', 'Matching prices', 'bad'); return done('No one leaves over price this week.'); } },
     { l: `🙈 Hold your price`, c: 0, h: `Higher churn for ${a.left} days`, run: () => done('Some go. The ones who stay paid full price.') }];
 }
-const warGain = () => Math.max(120, Math.round(warM() * .02));
+const warGain = () => Math.round(clamp(warM() * .006, 60, 400));
 const warBidNow = () => Math.round(warGain() * .7), warBidMore = () => Math.round(engAdds().push * .4 * 10);
 function warShow(a) {
   const c = warComp(a.comp), K = WAR_KINDS[a.kind]; if (!c) return; a.seen = 1;
   const M = moment(a.kind === 'ads' ? 'bid' : 'raid', { col: c.col, name: c.name }), opts = warAnswers(a);
   M.say({ kicker: `${K.ic} Under attack · ${a.left} day${a.left > 1 ? 's' : ''} to run`, title: K.t(c), text: K.x(c, a) + (a.taken ? ` <b>${a.taken} gone so far.</b>` : ''),
-    btns: opts.map(o => { const poor = o.c && SIM.fin.cash < o.c + 200; return { l: o.l, h: `${o.c ? '£' + o.c + 'k · ' : ''}${poor ? 'not enough cash' : o.h}`, ghost: !o.c || poor, run: () => { if (poor) return; if (o.c) finOneOff(`Defence against ${c.name}`, o.c); const r = o.run(); sfx(o.c ? 'coin' : 'blip');
+    btns: opts.map(o => { const tired = o.c && FOC().avail < 1, poor = (o.c && SIM.fin.cash < o.c + 200) || tired; return { l: o.l, h: `${o.c ? '£' + o.c + 'k · ' : ''}${tired ? 'no Focus left today' : poor ? 'not enough cash' : o.h}${o.c && !poor ? ' · 1 Focus' : ''}`, ghost: !o.c || poor, run: () => { if (poor) return; if (o.c) { finOneOff(`Defence against ${c.name}`, o.c); spendFocus(1); } const r = o.run(); sfx(o.c ? 'coin' : 'blip');
       M.say({ kicker: 'What happened', title: K.t(c), text: r.t, btns: [{ l: 'Back to the town', run: m => m.close() }, { l: `🎯 Hit ${c.name} back`, ghost: 1, run: m => m.close(() => openPop('perf', 'mk')) }] }); } }; }) });
 }
 
 // ---------- your moves ----------
 const WAR_PLAYS = {
-  steal: { ic: '⚔️', n: 'Raid their merchants', f: 1.2, cd: 4, h: c => `75%: take about ${warGain()} merchants (${warWorth(warGain())} a month). If it fails you get a third, and they raid you.`,
+  steal: { ic: '⚔️', n: 'Raid their merchants', f: 1.2, cd: 5, focus: 2, h: c => `75%: take about ${warGain()} merchants (${warWorth(warGain())} a month). If it fails you get a third, and they raid you.`,
     run: c => { const ok = Math.random() < .75 * ((SIM.kpi.nps ?? 60) < 40 ? .7 : 1); const n = warShift(c, ok ? warGain() * (.85 + Math.random() * .4) : warGain() / 3); if (!ok && !WAR().attacks.some(a => a.comp === c.id)) warStart(c, 'raid'); return { good: ok, t: ok ? `Your team signs ${n} of ${c.name}’s merchants, about ${warWorth(n)} a month.` : `Only ${n} switch, and ${c.name} are furious. They are raiding you back.` }; } },
   bid: { ic: '📣', n: 'Outbid their ads', f: 1, cd: 8, h: () => `Take about ${warBidNow()} of their enquiries now and +40% sales for 10 days: about ${warBidNow() + warBidMore()} customers (${warWorth(warBidNow() + warBidMore())} a month).`,
-    run: c => { const n = warBidMore(), now = warShift(c, warBidNow()); addMod('push', 1.4, 10, '🎯', 'Outbidding ' + c.name, 'good'); c.share = Math.max(.5, c.share - n / SIM.biz.market * 100); c.mom = 0; return { good: true, t: `${c.name} drop off the first page. ${now} merchants switch straight away and about ${n} more should follow.` }; } },
+    run: c => { const n = warBidMore(), now = warShift(c, warBidNow()); addMod('push', 1.4, 10, '🎯', 'Outbidding ' + c.name, 'good'); c.mom = 0; return { good: true, t: `${c.name} drop off the first page. ${now} merchants switch straight away and about ${n} more should follow.` }; } },
   star: { ic: '🌟', n: 'Poach their best seller', f: 1.5, cd: 14, h: c => `65%: ${c.name}’s attacks are half as strong for 20 days, and your sales pipeline +5.`,
     run: c => { if (Math.random() < .65) { WAR().weak[c.id] = SIM.min + 20 * 1440; WAR().attacks.forEach(a => { if (a.comp === c.id) a.rate = Math.round(a.rate / 2); }); kpiAdd('pipeline', 5); return { good: true, t: `Their star walks in on Monday with a very full address book.` }; } return { good: false, t: `They stay, and tell ${c.name} you asked.` }; } }
 };
 function warStrike(kind, id) {
-  const P = WAR_PLAYS[kind], c = warComp(id), W = WAR(), cost = warCost(P.f), key = kind + (kind === 'steal' ? id : '');
-  if (!P || !c) return; if ((W.cd[key] || 0) > SIM.min) return toast('⏳', 'Not yet', P.n, 'bad'); if (SIM.fin.cash < cost + 200) return toast('⚠️', 'Not enough cash', `This needs £${cost}k plus a £200k buffer`, 'bad'); if (FOC().avail < 1) return toast('🎯', 'Out of Focus', 'You get more tomorrow.', 'bad');
+  const P = WAR_PLAYS[kind], c = warComp(id), W = WAR(), cost = warCost(P.f), key = kind, fp = (P && P.focus) || 1;
+  if (!P || !c) return; if ((W.cd[key] || 0) > SIM.min) return toast('⏳', 'Not yet', P.n, 'bad'); if (SIM.fin.cash < cost + 200) return toast('⚠️', 'Not enough cash', `This needs £${cost}k plus a £200k buffer`, 'bad'); if (FOC().avail < fp) return toast('🎯', 'Out of Focus', `This needs ${fp} Focus. You get more tomorrow.`, 'bad');
   if (typeof closePop === 'function') closePop(); const M = moment('strike', { col: c.col, name: c.name });
-  M.say({ kicker: `${P.ic} Your move`, title: `${P.n}: ${c.name}`, text: `${P.h(c)} Costs <b>£${cost}k</b> and 1 Focus.`, btns: [{ l: `Go · £${cost}k`, run: () => {
-    finOneOff(`${P.n}: ${c.name}`, cost); spendFocus(1); W.cd[key] = SIM.min + P.cd * 1440; W.next = Math.min(W.next, SIM.day() + 3); const b = merchants(), r = P.run(c), d = merchants() - b; warLog(`You: ${P.n.toLowerCase()} on ${c.name}${d ? `, ${d > 0 ? '+' : ''}${d}` : ''}`); sfx(r.good ? 'win' : 'blip'); if (r.good) confetti(24);
+  M.say({ kicker: `${P.ic} Your move`, title: `${P.n}: ${c.name}`, text: `${P.h(c)} Costs <b>£${cost}k</b> and ${fp} Focus.`, btns: [{ l: `Go · £${cost}k`, run: () => {
+    finOneOff(`${P.n}: ${c.name}`, cost); spendFocus(fp); W.cd[key] = SIM.min + P.cd * 1440; W.next = Math.min(W.next, SIM.day() + 3); const b = merchants(), r = P.run(c), d = merchants() - b; warLog(`You: ${P.n.toLowerCase()} on ${c.name}${d ? `, ${d > 0 ? '+' : ''}${d}` : ''}`); sfx(r.good ? 'win' : 'blip'); if (r.good) confetti(24);
     M.say({ kicker: r.good ? '✅ It worked' : '✖ It backfired', title: `${P.n}: ${c.name}`, text: r.t, btns: [{ l: 'Back to the town', run: m => m.close() }] }); } }, { l: 'Not now', ghost: 1, run: m => m.close() }] });
 }
 
@@ -93,7 +95,7 @@ function warDaily() {
     if (--a.left <= 0) { warEnd(a, `${c.name} backed off${a.taken ? ` after taking ${a.taken}` : ''}`); if (!window.QA) toast('🕊️', `${c.name} backed off`, a.taken ? `${a.taken} merchants went with them` : 'The squeeze is over', 'bad'); } });
   if (d >= W.next && W.attacks.length < (SIM.share > 12 ? 2 : 1)) {
     const pool = SIM.comps.filter(c => c.share > 1 && !W.attacks.some(a => a.comp === c.id)), wt = pool.map(c => 1 / (.6 + Math.abs(c.share - SIM.share)) + c.share * .02); let r = Math.random() * wt.reduce((s, x) => s + x, 0); const c = pool[wt.findIndex(x => (r -= x) < 0)] || pool[0];
-    if (c) { const kinds = ['raid', 'raid', 'ads', 'price'].filter(k => k !== W.last), kind = W.last = pick(kinds), a = warStart(c, kind);
+    if (c) { const kinds = ['raid', 'raid', 'ads', 'price'].concat((SIM.fin.mkt || 1) > 1.2 ? ['ads', 'ads', 'ads'] : []).filter(k => k !== W.last), kind = W.last = pick(kinds), a = warStart(c, kind);
       W.next = d + Math.max(3, Math.round((4 + Math.random() * 3) / clamp(DF().agg * (SIM.share >= SIM.rival ? 1.3 : 1), .6, 1.8)));
       if (window.QA) { a.seen = 1; const o = warAnswers(a), paid = o.find(x => x.c); const pickO = paid && SIM.fin.cash > paid.c * 4 + 300 ? paid : o[o.length - 1]; if (pickO.c) finOneOff('Defence', pickO.c); pickO.run(); } } }
 }
@@ -104,7 +106,7 @@ function warRoomHTML() {
   const W = WAR(), live = W.attacks, list = SIM.comps.slice().filter(c => c.share > .6).sort((a, b) => b.share - a.share);
   return `<div class="wr"><h3>⚔️ War room <span class="sm mut">taken from you ${W.lost.toLocaleString('en-GB')} · taken by you ${W.won.toLocaleString('en-GB')}</span></h3>
   ${live.length ? live.map((a, i) => `<div class="wr-a"><span>${WAR_KINDS[a.kind].ic} <b>${WAR_KINDS[a.kind].t(warComp(a.comp) || a)}</b> · ${a.left}d left${a.taken ? ` · ${a.taken} gone` : ''}</span><button class="btn sm" data-war="answer:${i}">Respond</button></div>`).join('') : '<div class="sm mut">Nobody is attacking you right now. A good time to strike first.</div>'}
-  <div class="wr-g">${list.map(c => `<div class="wr-c" style="border-top-color:${c.col}"><b>${c.icon} ${esc(c.name)}</b><span class="sm mut">${c.share.toFixed(1)}% · about ${Math.round(c.share / 100 * SIM.biz.market).toLocaleString('en-GB')} merchants</span>${Object.entries(WAR_PLAYS).map(([k, P]) => { const cd = (W.cd[k + (k === 'steal' ? c.id : '')] || 0) - SIM.min, cost = warCost(P.f); return `<button class="btn sm" data-war="${k}:${c.id}" title="${esc(P.h(c))}" ${cd > 0 || SIM.fin.cash < cost + 200 ? 'disabled' : ''}>${P.ic} ${P.n}<small>${cd > 0 ? `ready in ${Math.ceil(cd / 1440)}d` : `£${cost}k`}</small></button>`; }).join('')}</div>`).join('')}</div>
+  <div class="wr-g">${list.map(c => `<div class="wr-c" style="border-top-color:${c.col}"><b>${c.icon} ${esc(c.name)}</b><span class="sm mut">${c.share.toFixed(1)}% · about ${Math.round(c.share / 100 * SIM.biz.market).toLocaleString('en-GB')} merchants</span>${Object.entries(WAR_PLAYS).map(([k, P]) => { const cd = (W.cd[k] || 0) - SIM.min, cost = warCost(P.f); return `<button class="btn sm" data-war="${k}:${c.id}" title="${esc(P.h(c))}" ${cd > 0 || SIM.fin.cash < cost + 200 ? 'disabled' : ''}>${P.ic} ${P.n}<small>${cd > 0 ? `ready in ${Math.ceil(cd / 1440)}d` : `£${cost}k`}</small></button>`; }).join('')}</div>`).join('')}</div>
   ${W.log.length ? `<div class="sm mut" style="margin-top:6px">${W.log.slice(0, 5).map(x => `Day ${x.d}: ${esc(x.t)}`).join('<br>')}</div>` : ''}</div>`;
 }
 { const _ph = perfHTML; perfHTML = function (sub) { const h = _ph(sub); return sub === 'mk' && SIM.biz.teamDone ? warRoomHTML() + h : h; }; }
