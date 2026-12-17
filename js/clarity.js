@@ -175,16 +175,16 @@ body.m #kbar{left:0;right:0;transform:none;top:68px;max-width:100vw;border-radiu
     return '✅ Steady: keep your scores up and watch the rivals (V)'; } catch (e) { return ''; } }
   setInterval(() => { try { if (!SIM.biz || !SIM.fin || !SIM.fin.rate || !SIM.biz.build) return; const c = funnelCalc(), F = SIM.fin, A = c.A, eb = F.rate.ebitda, R = ROUNDS[SIM.biz.rounds || 0], tone = c.runway && c.runway < 3 ? 'bad' : '';
     if (SIM.min - nsC.t > 3000) { nsC = { t: SIM.min, h: nextStep(c) }; }
-    const h = `<div class="kt big ${tone}" data-go="money" title="Cash in the bank. Click for where it goes"><span class="kl">💷 Cash in bank</span><span class="kv">${fmtK(Math.round(F.cash))}</span><span class="kd"><span class="${cls(c.cash30)}">${arr(c.cash30)} ${f1(Math.abs(c.cash30))} in ${c.days}d</span>${c.runway && c.runway < 99 ? ` · <span class="dn">${c.runway.toFixed(1)} mo left</span>` : ''}</span></div>
-<div class="kt big" data-go="engine" title="Money coming in each month before costs. Click for the full funnel"><span class="kl">📈 Revenue / month</span><span class="kv">${f1(A.rev)}</span><span class="kd"><span class="${cls(eb)}">${f1s(Math.round(eb))}/mo profit</span></span></div>
-<div class="kt" data-go="engine" title="Customers and net change a day. Click to see what drives it"><span class="kl">👥 Customers</span><span class="kv">${A.m.toLocaleString('en-GB')}</span><span class="kd"><span class="${cls(A.net)}">${arr(A.net)} ${Math.abs(Math.round(A.net))} a day</span></span></div>
-<div class="kt" data-go="engine" title="Recurring revenue per customer a month (hardware is a one-off sale, shown separately)"><span class="kl">🏷 ARPU / month</span><span class="kv">£${Math.round(A.arpuAll)}</span><span class="kd">recurring per customer</span></div>
+    const h = `<div class="kt big ${tone}" data-go="money" title="Cash in the bank. Click for where it goes"><span class="kl">Cash in bank</span><span class="kv">${fmtK(Math.round(F.cash))}</span><span class="kd"><span class="${cls(c.cash30)}">${arr(c.cash30)} ${f1(Math.abs(c.cash30))} in ${c.days}d</span>${c.runway && c.runway < 99 ? ` · <span class="dn">${c.runway.toFixed(1)} mo left</span>` : ''}</span></div>
+<div class="kt big" data-go="engine" title="Money coming in each month before costs. Click for the full funnel"><span class="kl">Revenue / month</span><span class="kv">${f1(A.rev)}</span><span class="kd"><span class="${cls(eb)}">${f1s(Math.round(eb))}/mo profit</span></span></div>
+<div class="kt" data-go="engine" title="Customers and net change a day. Click to see what drives it"><span class="kl">Customers</span><span class="kv">${A.m.toLocaleString('en-GB')}</span><span class="kd"><span class="${cls(A.net)}">${arr(A.net)} ${Math.abs(Math.round(A.net))} a day</span></span></div>
+<div class="kt" data-go="engine" title="Recurring revenue per customer a month (hardware is a one-off sale, shown separately)"><span class="kl">ARPU / month</span><span class="kv">£${Math.round(A.arpuAll)}</span><span class="kd">recurring per customer</span></div>
 <div class="kn">${nsC.h}${R ? `<span class="mut"> · ⭐ ${R[2]} at ${(R[0] / 1000)}k customers</span>` : ''}</div>`;
     if (k._h !== h) { k.innerHTML = h; k._h = h; } } catch (e) { } }, 700);
   k.addEventListener('click', e => { const t = e.target.closest('.kt'); if (!t) return; const id = t.dataset.go; if (typeof pop !== 'undefined' && pop && pop.id === id && !popEl().hidden) closePop(); else openPop(id); }); }
 
 // ---- simplify: the four core numbers live in ONE place (top strip); remove the copies
-{ const st = document.createElement('style'); st.textContent = '#biz,#mbar,#tabbody>.tiles3,#kbar .ks,#pdock [data-pd=team],#pdock [data-pd=office],#pdock [data-pd=perf],#pdock [data-pd=rnd]{display:none!important}';
+{ const st = document.createElement('style'); st.textContent = '#biz,#mbar,#tabbody>.tiles3,#kbar .ks,#pdock [data-pd=team],#pdock [data-pd=office],#pdock [data-pd=perf]{display:none!important}';
   document.head.appendChild(st);
   // the two big "open dashboard" buttons duplicate the dock and tabs
   setInterval(() => { document.querySelectorAll('#tabbody > button.btn.sm').forEach(b => { if (/Open Performance dashboard|Open the R&D Lab/.test(b.textContent)) b.style.display = 'none'; }); }, 800); }

@@ -20,7 +20,7 @@ function stageApply() {
   const b = SIM.biz; if (!b || !b.teamDone) return; const d = SIM.day();
   if (b.stage === undefined) { b.stage = d > 3 ? stageEarned() : 1; b.stageDay = d; }
   // one step at a time, one new step a day (the first one follows your first call straight away)
-  if (!window.QA && stageEarned() > b.stage && (b.stage === 1 || d > b.stageDay) && !document.querySelector('.jcard')) { b.stage++; b.stageDay = d; stageCard(b.stage); }
+  if (!window.QA && !allOn() && stageEarned() > b.stage && (b.stage === 1 || d > b.stageDay) && !document.querySelector('.jcard')) { b.stage++; b.stageDay = d; stageCard(b.stage); }
   const L = stage();
   // on a phone, give the town the space the hidden sheet would have used
   if (L === 1 && document.body.classList.contains('m') && UI.sc && UI.sc.insets && UI.sc.insets.b) UI.sc.setInsets(0, 0, 94, 0);
@@ -61,7 +61,7 @@ body:is(.lv1,.lv2) #kbar .kn{display:none!important}
 body.lv2 #tabs [data-t]:not([data-t=cust]):not([data-t=inbox]):not([data-t=org]){display:none!important}
 body.lv3 #tabs [data-t]:is([data-t=fin],[data-t=god],[data-t=feed],[data-t=perf],[data-t=kpi]){display:none!important}
 body.lv4 #tabs [data-t=god]{display:none!important}
-body:is(.lv2,.lv3) #tabs{display:flex!important}body:is(.lv2,.lv3) #tabs button{flex:1}
+
 body:is(.lv2,.lv3) .fncard{display:none!important}
 body.lv3 #pdock button:not([data-pd=perf]):not([data-pd=goals]):not([data-pd=rnd]):not([data-pd=office]){display:none!important}
 body.lv4 #pdock button:is([data-pd=vip],[data-pd=board]){display:none!important}

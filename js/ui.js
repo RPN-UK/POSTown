@@ -13,7 +13,6 @@ const UI = {
   init(scene) {
     this.sc = scene; this.insetL = 320;
     $('#loading').style.display = 'none';
-    const key = localStorage.getItem('pt_key'); if (key) SIM.settings.apiKey = key;
     // tabs
     $('#tabs').innerHTML = TABS.map(([k, l]) => { const [ic, ...tx] = l.split(' '); return `<button data-t="${k}" class="${k === this.tab ? 'on' : ''}" title="${tx.join(' ')}"><i>${ic}</i>${tx.join(' ')}</button>`; }).join('');
     $('#tabs').onclick = e => { const t = (e.target.closest('button') || {dataset:{}}).dataset.t; if (t) { this.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); this.renderTab(true); } };
@@ -22,8 +21,8 @@ const UI = {
     $('#bDir').onclick = () => this.toggleDirector(); $('#bTh').onclick = () => { SIM.settings.thoughts = !SIM.settings.thoughts; $('#bTh').classList.toggle('on', SIM.settings.thoughts); };
     $('#bLab').onclick = () => { const m = ['all', 'sel', 'off']; this.labelMode = m[(m.indexOf(this.labelMode) + 1) % 3]; $('#bLab').textContent = '🏷 Labels: ' + { all: 'all', sel: 'selected', off: 'names off' }[this.labelMode]; if (this.labelMode === 'sel') $('#bLab').textContent = '🏷 Labels: selected'; };
     $('#bOmni').onclick = () => { SIM.settings.omniscient = !SIM.settings.omniscient; $('#bOmni').classList.toggle('on', SIM.settings.omniscient); $('#bOmni').textContent = SIM.settings.omniscient ? '👂 Omniscient' : '👂 Realistic'; };
-    $('#bFit').onclick = () => this.sc.fit(); $('#bSet').onclick = () => { $('#apiKey').value = SIM.settings.apiKey || ''; $('#modal').style.display = 'flex'; };
-    $('#setClose').onclick = () => { SIM.settings.apiKey = $('#apiKey').value.trim(); localStorage.setItem('pt_key', SIM.settings.apiKey); $('#modal').style.display = 'none'; };
+    $('#bFit').onclick = () => this.sc.fit(); $('#bSet').onclick = () => { $('#modal').style.display = 'flex'; };
+    $('#setClose').onclick = () => { $('#modal').style.display = 'none'; };
     // replay
     $('#bRep').onclick = () => this.startReplay(); $('#bLive').onclick = () => this.stopReplay(); $('#bRepP').onclick = () => { if (SIM.replay) SIM.replay.play = !SIM.replay.play; };
     $('#repS').oninput = e => { if (!SIM.replay) return; const r = SIM.replay; r.pos = (+e.target.value / 100) * (SIM.snaps.length - 1); r.play = false; this.setReplayFrame(); };

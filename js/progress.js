@@ -7,6 +7,18 @@ const cashR = n => () => { SIM.fin.cash += n; };
 const openLab = () => { openPop('rnd'); setTimeout(() => { popEl().querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); popEl().scrollTop = 0; const b = popEl().querySelector('[data-rnd^="sel:"]'); if (b) b.scrollIntoView({ block: 'center' }); }, 250); };
 const openHire = () => { openPop('team'); setTimeout(() => { const h = [...popEl().querySelectorAll('h3')].find(x => x.textContent.trim() === 'Hire'); if (h) h.scrollIntoView({ block: 'start' }); }, 250); };
 
+// every way to win customers, in one card with working buttons
+function showLevers(target) {
+  const need = Math.max(0, target - merchants()), net = engCalc().net, lead = PLAYS.find(x => x.id === 'lead'), callWait = ((SIM.biz.playCd || {}).lead || 0) - SIM.min, promoWait = SIM.biz.cd.acq, next = SIM.fin.mkt < 1.19 ? 1.2 : 0;
+  const perDay = m => { const was = SIM.fin.mkt; SIM.fin.mkt = m; const v = engCalc().net; SIM.fin.mkt = was; return v; };
+  if (typeof closePop === 'function') closePop(); const M = moment('party', {}), again = () => M.close(() => showLevers(target));
+  M.say({ kicker: '🧰 Ways to win customers', title: need ? `${need.toLocaleString('en-GB')} to go` : 'Target reached', text: need ? `You are adding about <b>${Math.round(net)} a day</b> without doing anything: roughly ${net > 0 ? Math.ceil(need / net) : 'many'} days. These get you there sooner.` : 'Nothing more to do for this goal.', btns: [
+    { l: '📞 Call a shop owner', h: callWait > 0 ? `ready in ${Math.ceil(callWait / 1440)}d` : `£${lead.c}k and 1 Focus · about 150 customers if your pitch fits`, ghost: callWait > 0, run: () => { if (callWait > 0) return; M.close(() => playPlay('lead')); } },
+    { l: '🎁 Free-hardware promo', h: promoWait > 0 ? `ready in ${Math.ceil(promoWait)}d` : '£40k · about 130 customers now', ghost: promoWait > 0, run: () => { if (promoWait > 0) return; pullLever('acq'); again(); } }
+  ].concat(next ? [{ l: `📣 Spend more on marketing (×${next})`, h: `slow burn: about ${Math.max(0, perDay(next) - net).toFixed(1)} more a day · +£${Math.round(FIN.mkt * (next - SIM.fin.mkt))}k a month`, run: () => { SIM.fin.mkt = next; toast('📣', 'Marketing turned up', `×${next}`); again(); } }] : [])
+    .concat([{ l: 'Show where customers come from', ghost: 1, run: () => M.close(() => openPop('engine')) }, { l: 'Back to the town', ghost: 1, run: () => M.close() }]) });
+}
+
 // each goal: n = what to do, h = one line of why/how, ok = done test, b = button label, go = takes you there
 const CHAPTERS = [
   { n: 'Open for business', r: '£50k cash', give: cashR(50), g: [
@@ -15,28 +27,28 @@ const CHAPTERS = [
     { n: 'Start your first build', h: 'In the lab, press Sign off on a feature, then pick how big to build it.', ok: building, b: 'Open the lab', go: openLab }] },
   { n: 'First regulars', r: '+1 Focus a day', give: () => { JNY().cap++; }, g: [
     { n: 'Answer two decisions', h: 'Your team will ask for calls in the Inbox. They expire.', ok: () => (gm().stats.dec || 0) >= 2, b: 'Open Inbox', go: () => goTab('inbox') },
-    { n: 'Reach 8,500 customers', h: 'Marketing spend and quick plays both win customers.', ok: () => merchants() >= 8500, p: () => `${merchants().toLocaleString('en-GB')} now`, b: 'Show my levers', go: () => goTab('pulse') },
+    { n: 'Reach 8,000 customers', h: 'Call shop owners, run a promo or spend more on marketing.', ok: () => merchants() >= 8000, p: () => `${merchants().toLocaleString('en-GB')} of 8,000`, b: 'Show my levers', go: () => showLevers(8000) },
     { n: 'Ship a product', h: 'Finish a build in the R&D Lab.', ok: () => builtN() >= 1, b: 'Open the lab', go: openLab }] },
   { n: 'On the map', r: '£80k cash', give: cashR(80), g: [
-    { n: 'Reach 5% market share', h: 'Win faster than you lose. Watch the Customers number.', ok: () => SIM.share >= 5, p: () => `${SIM.share.toFixed(1)}% now`, b: 'Where customers come from', go: () => openPop('engine') },
-    { n: 'Climb to #4', h: 'Pass the company above you.', ok: () => rankNow() <= 4, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('market') },
+    { n: 'Reach 4.5% market share', h: 'Win faster than you lose. Watch the Customers number.', ok: () => SIM.share >= 4.5, p: () => `${SIM.share.toFixed(1)}% now`, b: 'Where customers come from', go: () => openPop('engine') },
+    { n: 'Climb to #4', h: 'Pass the company above you.', ok: () => rankNow() <= 4, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('perf', 'mk') },
     { n: 'Have two specialists', h: 'Fill the gaps the top strip points out.', ok: () => hiresN() >= 2, b: 'Open Team', go: openHire }] },
   { n: 'Backed', r: '£60k and a sales boost', give: () => { SIM.fin.cash += 60; addMod('push', 1.04, 12, '🏁', 'Chapter momentum', 'good'); }, g: [
     { n: 'Close your Series A', h: 'Investors arrive at 15,000 customers.', ok: () => (SIM.biz.rounds || 0) >= 2, p: () => `${merchants().toLocaleString('en-GB')} of 15,000`, b: 'Show the numbers', go: () => openPop('engine') },
     { n: 'Ship two products', h: 'Each one lifts revenue per customer.', ok: () => builtN() >= 2, b: 'Open the lab', go: openLab }] },
   { n: 'Contender', r: 'Culture +4', give: () => kpiAdd('culture', 4), g: [
     { n: 'Reach 9% market share', h: 'Keep spend, price and service in balance.', ok: () => SIM.share >= 9, p: () => `${SIM.share.toFixed(1)}% now`, b: 'Where customers come from', go: () => openPop('engine') },
-    { n: 'Climb to #3', h: 'Two companies left above you after this.', ok: () => rankNow() <= 3, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('market') },
+    { n: 'Climb to #3', h: 'Two companies left above you after this.', ok: () => rankNow() <= 3, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('perf', 'mk') },
     { n: 'Have four specialists', h: 'A bigger team does more.', ok: () => hiresN() >= 4, b: 'Open Team', go: openHire }] },
   { n: 'The challenger', r: '£150k and a free dev team', give: () => { SIM.fin.cash += 150; const R = RB(); R.teams = (R.teams || 0) + 1; }, g: [
     { n: 'Reach 25,000 customers', h: 'Protect the ones you have: watch churn.', ok: () => merchants() >= 25000, p: () => `${merchants().toLocaleString('en-GB')} now`, b: 'Show the numbers', go: () => openPop('engine') },
-    { n: 'Climb to #2', h: 'Only the leader is left.', ok: () => rankNow() <= 2, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('market') }] },
+    { n: 'Climb to #2', h: 'Only the leader is left.', ok: () => rankNow() <= 2, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('perf', 'mk') }] },
   { n: 'Number one', r: '+1 Focus and a sales boost', give: () => { JNY().cap++; addMod('push', 1.05, 10, '👑', 'On top', 'good'); }, g: [
-    { n: 'Take the top spot', h: 'Pass the market leader.', ok: () => rankNow() === 1, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('market') }] },
+    { n: 'Take the top spot', h: 'Pass the market leader.', ok: () => rankNow() === 1, p: () => `#${rankNow()} now`, b: 'See the rivals', go: () => openPop('perf', 'mk') }] },
   { n: 'Clear water', r: '£100k cash', give: cashR(100), g: [
-    { n: 'Lead by 2 points', h: 'That starts the 30-day clock.', ok: () => SIM.share - SIM.rival >= 2, p: () => `lead ${(SIM.share - SIM.rival).toFixed(1)}`, b: 'See the rivals', go: () => openPop('market') }] },
+    { n: 'Lead by 2 points', h: 'That starts the 30-day clock.', ok: () => SIM.share - SIM.rival >= 2, p: () => `lead ${(SIM.share - SIM.rival).toFixed(1)}`, b: 'See the rivals', go: () => openPop('perf', 'mk') }] },
   { n: 'Thirty days', r: 'You win', give: () => { }, g: [
-    { n: 'Hold #1 for 30 days', h: 'Keep the 2-point lead.', ok: () => !!SIM.flags.won || (SIM.flags.hold || 0) >= 30, p: () => `day ${Math.floor(SIM.flags.hold || 0)} of 30`, b: 'See the rivals', go: () => openPop('market') }] }
+    { n: 'Hold #1 for 30 days', h: 'Keep the 2-point lead.', ok: () => !!SIM.flags.won || (SIM.flags.hold || 0) >= 30, p: () => `day ${Math.floor(SIM.flags.hold || 0)} of 30`, b: 'See the rivals', go: () => openPop('perf', 'mk') }] }
 ];
 
 const PG = () => { const b = SIM.biz; if (!b.prog) b.prog = { n: 0, done: {}, fresh: 0, min: SIM.day() > 2 ? 1 : 0 }; return b.prog; };
@@ -44,6 +56,7 @@ const gKey = (c, i) => c + '.' + i;
 
 function progTick() {
   const P = PG(), c = P.n, C = CHAPTERS[c]; if (!C) return;
+  if (P.sinceN !== c) { P.sinceN = c; P.since = SIM.day(); }
   C.g.forEach((g, i) => { if (!P.done[gKey(c, i)] && g.ok()) { P.done[gKey(c, i)] = 1; P.flash = 1; sfx('coin'); } });
   if (C.g.every((g, i) => P.done[gKey(c, i)])) {
     C.give(); SIM.gov.conf = clamp(SIM.gov.conf + 5, 0, 100); headline('📖', `Chapter complete: ${C.n}`, true); sfx('win'); confetti(30);
@@ -60,6 +73,7 @@ function progCatchUp() { const P = PG(); if (P.caught) return; P.caught = 1; if 
 #coach .hd b{flex:1;color:#ffd86a;font-size:12px}#coach .dots{letter-spacing:2px;color:#ffd86a;font-size:11px}
 #coach .bd{padding:0 12px 12px}#coach h4{margin:0 0 2px;color:#fff;font-size:15px}#coach p{margin:0 0 10px;font-size:12.5px}
 #coach .go{display:block;width:100%;min-height:40px;background:#ffd86a;color:#0D223E;font-weight:700;border-radius:10px}
+#coach .skip{display:block;width:100%;margin-top:6px;font-size:11px;text-decoration:underline;color:#9FC3FF;min-height:28px}
 #coach .rw{margin-top:6px;font-size:11px;color:#9FC3FF;text-align:center}#coach .rw button{text-decoration:underline;color:#C7D6EE;padding:4px}
 #coach.min{width:auto;border-radius:999px;bottom:130px}#coach.min .hd{min-height:36px}
 #coach.flash{animation:cflash .9s ease-out 2}@keyframes cflash{40%{box-shadow:0 0 0 6px rgba(255,216,106,.45)}}
@@ -76,6 +90,7 @@ body.coach-open #owner{visibility:hidden}
   el.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const P = PG(), C = CHAPTERS[P.n];
     if (t.dataset.co === 'min') { P.min = P.min ? 0 : 1; }
     else if (t.dataset.co === 'next') { P.fresh = 0; }
+    else if (t.dataset.co === 'skip' && C) { const i = C.g.findIndex((g, k) => !P.done[gKey(P.n, k)]); if (i >= 0) { P.done[gKey(P.n, i)] = 1; P.since = SIM.day(); progTick(); } }
     else if (t.dataset.co === 'all') openPop('goals');
     else if (t.dataset.co === 'go' && C) { const i = C.g.findIndex((g, k) => !P.done[gKey(P.n, k)]); if (i >= 0) C.g[i].go(); if (document.body.classList.contains('m') || P.n >= 2) P.min = 1; }
     paint(); });
@@ -91,7 +106,7 @@ body.coach-open #owner{visibility:hidden}
     if (P.fresh) { const D = CHAPTERS[P.fresh - 1]; h = `<div class="bd" style="padding-top:12px"><h4>✅ Chapter ${P.fresh}: ${D.n}</h4><p>Reward: <b style="color:#ffd86a">${D.r}</b></p><button class="go" data-co="next">${C ? `Next: ${C.n}` : 'Finish'}</button></div>`; }
     else { const done = C.g.filter((g, k) => P.done[gKey(P.n, k)]).length, g = C.g.find((x, k) => !P.done[gKey(P.n, k)]) || C.g[C.g.length - 1];
       h = `<button class="hd" data-co="min" aria-expanded="${!P.min}"><b>Chapter ${P.n + 1} · ${C.n}</b><span class="dots" aria-label="${done} of ${C.g.length} done">${C.g.map((x, k) => P.done[gKey(P.n, k)] ? '●' : '○').join('')}</span><span aria-hidden="true">${P.min ? '▴' : '▾'}</span></button>` +
-        (P.min ? '' : `<div class="bd"><h4>${g.n}</h4><p>${g.h}${g.p ? ` <b style="color:#fff">${g.p()}</b>` : ''}</p><button class="go" data-co="go">${g.b}</button><div class="rw">Chapter reward: ${C.r} · <button data-co="all">all chapters</button></div></div>`); }
+        (P.min ? '' : `<div class="bd"><h4>${g.n}</h4><p>${g.h}${g.p ? ` <b style="color:#fff">${g.p()}</b>` : ''}</p><button class="go" data-co="go">${g.b}</button>${SIM.day() - (P.since ?? SIM.day()) >= 5 ? '<button class="skip" data-co="skip">Stuck? Skip this goal</button>' : ''}<div class="rw">Chapter reward: ${C.r} · <button data-co="all">all chapters</button></div></div>`); }
     el.classList.toggle('min', !P.fresh && !!P.min); document.body.classList.toggle('coach-open', !!P.fresh || !P.min);
     if (el._h !== h) { el.innerHTML = h; el._h = h; }
     if (P.flash) { P.flash = 0; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }

@@ -642,15 +642,7 @@ function reflect(a) {
   if (!best) return ''; const [b, r] = best; const t = r.delta > 0 ? `I think ${b.name} and I are working better together.` : `Something is tense between me and ${b.name}.`;
   a.reflections.unshift({ min: SIM.min, text: t }); if (a.reflections.length > 6) a.reflections.pop(); return t;
 }
-async function llmDiary(a, entry, today) {
-  const key = SIM.settings.apiKey; if (!key) return;
-  try {
-    const prompt = `You are ${a.name}, ${a.def.role} at POStown, a company aiming to become the biggest POS platform in the world. ${a.def.bio} Your focus: ${a.def.focus}. Write a short first-person diary entry (3-5 sentences, specific, human, no title) about your working day. Engagement: ${Math.round(a.engage)}/100. Key metric (${KPI_DEF[a.kpiKey].label}): ${Math.round(SIM.kpi[a.kpiKey] ?? 60)}. Market share: POStown ${SIM.share.toFixed(1)}% vs rival ${SIM.rival.toFixed(1)}%. Notable moments: ${today.map(m => m.text).join(' | ') || 'a steady day'}.`;
-    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 200, messages: [{ role: 'user', content: prompt }] }) });
-    const j = await r.json(); const txt = j.content && j.content[0] && j.content[0].text; if (txt) { entry.text = txt.trim(); entry.llm = true; SIM.fx.push({ type: 'diary' }); }
-  } catch (e) { console.warn('LLM diary failed', e); }
-}
+function llmDiary() { }
 function thoughtFor(a) {
   const mo = moodName(a), pool = [];
   const base = { ava: ['Are we moving fast enough to be #1?', 'The market is bigger than we think.'], raj: ['Can the platform take 10× volume?', 'Tech debt is a tax on growth.'], mia: ['Which feature actually wins merchants?', 'Do we say no more often?'],

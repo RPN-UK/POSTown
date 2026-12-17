@@ -81,7 +81,7 @@ const MO_DRAW = {
 };
 
 // ---------- the overlay ----------
-const moBusy = () => !!(document.querySelector('.jcard') || document.getElementById('ob') || !SIM.biz || !SIM.biz.teamDone || SIM.over || (SIM.flags.ended && !SIM.flags.continued) || getComputedStyle(document.getElementById('welcome')).display !== 'none');
+const moBusy = () => !!((window.cardGap && window.cardGap()) || document.querySelector('.jcard') || document.getElementById('ob') || !SIM.biz || !SIM.biz.teamDone || SIM.over || (SIM.flags.ended && !SIM.flags.continued) || getComputedStyle(document.getElementById('welcome')).display !== 'none');
 function moCanvas(kind, data) {
   const cv = document.createElement('canvas'); cv.width = MO_W; cv.height = MO_H; cv.setAttribute('aria-hidden', 'true'); cv.className = 'mo-cv';
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; let t = 0, last = 0, seen = false;
@@ -112,7 +112,7 @@ const moEndBtns = (first) => { try { progTick(); } catch (e) { } const g = moNex
   out.push({ l: 'Back to the town', ghost: 1, run: M => M.close() }); return out; };
 
 // ---------- shops around town ----------
-const MO_SPOTS = [[29, 7], [7, 6], [32, 8], [4, 7], [29, 4], [9, 19], [29, 10], [5, 15], [18, 19], [2, 10], [38, 5], [1, 14], [29, 1], [5, 1], [24, 20], [1, 7], [38, 2], [1, 17], [2, 1], [9, 22]];
+const MO_SPOTS = [[29, 7], [7, 6], [32, 8], [4, 7], [29, 4], [32, 3], [29, 10], [6, 4], [18, 19], [2, 10], [38, 5], [1, 14], [29, 1], [5, 1], [35, 7], [1, 7], [38, 2], [1, 17], [2, 1], [9, 22]];
 const moShops = () => SIM.biz.shops || (SIM.biz.shops = []);
 let moDrawn = [];
 function moAddShop(name, col) { const L = moShops(); if (L.length >= MO_SPOTS.length) return null; const used = new Set(L.map(x => x.spot)), spot = MO_SPOTS.findIndex((x, i) => !used.has(i)); const s = { n: name, c: col, spot, born: 1 }; L.push(s); moSyncShops(); return s; }

@@ -1,6 +1,7 @@
 // ---------- Phaser scenes: rendering the town ----------
 const FONT = '"Pixelify Sans", "Courier New", monospace';
 const WW = MW * TILE, WH = MH * TILE;
+const TOWN_H = WH + 12 * TILE;   // the campus, plus the High Street below it
 function mkText(sc, str, size, color, stroke, bold) {
   const t = sc.add.text(0, 0, str, { fontFamily: FONT, fontSize: size + 'px', color: color || '#fff', stroke: stroke || '#1a1424', strokeThickness: stroke === false ? 0 : 3, fontStyle: bold ? 'bold' : 'normal', resolution: 2 });
   t.setOrigin(.5, 1); t.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); return t;
@@ -115,7 +116,7 @@ class TownScene extends Phaser.Scene {
     this.nextBird = 12; this.smokeT = 0;
   }
   buildLighting() {
-    this.lightRT = this.add.renderTexture(0, 0, WW, WH).setOrigin(0).setDepth(20000).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.lightRT = this.add.renderTexture(0, 0, WW, TOWN_H).setOrigin(0).setDepth(20000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.lightImg = new Phaser.GameObjects.Image(this, 0, 0, 'glow'); this.lightImg.setBlendMode(Phaser.BlendModes.ADD);
     this.lightList = [];
   }
@@ -137,7 +138,7 @@ class TownScene extends Phaser.Scene {
     SIM.agents.forEach(a => { const v = this.vs(a); if (v.off) return; const d = Math.hypot(v.x - w.x, v.y - 22 - w.y); if (d < bd) { bd = d; best = a; } });
     if (best) UI.select(best.id); else UI.select(null);
   }
-  fitZ() { const c = this.cameras.main, a = c.width / WW, b = c.height / WH; return Math.max(.6, document.body.classList.contains("m") ? Math.max(a, b) : Math.min(a, b)); }
+  fitZ() { const c = this.cameras.main, a = c.width / WW, b = c.height / TOWN_H; return Math.max(.6, document.body.classList.contains("m") ? Math.max(a, b) : Math.min(a, b)); }
   applyViewport() {
     const W = this.scale.width, H = this.scale.height, i = this.insets, cam = this.cameras.main;
     cam.setViewport(i.l, i.t, Math.max(100, W - i.l - i.r), Math.max(100, H - i.t - i.b));
@@ -145,7 +146,7 @@ class TownScene extends Phaser.Scene {
     this.layoutPips();
   }
   setInsets(l, r, t, b) { this.insets = { l, r, t, b }; this.applyViewport(); }
-  fit(now) { this.zoomTarget = this.fitZ(); SIM.followId = null; if (now) { this.cameras.main.setZoom(this.zoomTarget); } this.cameras.main.centerOn(WW / 2, WH / 2); window.UI && UI.followChanged(); }
+  fit(now) { this.zoomTarget = this.fitZ(); SIM.followId = null; if (now) { this.cameras.main.setZoom(this.zoomTarget); } this.cameras.main.centerOn(WW / 2, TOWN_H / 2); window.UI && UI.followChanged(); }
   jumpTo(x, y, zoom) { this.dir.until = this.time.now + 7000; this.camGoal = { x, y }; if (zoom) this.zoomTarget = Math.max(this.zoomTarget, zoom); }
   focus(id, follow) { const a = SIM.byId[id]; if (!a) return; SIM.followId = follow ? id : null; const v = this.vs(a); this.jumpTo(v.x, v.y - 20, Math.max(this.zoomTarget, 2)); }
 
@@ -189,7 +190,7 @@ class TownScene extends Phaser.Scene {
     const sp = 380 * dt / cam.zoom, K = this.keys; let kx = (K.D.isDown || K.RIGHT.isDown) - (K.A.isDown || K.LEFT.isDown), ky = (K.S.isDown || K.DOWN.isDown) - (K.W.isDown || K.UP.isDown);
     if (kx || ky) { cam.scrollX += kx * sp; cam.scrollY += ky * sp; this.camGoal = null; SIM.followId = null; this.dir.until = time + 30000; }
     { const z = cam.zoom, vw = cam.width / z, vh = cam.height / z, mp = cam.midPoint, mob = document.body.classList.contains('m'), PL = mob ? 0 : ((document.getElementById('left') || {}).offsetWidth || 0), PR = mob ? 0 : 56, PT = 46, PB = mob ? 0 : 40;
-      const minX = vw / 2 - PL / z, maxX = WW - vw / 2 + PR / z, minY = vh / 2 - PT / z, maxY = WH - vh / 2 + PB / z;
+      const minX = vw / 2 - PL / z, maxX = WW - vw / 2 + PR / z, minY = vh / 2 - PT / z, maxY = TOWN_H - vh / 2 + PB / z;
       cam.centerOn(minX > maxX ? (minX + maxX) / 2 : clamp(mp.x, minX, maxX), minY > maxY ? (minY + maxY) / 2 : clamp(mp.y, minY, maxY)); }
     this.pips.forEach(p => { const a = SIM.byId[p.id]; const v = this.vs(a); p.cam.centerOn(v.x, v.y - 20); });
     // lighting & grading
@@ -205,12 +206,7 @@ class TownScene extends Phaser.Scene {
   updateBuildings(vm, dt) {
     const night = this.night;
     Object.values(this.bviews).forEach(v => {
-      const b = v.b; let reveal = false;
-      SIM.agents.forEach(a => {
-        const s = this.vs(a); if (s.off) return; const tx = Math.floor(s.x / TILE), ty = Math.floor((s.y - 8) / TILE);
-        if (tx >= b.x && tx < b.x + b.w && ty >= b.y && ty < b.y + b.h) reveal = true;
-        else if (!s.replay && a.task && a.task.bid === b.id && a.task.phase === 'go') { const d = doorOutside(b); if (Math.abs(tx - d.tx) + Math.abs(ty - d.ty) <= 2) reveal = true; }
-      });
+      const b = v.b; let reveal = !!(window.roofOpen && window.roofOpen(b));
       v.rv = lerp(v.rv, reveal ? 0 : 1, 1 - Math.pow(.002, dt)); v.roof.setAlpha(v.rv); v.roof.setVisible(v.rv > .02);
       v.fac.setAlpha(1);
       if (v.sign) { const fl = night > .25 ? (Math.sin(vm * 1.9 + b.x) > -.93 && Math.random() > .015 ? 1 : .35) : 0; v.sign.setAlpha(night > .25 ? .5 + fl * .5 : 1); v.signGlow.setAlpha(night * fl * .55); }
