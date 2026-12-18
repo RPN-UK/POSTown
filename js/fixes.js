@@ -54,3 +54,9 @@ function deadlineTick() { const S = STY(), f = S.f, d = SIM.day(); if (!S.fired.
   if (!D.ext && (d === 45 || d === 55) && net < DL_CASH * 1.4) { headline('🎩', `Margaret’s deadline: ${fmtK(DL_CASH)} net cash by day 60. You have ${fmtK(Math.round(net))}.`, true); }
   if (!D.ext && d === 58 && net < DL_CASH) toast('🎩', 'Two days to the deadline', `Net cash ${fmtK(Math.round(net))}, need ${fmtK(DL_CASH)}`, 'bad'); }
 { const _eo = endingOf; endingOf = function (kind, val) { if (kind === 'keys') return { n: 'The board takes the keys', ic: '🗝️', t: 'Dame Margaret kept her word. The board installed an interim CEO on Monday, and your badge stopped working at lunch.' }; return _eo(kind, val); }; }
+
+// "Find them" on someone who has not turned up yet: show their desk and say when they arrive (the car park was empty)
+{ const _fc = TownScene.prototype.focus; TownScene.prototype.focus = function (id, follow) { const a = SIM.byId[id];
+  if (a && (a.offsite || a.hidden) && !a.gone && a.def && a.def.desk) { try { const B = BUILDINGS[a.def.desk[0]], s = B.spots[a.def.desk[1]], p = tw(B.x + s[0], B.y + s[1]); SIM.followId = null; this.jumpTo(p.x, p.y - 20, Math.max(this.zoomTarget, 2));
+    const fresh = a.flags && !a.flags.arrived; toast(fresh ? '🚗' : '🏢', fresh ? `${a.name} is on the way in` : `${a.name} is out of the office`, (a.offUntil > SIM.min ? `${fresh ? 'Arrives' : 'Back'} about ${fmtT(a.offUntil)} · ` : '') + 'this is their desk'); return; } catch (e) { } }
+  return _fc.apply(this, arguments); }; }
