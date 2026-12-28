@@ -1,0 +1,206 @@
+/* POStown v2: panel pieces added after app.css reached its line limit: visit dots, the last rows of Next, the key in
+   How to play, race habits, the Skip link and the big moments. Tokens come from app.css; it must load after it. */
+
+/* ---------- idle: visits left, the third one Jack's (GDD 8.14) ---------- */
+.visit-dots{display:flex;gap:4px;justify-content:center;height:7px}
+.visit-dots i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}
+.visit-dots i.on{background:currentColor}
+.visit-dots i.jack{box-shadow:inset 0 0 0 1.5px var(--jack)}
+.visit-dots i.jack.on{background:var(--jack);box-shadow:0 0 0 1px currentColor}
+/* a shop that cannot be saved is news, not a job */
+.move.m-lost{background:var(--well);box-shadow:var(--hairline);color:var(--muted)}
+.move.m-lost .badge{opacity:.55}
+.more-moves{flex:none;min-width:44px;min-height:44px;padding:0 4px;font-weight:700;color:var(--you);text-decoration:underline}
+.more-moves .tall-n{display:none}
+@container panel (min-height:267px){
+  .more-moves:not(.tall){display:none}
+  .more-moves .short-n{display:none} .more-moves .tall-n{display:inline}
+}
+.board-chip{gap:2px;padding:2px 6px}
+.board-chip span{font-size:12px;line-height:14px;font-weight:700;text-align:center;white-space:nowrap}
+.board-chip i{height:4px}
+.board-chip:active,.more-moves:active,.recap-head .more:active,.seg button:active{transform:scale(.95)}
+
+/* ---------- race: the habit reads under the name, no hover needed ---------- */
+.rank .who{flex:1;min-width:0;display:flex;flex-direction:column}
+.rank .line{display:flex;align-items:center;gap:7px;line-height:17px}
+.rank .line .n{overflow:visible} /* every company name fits; clipping only cut its tails */
+.rank .line b{width:18px;text-align:right}
+.rank .line em{width:28px}
+.rank .habit{line-height:14px;font-weight:400;color:var(--muted);white-space:nowrap}
+
+/* ---------- How to play: the key to the town ---------- */
+.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 8px;margin:auto 0}
+.signs li{display:flex;align-items:center;gap:6px;min-height:25px;line-height:16px;font-weight:700}
+.signs li>span{flex:none;width:28px;display:grid;place-items:center}
+.signs canvas.sign{width:25px;height:25px}
+.rule{text-align:center;font-weight:700}
+
+/* ---------- playback: Skip is a small link, the whole panel skips ---------- */
+.view.playback{cursor:pointer}
+.btn.skip-link{align-self:center;min-height:44px;min-width:96px;background:none;border:0;box-shadow:none;color:var(--you);
+  font-size:14px;text-decoration:underline}
+
+/* ---------- the big moments ---------- */
+.view.moment .body{justify-content:center;align-items:center;gap:4px;text-align:center}
+.view.moment h1{font-size:20px;line-height:24px}
+.view.moment p{font-size:16px;line-height:20px;text-wrap:balance}
+/* a set piece: rays behind, a large picture, paper falling */
+.view.moment .body{position:relative;overflow:hidden}
+.view.moment .body::before{content:"";position:absolute;left:50%;top:40%;width:420px;height:420px;margin:-210px 0 0 -210px;
+  background:repeating-conic-gradient(color-mix(in srgb,var(--sun) 45%,transparent) 0 9deg,transparent 9deg 24deg);
+  -webkit-mask:radial-gradient(closest-side,black 25%,transparent);mask:radial-gradient(closest-side,black 25%,transparent)}
+.view.moment.m-crownLost .body::before{display:none}
+.moment-art{position:relative;display:grid;place-items:center;animation:pop var(--t-pop) cubic-bezier(.2,1.6,.4,1)}
+.moment-art canvas,.moment-art svg{width:clamp(64px,34cqh,112px);height:clamp(64px,34cqh,112px)}
+.moment-art canvas{border-radius:var(--r-card);box-shadow:var(--lift)}
+.m-crown .moment-art{color:var(--warn)} .m-crown .moment-art svg{fill:var(--gold)}
+.m-crownLost .moment-art{color:var(--bad)}
+.view.moment h1,.view.moment p{position:relative;animation:rise var(--t-in) cubic-bezier(.2,.8,.3,1) backwards;animation-delay:120ms}
+.view.moment h1{font-size:24px;line-height:28px}
+.steps4{position:relative;display:flex;gap:8px}
+.steps4 i{width:28px;height:10px;border-radius:5px;background:var(--well);box-shadow:inset 0 0 0 1px rgba(36,32,46,.3)}
+.steps4 i.on{background:var(--gold)}
+.scraps{position:absolute;inset:0;pointer-events:none}
+.scraps i{position:absolute;top:-10px;left:calc(var(--i) * 5.6% + 1%);width:7px;height:11px;border-radius:2px;background:var(--sun);
+  animation:scrap 1.5s cubic-bezier(.3,.2,.7,1) calc(var(--j) * 70ms) both}
+.scraps i:nth-child(3n){background:var(--you)} .scraps i:nth-child(3n+1){background:var(--bad)}
+/* the heart the right words would add, and the sum that signs a shop */
+.plus-heart{display:flex} .plus-heart path{fill:none;stroke:var(--you);stroke-width:1.8;stroke-dasharray:3 2.4}
+.hz small{font-size:12px;font-weight:700;color:var(--you)}
+.sum{flex-wrap:nowrap;justify-content:center;align-items:center;gap:10px}
+.sum .hz:first-child ~ .hz{animation:rise .2s .45s ease-out both}
+.sum .hearts path{animation:pop .3s ease-out both}
+.sum .hearts > :nth-child(2) path{animation-delay:.14s} .sum .hearts > :nth-child(3) path{animation-delay:.28s}
+.sum .hearts > :nth-child(4) path{animation-delay:.42s} .sum .hearts path{transform-origin:center;transform-box:fill-box}
+.sum .verdict.stamp-like{flex:none;animation:pop .35s .7s ease-out both}
+/* two faces in the card's picture square */
+.card-row .art.faces{flex:none;width:92px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;border-radius:var(--r-card);background:var(--card);box-shadow:var(--lift)}
+.card-row .art.faces svg{width:40px;height:40px}
+@media (max-height:840px){ .card-row .art.faces{width:64px;height:64px} .card-row .art.faces svg{width:28px;height:28px} }
+@media (min-width:900px) and (min-height:520px){ .card-row .art.faces{width:96px;height:96px} }
+/* a low side column: the owner's words take the whole width, so a build's chips and warning are not scrolled away */
+@media (orientation:landscape) and (max-height:420px){
+  :is(.view.needs,.view.short,.view.ready) .scene .cut-box{display:none}
+  .hz small{display:none}
+  :is(.view.needs,.view.ready){gap:2px;padding-top:3px;padding-bottom:3px} :is(.view.needs,.view.ready) .body{gap:2px}
+  .view.needs .say{padding-top:2px;padding-bottom:2px;line-height:16px} .view.needs:has(.foot .warn-line) .head p{display:none}
+}
+/* the recap's headline, full width */
+.banner{position:relative;flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-bottom:4px;
+  padding:6px 12px;overflow:hidden;border:2px solid currentColor;border-radius:14px;text-align:left;font-size:18px;line-height:22px;
+  font-weight:700;background:var(--card);animation:rise var(--t-in) ease-out}
+.banner.tone-bad{background:var(--bad);border-color:var(--bad);color:var(--paper)}
+.banner.tone-good{background:var(--you);border-color:var(--you);color:var(--paper)}
+.banner.tone-gold{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.banner-icon{flex:none;display:flex} .banner-text{position:relative;text-wrap:balance}
+.banner .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:var(--well);color:var(--ink);font-size:12px}
+.banner .scraps i{top:-10px}
+.happened.in li{animation:rise var(--t-in) ease-out both;animation-delay:calc(var(--i) * 110ms + 140ms)}
+@media (max-height:840px){
+  .banner{min-height:44px;gap:8px;margin-bottom:2px;padding:2px 10px;font-size:16px;line-height:20px}
+  .banner .tag{line-height:15px}
+}
+@keyframes scrap{from{transform:translateY(0) rotate(0)} 80%{opacity:1} to{transform:translateY(180px) rotate(400deg);opacity:0}}
+html[data-motion="reduce"] .scraps{display:none}
+@media (prefers-reduced-motion:reduce){ html:not([data-motion="full"]) .scraps{display:none} }
+
+/* ---------- narrow phones: room for the longest shop and owner in one heading ---------- */
+@media (max-width:374px){
+  .head{gap:6px} .head h1{letter-spacing:-.1px}
+  #hud{column-gap:8px}
+}
+/* the side panel of a sideways phone is as narrow as a small phone */
+@media (orientation:landscape) and (max-height:519px),(orientation:landscape) and (max-width:899px){
+  #hud{column-gap:6px}
+  #hud .sub{letter-spacing:-.2px}
+}
+/* ---------- threat: verdict, rule, reasons, and one warning line under the pair of buttons ---------- */
+.doom .verdict{flex:none}
+.doom .fact{flex:1 0 100%}
+.foot-warn{margin-top:-6px;font-size:14px;line-height:16px;font-weight:700;color:var(--warn);text-align:center;text-wrap:balance}
+@media (max-height:900px){
+  .view.threat{gap:2px;padding-top:4px;padding-bottom:4px}
+  .view.threat .body{gap:2px}
+  .view.threat .brings{min-height:22px}
+  .view.threat .doom{gap:0 6px}
+  .view.threat .doom .fact{line-height:16px}
+  .view.threat .chips{min-height:22px} .view.threat .chip{height:22px}
+  .view.threat .foot{gap:8px}
+}
+
+/* warnings on buttons are body text, so 14px (GDD 21.7); brown is too faint on yellow and on teal */
+.btn small.warn-line{font-size:14px;line-height:16px}
+.btn.primary small.warn-line,.btn.sun small.warn-line{color:var(--ink)} .btn.you small.warn-line{color:var(--paper)}
+/* a warned answer: the words and what it costs side by side, the warning across the whole button under them */
+.btn.opt:has(.warn-line){display:grid;grid-template-columns:1fr auto;align-content:center;column-gap:8px}
+.opt:has(.warn-line) .btn-text{display:contents}
+.opt:has(.warn-line) .btn-text>*{grid-column:1 / -1}
+.opt:has(.warn-line) .btn-text>.btn-label{grid-column:1;grid-row:1;align-self:center}
+.opt:has(.warn-line) .costs{grid-column:2;grid-row:1}
+/* a warned button beside another takes the wider share, so its warning stays short */
+.row2:has(.warn-line){display:flex} .row2:has(.warn-line)>.btn{flex:1 1 0;min-width:0}
+.row2:has(.warn-line)>.btn:has(.warn-line){flex-grow:1.7}
+@media (max-height:840px){
+  /* a long overdraft warning on a short phone: tighter edges make room for it */
+  .btn small.warn-line{line-height:15px}
+  :is(.view.short,.view.needs,.view.threat,.card-panel):has(.foot .warn-line){gap:2px;padding-top:4px;padding-bottom:4px}
+  .btn.pick:has(.warn-line){gap:0}
+  .signs li{min-height:24px}
+  /* the big account adds the rule and its clock under the fee */
+  .view.big{gap:2px;padding-top:6px}
+  .view.big .body{gap:1px}
+  .view.big .body>.scene{min-height:40px}
+  /* two-line rows need the last few pixels, to keep the words off the borders */
+  .view.race{gap:2px;padding-top:4px;padding-bottom:4px}
+  .view.race .rank{gap:2px} .view.race .rank .line{line-height:15px}
+  /* money: every line and 'Each week' above the Raise button */
+  .view.money{gap:2px;padding-top:4px;padding-bottom:4px}
+  .view.money .ledger{line-height:16px} .view.money .ledger .tot{margin-top:1px;padding-top:2px;line-height:18px}
+  /* the office joke goes first when room and reading time are short */
+  .view.hq .head p{display:none}
+}
+
+/* ---------- settings: the install row ---------- */
+.install.with-btn{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding-top:0}
+.install.with-btn b{display:block} .install.with-btn .btn{flex:none;min-width:112px}
+
+/* ---------- the in-game record keeps to the runs that fit; the welcome sheet shows them all ---------- */
+@container panel (max-height:267px){ .stars{row-gap:0} .runs li:nth-child(n+3){display:none} }
+@container panel (min-height:268px){ .runs li:nth-child(n+5){display:none} }
+
+#hud .to-race{font-weight:700;color:var(--you)}
+.flag-mark .counting{padding:0 3px;border-radius:6px;background:var(--bad);color:var(--paper)}
+.flag-mark.end{left:auto;right:50%;margin:0 -6px 0 0;flex-direction:row-reverse}
+.flag-mark.pin{gap:0;margin-left:-5px}
+.flag-mark.pin b{margin-left:1px}
+/* the steps a crowded bar gives way in (js/ui/hud.js measures) */
+#hud.tight1 .coin{display:none}
+#hud.tight2{column-gap:6px;padding-left:8px} #hud.tight2 .sub{letter-spacing:-.3px} #hud.tight2 .to-race{display:none}
+#hud.tight3 .rank-part{display:none}
+
+/* ---------- warned and refused buttons ---------- */
+.btn:has(.warn-line){padding-top:6px;padding-bottom:6px}
+.btn.shake{animation:shake 300ms ease-in-out;outline:2px solid var(--warn);outline-offset:1px}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* ---------- idle: news that opens a shop, and the whole list of moves ---------- */
+.more-news{flex:none;min-width:44px;min-height:44px;font-weight:700;color:var(--you)}
+.more-news .tick{display:grid;place-items:center}
+.view.idle.open .moves{overflow-y:auto}
+.view.idle.open .move{flex:0 0 44px}
+.view.idle.open .move:nth-of-type(n+3){display:flex}
+.ledger .steady{color:var(--muted);font-weight:400}
+
+/* ---------- sideways phone: the panel is narrow, so the race has a row of its own ---------- */
+@media (orientation:landscape) and (max-height:519px),(orientation:landscape) and (max-width:899px){
+  #hud{grid-template-columns:minmax(0,1fr) 44px;height:auto;padding-top:2px;padding-bottom:2px}
+  #hud .race{grid-column:1 / -1;grid-row:2}
+}
+/* habits wrap on the narrowest of them */
+@media (orientation:landscape) and (max-width:759px){
+  .rank li{flex:none;padding:3px 6px;gap:5px}
+  .rank .habit{white-space:normal}
+  .rank .line{gap:5px} .rank .n{width:68px}
+}

@@ -1,0 +1,67 @@
+// The app's own rules, with no page and no storage, so node can test them (docs/ARCHITECTURE.md section 11.2):
+// which panel is home, how a new run starts, what a tutorial lock says, and what an action leaves behind.
+(function (PT) {
+  'use strict';
+  // the routes that are menus: they work while an animation runs, and leaving them returns to it
+  const MENUS = Object.freeze(['menu', 'settings', 'howto', 'record', 'about', 'confirm']);
+  // beats at which the numbers at the top move
+  const HUD_BEATS = Object.freeze(['coins', 'rip', 'notes', 'scaffold', 'hire', 'cafe', 'crown', 'bigWon']);
+
+  const unfinished = run => !!run && run.phase !== 'over';
+  const firstEver = meta => meta.runs.length === 0;
+
+  // the panel shown when nothing else is open
+  function home(run, ui) {
+    if (!run) return 'idle';
+    if (ui.moments && ui.moments.length && run.phase !== 'over') return 'moment';
+    if (run.review && !ui.reviewSeen && run.phase !== 'plan') return 'review';
+    if (run.recap) return 'recap';
+    if (run.card && !ui.parked && run.phase === 'plan') return 'card';
+    return 'idle';
+  }
+
+  // Run 1 is always Normal. A player who has skipped or finished the help does not get it again.
+  function firstRun(seed, meta) {
+    let run = PT.sim.newRun({ seed, difficulty: 'normal', run1: true });
+    if (meta.seen.tutorial) {
+      const r = PT.sim.apply(run, { type: 'skipHelp' });
+      if (r.ok) run = r.state;
+    }
+    return run;
+  }
+  const laterRun = (seed, difficulty) => PT.sim.newRun({ seed, difficulty, run1: false });
+
+  // the difficulty last played is chosen already
+  const lastDifficulty = meta => (meta.runs.length ? meta.runs[meta.runs.length - 1].difficulty : 'normal');
+
+  const clockSeed = () => (PT.flags.seed === null ? Date.now() % 2147483647 : PT.flags.seed);
+
+  // the words of a tutorial lock on this target, or null. Asked of the engine so the two can never disagree.
+  function locked(run, target) {
+    const action = target.type === 'shop' ? { type: 'pitch', shop: target.i, word: 'drops' } : { type: 'cafe' };
+    const r = PT.sim.check(run, action);
+    return !r.ok && (r.code === 'rosaFirst' || r.code === 'tonyFirst') ? r.reason : null;
+  }
+
+  const kind = e => e.type || e.k || '';
+  const reachedFirst = events => events.some(e => kind(e) === 'rank' && e.rank === 1);
+  // the shop a pitch was about, with what happened; before = the view it was made from, for the hearts that decided it
+  const result = (action, events, before) => {
+    const at = before && before.pv && before.pv.shops[action.shop];
+    return { shop: action.shop, events, sum: at ? { you: at.yours + 1, them: at.theirs, gold: at.gold } : null };
+  };
+  // the moments worth stopping for, from the run before and after an action (GDD 8.18, 10)
+  function moments(was, now, events) {
+    if (now.phase === 'over') return [];
+    const out = events.filter(e => kind(e) === 'knockout').map(e => ({ k: 'knockout', r: e.r }));
+    if (now.cafe && !was.cafe) out.push({ k: 'cafe' });
+    if (now.crown > 0 && !was.crown) out.push({ k: 'crown' });
+    if (was.crown > 0 && !now.crown) out.push({ k: 'crownLost' });
+    return out;
+  }
+
+  PT.flow = Object.freeze({
+    MENUS, HUD_BEATS, unfinished, firstEver, home, firstRun, laterRun, lastDifficulty, clockSeed, locked, kind, reachedFirst,
+    result, moments, whole: run => PT.whole(run),
+  });
+})(globalThis.PT || (globalThis.PT = {}));

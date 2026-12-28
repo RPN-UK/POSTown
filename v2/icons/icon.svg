@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Made by tools/make-icons.js. Owner: app. -->
+  <rect width="64" height="64" rx="14" fill="#FFF8EC"/>
+  <rect x="6" y="52" width="52" height="5" rx="2" fill="#E8DFCC"/>
+  <rect x="11" y="24" width="42" height="30" rx="3" fill="#24202E"/>
+  <rect x="13" y="26" width="38" height="26" rx="1.5" fill="#FFFDF7"/>
+  <rect x="16" y="36" width="13" height="11" rx="2" fill="#24202E"/>
+  <rect x="17.5" y="37.5" width="10" height="8" rx="1" fill="#BFE3EE"/>
+  <rect x="34" y="35" width="13" height="17" rx="2" fill="#24202E"/>
+  <rect x="35.5" y="36.5" width="10" height="15.5" rx="1" fill="#FFC53D"/>
+  <circle cx="38" cy="45" r="1.2" fill="#24202E"/>
+  <rect x="17" y="7" width="30" height="11" rx="3" fill="#24202E"/>
+  <rect x="19" y="9" width="26" height="7" rx="1.5" fill="#FFC53D"/>
+  <polygon points="11.5,15.5 52.5,15.5 58.8,29 5.2,29" fill="#24202E"/>
+  <path d="M5.7 29a6.3 6.3 0 0 0 12.6 0z" fill="#24202E"/>
+  <path d="M15.7 29a6.3 6.3 0 0 0 12.6 0z" fill="#24202E"/>
+  <path d="M25.7 29a6.3 6.3 0 0 0 12.6 0z" fill="#24202E"/>
+  <path d="M35.7 29a6.3 6.3 0 0 0 12.6 0z" fill="#24202E"/>
+  <path d="M45.7 29a6.3 6.3 0 0 0 12.6 0z" fill="#24202E"/>
+  <polygon points="13,17 20.6,17 17,29 7,29" fill="#00796B"/>
+  <path d="M7 28.95a5 5 0 0 0 10 0z" fill="#00796B"/>
+  <polygon points="20.6,17 28.2,17 27,29 17,29" fill="#FFFDF7"/>
+  <path d="M17 28.95a5 5 0 0 0 10 0z" fill="#FFFDF7"/>
+  <polygon points="28.2,17 35.8,17 37,29 27,29" fill="#00796B"/>
+  <path d="M27 28.95a5 5 0 0 0 10 0z" fill="#00796B"/>
+  <polygon points="35.8,17 43.4,17 47,29 37,29" fill="#FFFDF7"/>
+  <path d="M37 28.95a5 5 0 0 0 10 0z" fill="#FFFDF7"/>
+  <polygon points="43.4,17 51,17 57,29 47,29" fill="#00796B"/>
+  <path d="M47 28.95a5 5 0 0 0 10 0z" fill="#00796B"/>
+</svg>

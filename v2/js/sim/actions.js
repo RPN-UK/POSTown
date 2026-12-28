@@ -1,0 +1,220 @@
+// check and apply for the player's actions (GDD 8, 19.2). Codes are checked in the order of ARCHITECTURE 6.2.
+(function (PT) {
+  'use strict';
+  const R = PT.rules, B = PT.balance, SHOPS = PT.shops;
+  const { YOU, GREY } = R;
+  // refusals the player is never shown, because no button exists for them
+  const SILENT = new Set(['phase', 'invalid', 'shut', 'short']);
+
+  const fail = (code, params) => ({ code, params });
+  const featureName = f => PT.t('feature.' + f + '.name');
+  const needs = (code, f) => fail(code, { feature: featureName(f) });
+  // the card security audit can be answered with a visit, so one is kept back while it waits
+  const noVisits = s => {
+    if (s.visits < 1) return fail('noVisits');
+    return s.visits === 1 && s.card && s.card.id === 'audit' ? fail('answerCard') : null;
+  };
+  const planOn = (s, i) => s.plans.find(p => p.shop === i && !p.cancel);
+  const yours = (s, i) => (s.shops[i] && s.shops[i].owner === YOU ? s.shops[i] : null);
+
+  const CHECK = {
+    pitch(s, a) {
+      const x = s.shops[a.shop];
+      if (!x || x.owner === YOU || x.hero || !SHOPS.WORDS.includes(a.word)) return fail('invalid');
+      const t = R.tag(s, x);
+      if (t === 'shut') return fail('shut');
+      if (t === 'needs') return needs('needs', x.need);
+      if (t === 'short') return fail('short');
+      return x.greyed.includes(a.word) ? fail('greyed') : noVisits(s);
+    },
+    look(s, a) {
+      const x = yours(s, a.shop);
+      if (!x) return fail('invalid');
+      if (!x.hero && x.hearts >= 3) return fail('full');
+      if (!x.hero && x.hearts >= R.cap(s, x)) return needs('needsThird', x.need);
+      return noVisits(s);
+    },
+    addon(s, a) {
+      const x = yours(s, a.shop);
+      if (!x || x.hero) return fail('invalid');
+      if (!s.built[x.need]) return needs('needs', x.need);
+      return x.addon ? fail('added') : noVisits(s);
+    },
+    court(s) {
+      const h = R.hero(s);
+      if (h.owner === YOU) return fail('invalid');
+      if (s.week < B.heroFrom) return fail('opensWeek', { n: B.heroFrom });
+      if (s.pipWeek === s.week) return fail('visited');
+      if (s.pips >= B.courtVisits - 1 && !s.built[h.need]) return needs('needs', h.need);
+      return noVisits(s);
+    },
+    match(s, a) {
+      if (!planOn(s, a.shop) || !yours(s, a.shop) || !R.simulate(s, false).lost.has(a.shop)) return fail('invalid');
+      if (s.matches >= R.matchMax(s)) return fail('matched');
+      return R.can(s, R.matchCost(s)) ? null : fail('noCash');
+    },
+    build(s, a) {
+      if (!SHOPS.FEATURES.includes(a.feature)) return fail('invalid');
+      if (s.week < B.buildFrom) return fail('opensWeek', { n: B.buildFrom });
+      if (s.built[a.feature]) return fail('built');
+      if (s.building) return fail('oneBuild');
+      return R.can(s, R.buildCost(s)) ? null : fail('noCash');
+    },
+    hire(s, a) {
+      if (!SHOPS.TEAM.includes(a.who) || s.team[a.who]) return fail('invalid');
+      if (s.week < B.hireFrom[a.who]) return fail('opensWeek', { n: B.hireFrom[a.who] });
+      if ((s.gone[a.who] || 0) > s.week) return fail('backWeek', { n: s.gone[a.who] });
+      return R.can(s, B.wage[a.who]) ? null : fail('noCash');
+    },
+    letGo(s, a) {
+      if (!SHOPS.TEAM.includes(a.who) || !s.team[a.who] || s.leaving[a.who]) return fail('invalid');
+      // no hiring someone for one job and letting them go the same week (GDD 8.9)
+      return s.hiredNow[a.who] ? fail('newHire') : null;
+    },
+    fund: s => (R.fundOpen(s) ? null : fail('notOffered')),
+    cafe(s) {
+      if (s.cafe) return fail('invalid');
+      if (s.week < B.cafeFrom) return fail('opensWeek', { n: B.cafeFrom });
+      return R.can(s, B.cafeCost) ? null : fail('noCash');
+    },
+    card(s, a) {
+      const o = R.options(s).find(x => x.choice === a.choice);
+      if (!o) return fail('invalid');
+      const why = R.blocked(s, o);
+      return why ? fail(why) : null;
+    },
+    endWeek: s => (s.card ? fail('answerCard') : null),
+    nextWeek: () => null,
+    skipHelp: s => (s.run1 && !s.tut.off ? null : fail('invalid')),
+  };
+
+  // what a spending action costs, for the amber warning
+  const COST = {
+    match: s => R.matchCost(s), build: s => R.buildCost(s), hire: (s, a) => B.wage[a.who], cafe: () => B.cafeCost,
+    card: (s, a) => -R.options(s).find(x => x.choice === a.choice).cash,
+  };
+
+  const refuse = f => ({ ok: false, code: f.code, reason: SILENT.has(f.code) ? '' : PT.t('reason.' + f.code, f.params) });
+  function check(s, a) {
+    const type = a && a.type;
+    if (!Object.prototype.hasOwnProperty.call(CHECK, type)) return refuse(fail('invalid'));
+    if (s.phase !== (type === 'nextWeek' ? 'recap' : 'plan')) return refuse(fail('phase'));
+    const lock = R.lockOf(s);
+    if (lock && lock.type === 'pitch' && type !== 'skipHelp' && !(type === 'pitch' && a.shop === lock.shop)) {
+      return refuse(fail(lock.shop === SHOPS.ROSA ? 'rosaFirst' : 'tonyFirst'));
+    }
+    const bad = CHECK[type](s, a);
+    if (bad) return refuse(bad);
+    const spend = COST[type] ? R.spendWarning(s, COST[type](s, a)) : null;
+    if (!spend) return { ok: true };
+    // overdrawn: how far below nothing this would take you, so the button need not be the bright one
+    return spend.overdrawn ? { ok: true, warn: spend.warn, overdrawn: spend.overdrawn } : { ok: true, warn: spend.warn };
+  }
+
+  // the owner's yes: each word has its own lines, taken in turn so none is heard twice in a run
+  function replyKey(s, word) {
+    // made on first use: a saved run without it is still whole
+    s.said = s.said || {};
+    const n = s.said[word] || 0;
+    s.said[word] = n + 1;
+    return 'reply.' + word + '.' + (n % SHOPS.REPLIES_PER_WORRY);
+  }
+
+  const ACT = {
+    pitch(s, a, ev) {
+      const x = s.shops[a.shop];
+      s.visits--;
+      s.stats.pitches++;
+      // the guided first pitch: while the help is on, Rosa cannot say no if she is the first call of run 1 (GDD 8.2)
+      const sure = s.run1 && !s.tut.off && a.shop === SHOPS.ROSA && s.stats.pitches === 1;
+      if (a.word === x.worry || sure) {
+        const from = x.owner;
+        R.win(s, x, B.winHearts[s.difficulty]);
+        if (R.isRival(from)) s.grudge[from] = x.i;
+        s.stats.wins++;
+        // Rosa's guided yes is the Never drops line whatever was said
+        R.emit(ev, 'signed', { shop: x.i, from, word: a.word, reply: R.replyKey(s, sure ? x.worry : a.word) });
+        R.retarget(s);
+        return;
+      }
+      s.stats.misses++;
+      x.greyed.push(a.word);
+      x.shutUntil = s.week + B.missShut[s.difficulty];
+      x.shutBy = 'said';
+      R.emit(ev, 'refused', { shop: x.i, word: a.word, weeks: x.shutUntil - s.week + 1 });
+      if (x.owner !== GREY && s.difficulty !== 'easy' && x.hearts < 3) {
+        x.hearts++;
+        R.emit(ev, 'hearts', { shop: x.i, delta: 1, by: 'refused' });
+      }
+    },
+    look(s, a, ev) {
+      const x = s.shops[a.shop];
+      s.visits--;
+      R.emit(ev, 'hearts', { shop: x.i, delta: R.gain(s, x), by: 'look' });
+      if (x.hero) s.care = s.week;
+    },
+    addon(s, a, ev) {
+      s.visits--;
+      R.addFeature(s, s.shops[a.shop], ev, 'addon');
+    },
+    // courtVisits visits, one a week; the last needs Bookings
+    court(s, a, ev) {
+      const h = R.hero(s);
+      s.visits--;
+      s.pips++;
+      s.pipWeek = s.week;
+      R.emit(ev, 'pip', { shop: h.i, n: s.pips });
+      if (s.pips < B.courtVisits) return;
+      R.win(s, h, B.courtHearts[s.difficulty]);
+      s.pips = 0;
+      s.care = s.week;
+      R.emit(ev, 'bigWon', { shop: h.i });
+    },
+    match(s, a, ev) {
+      const p = planOn(s, a.shop), cost = R.matchCost(s);
+      s.cash -= cost;
+      s.matches++;
+      s.stats.matches++;
+      p.cancel = true;
+      R.emit(ev, 'matched', { shop: a.shop, r: p.r, cost });
+    },
+    build(s, a, ev) {
+      s.cash -= R.buildCost(s);
+      s.nBuilt++;
+      s.building = { feature: a.feature, ready: s.week + R.buildWeeks(s) };
+      R.emit(ev, 'buildStart', { feature: a.feature, ready: s.building.ready });
+    },
+    hire: (s, a, ev) => R.hire(s, a.who, ev),
+    letGo: (s, a) => R.letGo(s, a.who),
+    fund(s, a, ev) {
+      R.fund(s, ev);
+      if (s.card && (s.card.id === 'seed' || s.card.id === 'seriesA')) s.card = null;
+    },
+    cafe(s, a, ev) {
+      R.reopenCafe(s, ev);
+      s.log.push({ week: s.week, card: 'cafeMap', choice: 'a', shop: null, r: null });
+      if (s.card && s.card.id === 'cafe') s.card = null;
+    },
+    card: (s, a, ev) => R.answer(s, a.choice, ev),
+    endWeek: (s, a, ev) => R.endWeek(s, ev),
+    nextWeek: (s, a, ev) => R.nextWeek(s, ev),
+    skipHelp(s) { s.tut.off = true; },
+  };
+
+  // mutate s with an action that check has passed; returns the events
+  function execute(s, a) {
+    const was = R.board(s), ev = [], cost = COST[a.type] ? COST[a.type](s, a) : 0;
+    ACT[a.type](s, a, ev);
+    if (cost > 0 && s.cash < 0) s.stats.overdrawn = true;
+    // a rival that has just lost its last shop makes no more moves: its reps go home at once (GDD 8.12)
+    s.plans = s.plans.filter(p => R.count(s, p.r) > 0);
+    // endWeek announces street and rank changes itself, in order, before payday
+    if (a.type !== 'endWeek') R.boardEvents(s, was, ev);
+    s.best = Math.max(s.best, R.count(s, YOU));
+    if (s.week === 3 && s.phase === 'plan' && s.run1 && !s.tut.off && R.threatened(s).length) s.tut.threat = true;
+    s.tut.step = R.stepOf(s);
+    return ev;
+  }
+
+  Object.assign(R, { check, execute, replyKey });
+})(globalThis.PT || (globalThis.PT = {}));

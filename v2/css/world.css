@@ -1,0 +1,28 @@
+/* POStown v2: everything PT.world puts inside its host (.world): canvas, tap buttons and DOM labels. Owner: world.
+   No hex colours: tokens come from app.css. The host is positioned by app.css (#town) or screens.css. */
+
+.world>canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.world .hits{position:absolute;inset:0;pointer-events:none}
+.world .hit{position:absolute;min-width:44px;min-height:44px;border-radius:10px;background:transparent;pointer-events:auto}
+/* a press shows where it landed */
+.world .hit:active{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 3px var(--paper)}
+.world .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.world .num{position:absolute;transform:translate(-50%,-50%);font-size:12px;line-height:12px;font-weight:700}
+.world .signed{position:absolute;transform:translate(-50%,-50%) rotate(-9deg);padding:1px 7px 2px;border:2.5px solid var(--you);
+  border-radius:6px;background:var(--paper);color:var(--you);font-size:14px;font-weight:700;letter-spacing:1.6px;
+  box-shadow:var(--lift)}
+.world .reward{position:absolute;transform:translate(-50%,-50%);padding:2px 9px 3px;border-radius:10px;background:var(--sun);
+  font-size:14px;font-weight:700;white-space:nowrap;box-shadow:var(--lift)}
+.world .reward.quiet{background:var(--card);box-shadow:var(--lift),var(--hairline)}
+.world .bubble{position:absolute;display:flex;align-items:center;gap:6px;width:max-content;max-width:168px;padding:5px 9px 6px;
+  border-radius:12px;background:var(--card);font-size:12px;line-height:15px;font-weight:700;
+  box-shadow:var(--lift),var(--hairline);border-top:3px solid var(--who,var(--bad))}
+.world .bubble>svg{flex:none}
+.world .bubble>span{min-width:0}
+.world .bubble::after{content:"";position:absolute;left:var(--tail,18px);bottom:-7px;border:7px solid transparent;border-bottom:0;
+  border-top-color:var(--card)}
+.world .bubble.below{--tail:6px}
+.world .bubble.below::after{bottom:auto;top:-10px;border:7px solid transparent;border-top:0;
+  border-bottom:7px solid var(--who,var(--bad))}
+.world .tagname{position:absolute;transform:translate(-50%,-50%);padding:0 7px;border-radius:8px;background:var(--card);
+  font-size:12px;line-height:15px;font-weight:700;box-shadow:var(--lift)}

@@ -1,0 +1,217 @@
+/* POStown v2: the sheet (PT.overlay) and the full screens: welcome, new game, ending, share. Owner: app builder.
+   Tokens come from app.css. #screen stops above the stamp strip, so nothing here can cover the stamp. */
+
+/* ---------- the one sheet ---------- */
+.veil{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(36,32,46,.45);
+  pointer-events:auto}
+.sheet{display:flex;flex-direction:column;width:100%;max-width:560px;max-height:calc(100% - var(--safe-t) - 40px);
+  background:var(--paper) var(--grain,none);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(36,32,46,.3);
+  outline:none;animation:rise var(--t-in) cubic-bezier(.2,.8,.3,1)}
+.sheet-head{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 8px 4px 16px}
+.sheet-head h2{flex:1;font-size:16px;line-height:20px;font-weight:700}
+.sheet-foot{flex:none;display:grid;padding:4px 16px 12px}
+.sheet-body .view{height:auto;flex:none;padding:0;animation:none}
+.sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 12px;
+  display:flex;flex-direction:column;gap:8px}
+/* on the welcome it covers the lower part and leaves the sign showing (GDD 15.15) */
+/* the confirm is two buttons and a line, so it stays as small as its words and the buttons stay under the thumb */
+@media (orientation:portrait){ #app[data-screen="welcome"] .sheet:not(:has(.view.confirm)){height:62%} }
+
+/* ---------- welcome ---------- */
+.w{position:absolute;inset:0;overflow:hidden;background:var(--sky)}
+.w-sky{position:absolute;inset:0;background:linear-gradient(var(--sky),color-mix(in srgb,var(--sun) 28%,var(--paper)) 62%,var(--lawn))}
+.w .w-town{position:absolute;inset:0}
+.w-sound{position:absolute;right:calc(var(--safe-r) + 10px);top:calc(var(--safe-t) + 10px)}
+.w-head{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 50px);display:flex;flex-direction:column;align-items:center;
+  pointer-events:none}
+.w-head .wordmark{width:min(78%,310px);height:auto;filter:drop-shadow(0 5px 0 rgba(36,32,46,.18))}
+.w-sign{font-size:28px;line-height:32px;font-weight:700;padding:8px 20px;border-radius:var(--r-card);color:var(--paper);
+  background:var(--you);box-shadow:0 5px 0 var(--you-lip)}
+.w-tag{margin-top:8px;font-size:20px;line-height:24px;font-weight:700;text-align:center;
+  text-shadow:0 1px 0 var(--paper),0 0 10px var(--paper),0 0 4px var(--paper)}
+.w-tag span{display:block}
+.w-card{position:absolute;left:calc(var(--safe-l) + 10px);right:calc(var(--safe-r) + 10px);bottom:8px;max-width:420px;
+  max-height:calc(100% - var(--safe-t) - 116px);margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:12px;
+  overflow-y:auto;border-radius:20px;background:var(--paper) var(--grain,none);
+  box-shadow:0 2px 0 rgba(36,32,46,.14),0 14px 30px rgba(36,32,46,.30)}
+.w-card > *{flex:none}
+.w-goal{display:flex;align-items:center;justify-content:center;gap:8px;min-height:22px;font-size:14px;font-weight:700}
+.btn.w-play{min-height:56px;font-size:20px;line-height:24px}
+.w-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.w-row.three{grid-template-columns:repeat(3,1fr)}
+.w-row .btn{min-height:44px;padding-left:4px;padding-right:4px;line-height:16px}
+.w-row .btn:only-child{grid-column:1 / -1}
+.w-progress{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.w-progress b{font-size:20px;line-height:24px}
+.w-stars{display:flex;gap:8px}
+.w-stars span{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700}
+.w-stars svg{color:var(--warn);fill:var(--gold)}
+.w-place{margin-top:-6px;color:var(--muted)}
+.w-bar{height:16px;padding:0}
+.w-bar .slot{max-width:none}
+.w-cliff{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px 4px 6px;border-radius:var(--r-btn);
+  background:var(--well);font-weight:700}
+.w-result{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;line-height:24px;text-align:center}
+.w-chase{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;border-radius:var(--r-btn);
+  background:var(--well);font-weight:700}
+.w-notice{padding:2px 4px;font-size:16px;line-height:20px;font-weight:700;text-align:center;color:var(--warn)}
+
+/* first visit: the sign drops after the shops have popped up; later visits only the card moves (GDD 15.14) */
+.w.enter .w-head{animation:w-drop 400ms cubic-bezier(.3,1.45,.6,1) 450ms backwards}
+.w.enter .w-sound{animation:w-fade 250ms ease-out 700ms backwards}
+.w.later .w-card{animation:w-slide 250ms cubic-bezier(.2,.8,.3,1) backwards}
+html #app #screen .w.fade{animation:w-fade 150ms ease-out}
+@keyframes w-drop{from{transform:translateY(-190px);opacity:0}}
+@keyframes w-slide{from{transform:translateY(calc(100% + 12px))}}
+@keyframes w-fade{from{opacity:0}}
+
+/* Play: the card drops away, then the game's own bands arrive; taps wait until it is done */
+#screen.leaving .w-card{transform:translateY(calc(100% + 24px));transition:transform 250ms cubic-bezier(.4,0,.8,.4)}
+#screen.leaving .w{opacity:0;transition:opacity 300ms ease-in 150ms}
+#app.entering *{pointer-events:none}
+#app.entering :is(#hud){animation:w-hud 300ms cubic-bezier(.2,.8,.3,1) 150ms backwards}
+#app.entering :is(#panel,#side){animation:w-panel 300ms cubic-bezier(.2,.8,.3,1) 150ms backwards}
+@keyframes w-hud{from{transform:translateY(-100%)}}
+@keyframes w-panel{from{transform:translateY(100%)}}
+
+/* ---------- new game ---------- */
+.ng{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto;
+  padding:calc(var(--safe-t) + 16px) calc(var(--safe-r) + 16px) 8px calc(var(--safe-l) + 16px)}
+#screen:has(> .ng),#screen:has(> .end){background:var(--paper) var(--grain,none)}
+.ng h1{flex:none;font-size:28px;line-height:32px;font-weight:700;text-align:center}
+/* the town takes whatever height the rest leaves */
+.ng-town{position:relative;flex:1 1 0;min-height:0;overflow:hidden;
+  margin:calc(-16px - var(--safe-t)) calc(-16px - var(--safe-r)) 0 calc(-16px - var(--safe-l))}
+.ng-facts{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px;overflow-y:auto}
+.ng-facts > *{flex:none}
+.ng-rivals{text-align:center;padding-top:4px}
+.ng-rivals p{margin-top:10px;font-size:16px;line-height:20px;font-weight:700}
+.ng-faces{display:flex;justify-content:center;gap:14px}
+.ng-face{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--who) 20%,var(--card));box-shadow:0 0 0 3px var(--who),var(--lift)}
+.ng-face > svg:last-child{position:absolute;right:-6px;bottom:-4px}
+.ng-stars{display:flex;flex-direction:column;gap:8px;list-style:none}
+/* a list to read, not buttons to press: ruled lines, no cards */
+.ng-stars li{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-bottom:1px solid var(--line)}
+.ng-stars li:last-child{border-bottom:0}
+.ng-stars li > svg:first-child{color:var(--neutral)}
+.ng-stars li.got > svg:first-child{color:var(--warn);fill:var(--gold)}
+.ng-stars li > svg:last-child{color:var(--good)}
+.ng-stars b{flex:none;min-width:104px}
+.ng-stars span{flex:1;color:var(--muted)}
+.ng-pick{flex:none;display:flex;flex-direction:column;gap:12px}
+.ng-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn.ng-level{border-bottom:4px solid var(--neutral)}
+.btn.ng-level[aria-pressed="true"]{background:var(--you);color:var(--paper);border-bottom:4px solid var(--you-lip)}
+.ng-go{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.btn.ng-start{min-height:56px;font-size:20px;line-height:24px}
+
+/* ---------- ending ---------- */
+.end{position:absolute;inset:0;display:flex;flex-direction:column}
+.end .end-town{position:relative;flex:1 1 30%;min-height:120px}
+.end-card{position:relative;flex:0 1 auto;min-height:0;max-height:72%;display:flex;flex-direction:column;width:100%;
+  max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;background:var(--paper) var(--grain,none);
+  box-shadow:0 -6px 20px rgba(36,32,46,.22);text-align:center}
+.end-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;
+  padding:12px 16px 4px}
+.end-body > *{flex:none}
+.end-body h1{font-size:28px;line-height:32px;font-weight:700;text-wrap:balance}
+.end-line{font-size:16px;line-height:20px}
+.end-score{display:flex;align-items:center;justify-content:center;gap:18px;padding:4px 0}
+.end-medal{width:72px;height:72px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;background:var(--sun);box-shadow:0 4px 0 var(--sun-lip),var(--lift)}
+.end-medal small{font-size:12px;line-height:14px}
+.end-medal b{font-size:28px;line-height:30px}
+.end[data-won="0"] .end-medal{background:var(--well);box-shadow:0 4px 0 var(--neutral)}
+.end-stars{display:flex;gap:10px;list-style:none}
+.end-stars li{display:flex;flex-direction:column;align-items:center;min-width:56px;max-width:84px;font-size:12px;
+  line-height:14px;font-weight:700;color:var(--muted)}
+.end-stars li svg{color:var(--neutral)}
+.end-stars li.got{color:var(--ink)}
+.end-stars li.got svg{color:var(--warn);fill:var(--gold);animation:pop var(--t-pop) cubic-bezier(.2,1.6,.4,1) backwards}
+.end-stars li:nth-child(2) svg{animation-delay:150ms}
+.end-stars li:nth-child(3) svg{animation-delay:300ms}
+.end-facts{color:var(--muted)}
+.end-quotes{display:flex;flex-direction:column;gap:4px;list-style:none}
+.end-quotes li{padding:6px 10px;border-radius:var(--r-btn);background:var(--well);font-weight:700}
+.end-missed{list-style:none;font-size:14px;line-height:17px;color:var(--muted)}
+.end-why{font-weight:700}
+.end-tip{padding:6px 10px;border-radius:var(--r-btn);background:var(--well);text-wrap:balance}
+.end-foot{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 16px}
+.btn.end-play{min-height:56px;font-size:20px;line-height:24px}
+.end-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* a short phone: the card is packed tighter so the town keeps its streets */
+@media (max-height:700px){
+  .end-body{gap:3px} .end-body h1{font-size:22px;line-height:26px} .end-line{font-size:14px;line-height:18px}
+  .end-score{padding:0;gap:12px} .end-medal{width:56px;height:56px} .end-medal b{font-size:22px;line-height:24px}
+  .end-stars li svg{width:24px;height:24px}
+  .end-quotes{gap:3px} .end-quotes li,.end-tip{padding:2px 10px;line-height:18px}
+  .end-foot{gap:6px;padding-top:4px;padding-bottom:4px} .btn.end-play{min-height:48px}
+}
+
+/* ---------- share preview, inside the sheet ---------- */
+.share-img{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;margin:0 auto;border-radius:var(--r-card);
+  box-shadow:var(--lift),var(--hairline)}
+.btn.share-send{flex:none;min-height:56px}
+
+/* ---------- short screens ---------- */
+@media (max-height:700px){
+  .w-head{top:calc(var(--safe-t) + 14px)}
+  .w-head .wordmark{width:min(66%,250px)}
+  .w-tag{margin-top:4px;font-size:16px;line-height:20px}
+  .w-card{gap:6px;padding:8px}
+  .ng{padding-top:calc(var(--safe-t) + 8px);gap:6px}
+  .ng-facts{gap:8px}
+  .ng-face{width:60px;height:60px}
+  .ng-face > svg:first-child{width:52px;height:52px}
+  .ng-stars{gap:5px}
+  .ng-stars li{min-height:40px}
+  .ng-pick{gap:8px}
+  .end-body{gap:4px;padding-top:8px}
+  .end-body h1{font-size:20px;line-height:24px}
+  .end-line{font-size:14px;line-height:18px}
+  .end-medal{width:56px;height:56px}
+  .end-medal b{font-size:20px;line-height:22px}
+  .end-card{max-height:76%}
+}
+@media (orientation:portrait) and (max-height:600px){
+  .w-head{top:calc(var(--safe-t) + 8px)}
+  .w-head .wordmark{width:min(52%,190px)}
+  .w-tag{margin-top:2px;font-size:14px;line-height:17px}
+  .w-card{gap:5px;padding:8px}
+  .w-bar{display:none}
+  .btn.w-play{min-height:52px}
+  .ng-town{display:none} .ng-facts{flex:1}
+}
+
+/* ---------- landscape: the card stands beside the town (GDD 15.17, 15.18) ---------- */
+@media (orientation:landscape){
+  .w-head{left:auto;right:calc(var(--safe-r) + 12px);width:320px;top:calc(var(--safe-t) + 12px)}
+  .w-head .wordmark{width:min(70%,220px)}
+  .w-tag{margin-top:4px;font-size:16px;line-height:20px}
+  .w-card{left:auto;right:calc(var(--safe-r) + 12px);width:320px;margin:0}
+  .end{flex-direction:row}
+  .end .end-town{flex:1 1 0;min-width:0;min-height:0}
+  .end-card{flex:0 0 clamp(300px,42%,420px);max-height:none;margin:0;border-radius:20px 0 0 0;justify-content:center;
+    padding-top:var(--safe-t)}
+  .ng{max-width:880px;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;column-gap:20px}
+  .ng h1{grid-column:1 / -1}
+  .ng-facts{grid-column:1;grid-row:2 / 4}
+  .ng-town{grid-column:2;grid-row:2;margin:0;border-radius:var(--r-card)}
+  .ng-pick{grid-column:2;grid-row:3}
+}
+@media (min-width:900px) and (min-height:520px) and (orientation:landscape){
+  .w-head{width:380px;top:calc(var(--safe-t) + 56px)}
+  .w-head .wordmark{width:310px}
+  .w-tag{margin-top:10px;font-size:20px;line-height:24px}
+  .w-card{width:380px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .w-head{top:calc(var(--safe-t) + 4px)}
+  .w-head .wordmark{width:150px}
+  .w-tag{margin-top:2px;font-size:14px;line-height:18px}
+  .w-card{gap:5px;padding:8px;max-height:calc(100% - var(--safe-t) - 66px)}
+  .w-bar{display:none}
+  .btn.w-play{min-height:48px}
+  .ng h1{font-size:20px;line-height:24px}
+}

@@ -1,0 +1,51 @@
+// Every balance number (GDD 19.1). Names and values as tools/model/core.js. Owner: engine builder.
+// Change a value only with a fresh bot report.
+(function (PT) {
+  'use strict';
+  PT.balance = Object.freeze({
+    crownShops: { easy: 9, normal: 10, hard: 10 }, crownWeeks: 4, rivalCrownShops: 9, lastWeek: 30,
+    startCash: { easy: 3000, normal: 2000, hard: 2000 }, limit: -2000,
+    // [from this many shops of yours, this many attacks a week]
+    attacks: { easy: [[1, 1], [5, 2], [9, 3]], normal: [[1, 1], [4, 2], [7, 3]], hard: [[1, 2], [4, 3]] },
+    bigFrom: { easy: 11, normal: 9, hard: 9 }, hardSell: { easy: 0, normal: 0, hard: 1 },
+    missShut: { easy: 0, normal: 3, hard: 4 }, lostShut: { easy: 1, normal: 3, hard: 3 },
+    winHearts: { easy: 2, normal: 1, hard: 1 }, dugInHearts: 2, digInWeeks: 3, leaderFrom: 6,
+    gateLoyalty: 3, capNoFeature: 2,
+    rentBase: 200, rentPer: 100, rentPerBig: 150, rentBigFrom: 5,
+    fee: 200, busyFee: 300, heroFee: 900, addonFee: 150, streetFee: 200, cafeFee: 200, advanceFee: 300, ratesFee: 50,
+    matchCost: 500, matchCostDan: 250,
+    buildCost: [2000, 3000, 4000, 5000], buildWeeks: 2, miaOff: 500,
+    wage: { jack: 400, omar: 500, mia: 300, dan: 300 }, hireFrom: { jack: 4, omar: 4, mia: 5, dan: 6 }, rehireWeeks: 4,
+    seedPerShop: 500, seriesPerShop: 1000, seedShare: 80, seriesShare: 65,
+    // funding (GDD 7): the seed round needs seedShops, or seedLateShops once seedLateWeeks have passed
+    seedShops: 5, seedLateShops: 3, seedLateWeeks: 4, seriesShops: 8,
+    // rival moves (GDD 8.10): moves in week 1, 2 and from 3 on; no attack in the first quietWeeks; Titan's price cut
+    moves: [1, 2, 3], quietWeeks: 2, grudgeFrom: 4, priceCutEvery: 3,
+    // your visits a week, and the hearts the big account joins you with (GDD 8.1, 8.15)
+    visits: 2, courtHearts: { easy: 2, normal: 2, hard: 1 },
+    cafeCost: 2500, cafeFrom: 7, buildFrom: 4, heroFrom: 5, seedFrom: 7, seriesFrom: 9,
+    // shops on one street that hold it; visits that win the big account; failed reviews in a row that end the run
+    streetSize: 3, courtVisits: 3, strikes: 2,
+    // Jack's extra visit comes every jackEvery weeks; matches a week, and with Dan
+    jackEvery: 2, matchMax: 1, matchMaxDan: 2,
+    // late on: from this week a town project is offered on a free odd week, once you hold this many shops and can
+    // pay in full; and while you hold the winning count this many more rival moves a week come with a hard sell
+    projectFrom: 11, projectShops: 6, finaleSells: 1,
+    reviewPass: 60, bonusA: 1500, bonusB: 750,
+    // board score (GDD 8.17): points for shops, takings and happy shops; the letters. A and B also pay a bonus.
+    reviewWeights: [50, 30, 20], reviewLetters: { A: 90, B: 75, C: 60, D: 40 },
+    // run grade (GDD 8.19): winning, up to speed points (none from speedFrom, all speedWeeks sooner), shops kept
+    grade: { won: 60, speed: 25, speedFrom: 25, speedWeeks: 12, kept: 15, A: 90, B: 76 },
+    // cards (GDD 13): the first event week, what each button costs or pays, and the weeks shops pay the rates
+    card: {
+      eventFrom: 6, vendors: 600, sameday: 500, ratesEach: 100, ratesWeeks: 4, fraud: 400, courier: 700, assessors: 900,
+      advance: 1500, baker: 200, bakerBusy: 300, tribune: 900, market: 900, marketHearts: 1,
+      // the town projects (the late card)
+      refit: 5000, buyout: 4500, festival: 4000, expo: 3000, projectVisits: 1,
+    },
+    // value per shop (GDD 7), the Swift star and grade D (GDD 8.19), weeks without Look after (GDD 8.7)
+    valuePerShop: 5000, swiftWeek: 16, gradeDShops: 7, neglectWeeks: 3,
+    // week: [shops, takings (income less rent), happy shops]
+    review: { 5: [5, 300, 3], 10: [7, 500, 4], 15: [8, 600, 4], 20: [8, 700, 5], 25: [9, 800, 5] },
+  });
+})(globalThis.PT || (globalThis.PT = {}));

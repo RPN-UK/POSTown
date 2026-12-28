@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EC">
+<title>POStown</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/panels.css">
+<link rel="stylesheet" href="css/world.css">
+<link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="hud"></header>
+  <main id="town"></main>
+  <section id="panel"></section>
+  <aside id="side"></aside>
+  <footer id="stamp">© 2026 Richard Pell-Nolan · POStown</footer>
+  <div id="screen" hidden></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="layer"></div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</div>
+
+<!-- Load order matters (docs/ARCHITECTURE.md section 2). Add a file only inside your own block. -->
+
+<!-- platform (app) -->
+<script src="js/platform/rng.js"></script>
+<script src="js/platform/format.js"></script>
+<script src="js/platform/dom.js"></script>
+<script src="js/platform/audio.js"></script>
+<script src="js/platform/store.js"></script>
+<script src="js/platform/overlay.js"></script>
+
+<!-- words (content) -->
+<script src="js/data/text/ui.js"></script>
+<script src="js/data/text/cards.js"></script>
+<script src="js/data/text/people.js"></script>
+<script src="js/data/text/endings.js"></script>
+
+<!-- data (engine) -->
+<script src="js/data/balance.js"></script>
+<script src="js/data/shops.js"></script>
+<script src="js/data/rivals.js"></script>
+<script src="js/data/cards.js"></script>
+
+<!-- sim (engine) -->
+<script src="js/sim/state.js"></script>
+<script src="js/sim/money.js"></script>
+<script src="js/sim/team.js"></script>
+<script src="js/sim/rivals.js"></script>
+<script src="js/sim/cards.js"></script>
+<script src="js/sim/goals.js"></script>
+<script src="js/sim/actions.js"></script>
+<script src="js/sim/week.js"></script>
+<script src="js/sim/select.js"></script>
+
+<!-- world (world) -->
+<script src="js/world/palette.js"></script>
+<script src="js/world/draw.js"></script>
+<script src="js/world/icons.js"></script>
+<script src="js/world/glyphs.js"></script>
+<script src="js/world/people.js"></script>
+<script src="js/world/portraits.js"></script>
+<script src="js/world/buildings.js"></script>
+<script src="js/world/sprites.js"></script>
+<script src="js/world/camera.js"></script>
+<script src="js/world/scenery.js"></script>
+<script src="js/world/landmarks.js"></script>
+<script src="js/world/props.js"></script>
+<script src="js/world/fx.js"></script>
+<script src="js/world/cardart.js"></script>
+<script src="js/world/cutaway.js"></script>
+<script src="js/world/wordmark.js"></script>
+<script src="js/world/view.js"></script>
+<script src="js/world/anim.js"></script>
+<script src="js/world/replay.js"></script>
+<script src="js/world/showtime.js"></script>
+<script src="js/world/labels.js"></script>
+<script src="js/world/town.js"></script>
+
+<!-- view models (ui) -->
+<script src="js/vm/common.js"></script>
+<script src="js/vm/tutorial.js"></script>
+<script src="js/vm/town.js"></script>
+<script src="js/vm/hud.js"></script>
+<script src="js/vm/idle.js"></script>
+<script src="js/vm/shop.js"></script>
+<script src="js/vm/hq.js"></script>
+<script src="js/vm/money.js"></script>
+<script src="js/vm/race.js"></script>
+<script src="js/vm/card.js"></script>
+<script src="js/vm/week.js"></script>
+<script src="js/vm/menu.js"></script>
+<script src="js/vm/screens.js"></script>
+
+<!-- DOM ui (ui) -->
+<script src="js/ui/router.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/sheet.js"></script>
+<script src="js/ui/panels/idle.js"></script>
+<script src="js/ui/panels/shop.js"></script>
+<script src="js/ui/panels/hq.js"></script>
+<script src="js/ui/panels/money.js"></script>
+<script src="js/ui/panels/race.js"></script>
+<script src="js/ui/panels/card.js"></script>
+<script src="js/ui/panels/week.js"></script>
+<script src="js/ui/panels/menu.js"></script>
+<script src="js/ui/view.js"></script>
+
+<!-- full screens (app) -->
+<script src="js/ui/screens/welcome.js"></script>
+<script src="js/ui/screens/newgame.js"></script>
+<script src="js/ui/screens/ending.js"></script>
+<script src="js/ui/screens/share.js"></script>
+
+<!-- app (app) -->
+<script src="js/app/save.js"></script>
+<script src="js/app/cues.js"></script>
+<script src="js/app/whole.js"></script>
+<script src="js/app/flow.js"></script>
+<script src="js/app/stage.js"></script>
+<script src="js/app/session.js"></script>
+<script src="js/app/nav.js"></script>
+<script src="js/app/turn.js"></script>
+<script src="js/app/loop.js"></script>
+<script src="js/app/dev.js"></script>
+<script src="js/app/main.js"></script>
+</body>
+</html>

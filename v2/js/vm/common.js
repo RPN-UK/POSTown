@@ -1,0 +1,140 @@
+// PT.vm: names, announcements, beat lines and the small builders every view model shares (docs/ARCHITECTURE.md 8).
+// Pure: testable in node. All words are resolved here, so the renderers only lay them out.
+(function (PT) {
+  'use strict';
+  const NS = PT.vm || (PT.vm = {});
+  const t = (key, params) => PT.t(key, params);
+  const M = n => PT.fmt.money(n), D = n => PT.fmt.moneyDelta(n);
+  const PANELS = ('idle shop cafe hq hqDetail money race card playback review recap menu settings howto record '
+    + 'about confirm moment').split(' ');
+  const part = (run, i, what) => t('shop.' + run.shops[i].id + '.' + what);
+
+  NS.name = Object.freeze({
+    shop: (run, i) => part(run, i, 'name'),
+    short: (run, i) => part(run, i, 'short'),
+    owner: (run, i) => part(run, i, 'owner'),
+    rival: r => t('rival.' + r + '.name'),
+    street: row => t('street.' + row),
+    feature: f => t('feature.' + f + '.name'),
+  });
+
+  // ---------- builders ----------
+  const btn = (label, intent, more) =>
+    Object.assign({ label, sub: null, why: null, warn: null, primary: false, tone: null, intent }, more);
+  const chip = (text, tone, icon) => ({ text, tone: tone || 'quiet', icon: icon || null });
+  // the engine's reason why an action cannot be taken now, or null
+  function why(run, action) {
+    const r = PT.sim.check(run, action);
+    return r.ok ? null : r.reason || null;
+  }
+  // a button for a player action: greyed with the engine's own reason, warned when payday could sink you
+  function doBtn(run, action, label, more) {
+    const r = PT.sim.check(run, action);
+    const out = btn(label, { type: 'do', action },
+      Object.assign({ why: r.ok ? null : r.reason || null, warn: (r.ok && r.warn) || null }, more));
+    // spending into the red is never the bright choice
+    if (r.overdrawn) out.primary = false;
+    return out;
+  }
+  // ---------- threats: what can still be kept this week (GDD 8.9 to 8.11) ----------
+  // a visit keeps a threatened shop by caring for it, or by winning the shop next door
+  const byVisit = (run, pv, q) => run.visits > 0 && (q.neighbourSaves !== null
+    || (q.savable && PT.sim.check(run, { type: pv.shops[q.shop].canAdd ? 'addon' : 'look', shop: q.shop }).ok));
+  const canSave = (run, pv, q) => byVisit(run, pv, q) || PT.sim.check(run, { type: 'match', shop: q.shop }).ok;
+  // one threat for each shop that would go at the end of this week
+  const atRisk = pv => pv.threats.filter((q, n, all) => q.falls && !q.cancelled
+    && all.findIndex(x => x.shop === q.shop && x.falls && !x.cancelled) === n);
+  // n shops about to go, and how many the visits and matches left can keep between them
+  function rescue(run, pv) {
+    const falling = atRisk(pv);
+    if (!falling.length) return { n: 0, saved: 0 };
+    const visits = Math.min(run.visits, falling.filter(q => byVisit(run, pv, q)).length);
+    const afford = Math.floor((run.cash - PT.balance.limit) / falling[0].matchCost);
+    const matches = Math.max(0, Math.min((run.team.dan ? 2 : 1) - run.matches, afford));
+    return { n: falling.length, saved: visits + Math.min(matches, falling.length - visits) };
+  }
+  // a pitch that signs a shop no visit or match could then keep: the rival that would take it, or null
+  function doomed(run, i) {
+    const done = PT.sim.apply(run, { type: 'pitch', shop: i, word: run.shops[i].worry });
+    if (!done.ok) return null;
+    const pv = PT.sim.preview(done.state);
+    const q = pv.threats.find(x => x.shop === i && x.falls && !x.cancelled);
+    return q && !canSave(done.state, pv, q) ? q.r : null;
+  }
+
+  // what one of your shops would pay a week before extras
+  const baseFee = x => (x.hero ? PT.balance.heroFee : x.busy ? PT.balance.busyFee : PT.balance.fee);
+  // who an owner badge stands for, read aloud
+  const holder = o => (o === 'you' || o === 'none' ? t('owner.' + o) : NS.name.rival(o));
+  NS.kit = Object.freeze({ t, M, D, btn, chip, why, doBtn, baseFee, holder, canSave, atRisk, rescue, doomed });
+
+  // ---------- what a screen reader hears after something happens ----------
+  function street(e) {
+    const where = NS.name.street(e.row);
+    if (e.owner === 'you') return t('recap.streetYours', { street: where });
+    if (e.was === 'you') return t('recap.streetBroke', { street: where });
+    return e.owner === 'none' ? null : t('recap.streetRival', { rival: NS.name.rival(e.owner), street: where });
+  }
+  function sentence(e, ctx) {
+    const run = ctx.run, short = i => NS.name.short(run, i), rival = r => NS.name.rival(r);
+    switch (e.type) {
+      case 'signed': return t('tut.3', { shop: short(e.shop), amount: D(baseFee(run.shops[e.shop])) });
+      case 'refused': return t('shop.shutSaid', { n: e.weeks });
+      case 'lost': return t('recap.took', { rival: rival(e.to), shop: short(e.shop) });
+      case 'held': return t('recap.stayed', { shop: short(e.shop), rival: rival(e.from) });
+      case 'matched': return t('recap.matched', { shop: short(e.shop) });
+      case 'rivalSigned': return t('recap.signed', { rival: rival(e.by), shop: short(e.shop) });
+      case 'plan': return e.attack ? t('play.rep', { rival: rival(e.r), shop: short(e.shop) }) : null;
+      case 'hearts': return e.by === 'look' && e.delta > 0 ? short(e.shop) + ': ' + t('chip.heartUp') : null;
+      case 'addon': return short(e.shop) + ': ' + t('chip.weekly', { amount: D(PT.balance.addonFee) });
+      case 'pip': return e.n < 3 ? t('court.' + e.n) : null;
+      case 'bigWon': return t('court.3');
+      case 'closed': return t('recap.closed', { shop: short(e.shop) });
+      case 'street': return street(e);
+      case 'knockout': return t('recap.out', { rival: rival(e.r) });
+      case 'hired': return t('team.' + e.who + '.hired');
+      case 'buildStart': return t('hq.ready', { n: e.ready });
+      case 'launch': return t('play.launch', { feature: NS.name.feature(e.feature) });
+      case 'funded': return t('chip.gain', { amount: M(e.amount) });
+      case 'cafe': return t('cafe.open', { amount: D(PT.balance.cafeFee) });
+      case 'fedUp':
+        return t('notice.fedUp', { owner: NS.name.owner(run, e.shop), rival: rival(run.shops[e.shop].owner) });
+      case 'crown': return t('next.crown', { goal: PT.balance.crownShops[run.difficulty], n: e.n });
+      case 'snub': return t('card.envelope.sent');
+      case 'over':
+        return t('end.' + e.ending + '.title', { rival: run.over && run.over.rival ? rival(run.over.rival) : '' });
+      default: return null;
+    }
+  }
+  NS.announce = function (events, ctx) {
+    if (!ctx || !ctx.run) return '';
+    const said = [];
+    for (const e of events || []) {
+      const text = sentence(e, ctx);
+      if (text && !said.includes(text)) said.push(text);
+    }
+    return said.slice(0, 4).join(' ');
+  };
+
+  // the playback panel's line for a moment in the week, or null to keep the last one
+  NS.beatLine = function (name, info, ctx) {
+    const run = ctx && ctx.run;
+    if (!run || !info) return null;
+    const r = name === 'arrive' ? info.r : name === 'lose' ? info.to : name === 'held' ? info.from : null;
+    if (r && info.shop !== undefined) return t('play.rep', { rival: NS.name.rival(r), shop: NS.name.short(run, info.shop) });
+    if (name === 'coins') return t('play.money');
+    if (name === 'launch' && info.feature) return t('play.launch', { feature: NS.name.feature(info.feature) });
+    return null;
+  };
+
+  // what the answer to a card did, in the words on its button (GDD 18.3)
+  NS.cardSaid = (ctx, choice) => {
+    const option = ctx && ctx.run && ctx.run.card && NS.card(ctx).options.find(o => o.choice === choice);
+    return option ? [option.label, ...option.chips.map(c => c.text)].join(', ') + '.' : '';
+  };
+
+  NS.panel = ctx => {
+    const name = ctx && ctx.route && ctx.route.name;
+    return PANELS.includes(name) && NS[name] ? NS[name](ctx) : null;
+  };
+})(globalThis.PT || (globalThis.PT = {}));
