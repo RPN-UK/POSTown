@@ -78,7 +78,10 @@
       // level hearts go to the rival: said, not left to be found out
       out.verdict = { text: t(q.brings === q.has ? 'threat.tie' : 'threat.lose'), tone: 'bad' };
       // a rep never brings more than 3, so two reasons account for any number
-      out.chips = q.chips.filter(k => PT.strings.has('threat.' + k)).slice(0, 2).map(k => chip(t('threat.' + k), 'quiet'));
+      // where an earlier visit breaks the street first, the gold heart the town still shows will not be there: say so
+      const gold = pv.shops[i].gold && q.has < run.shops[i].hearts + 1;
+      const reasons = (gold ? ['goldFirst'] : []).concat(q.chips.filter(k => PT.strings.has('threat.' + k)));
+      out.chips = reasons.slice(0, 2).map(k => chip(t('threat.' + k), 'quiet'));
       out.lines.push(...advice(ctx, i, q));
       countUp(ctx, out);
     }

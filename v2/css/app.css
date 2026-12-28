@@ -185,7 +185,7 @@ ul,ol{list-style:none}
 .btn.primary .cost{background:var(--card)}
 .cost.bad{color:var(--bad)} .cost.good{color:var(--good)}
 .btn.pick{flex-direction:column;gap:2px;min-height:56px;padding:2px 4px} .btn.pick .costs{justify-content:center}
-.row2~.btn.opt{min-height:44px}
+.row2~.btn.opt{min-height:44px} .row2~.btn.opt[data-primary]{min-height:48px}
 /* ---------- HQ ---------- */
 .tiles4{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
@@ -264,6 +264,9 @@ ul,ol{list-style:none}
 .bump{animation:bump var(--t-pop) ease-out}
 @keyframes rise{from{transform:translateY(12px);opacity:0}}
 @keyframes halo{to{box-shadow:0 0 0 6px var(--sun),var(--lift)}}
+/* a loyal owner adds a line, so the rows close up: 216 on a short phone and 268 on any phone */
+.view.short,.view.needs{gap:2px;padding-top:6px}
+:is(.view.short,.view.needs) .body{gap:2px}
 /* ---------- short screens ---------- */
 @media (max-height:840px){
   :root{--stamp-h:14px}
@@ -275,9 +278,6 @@ ul,ol{list-style:none}
   .body>.scene{min-height:44px}
   .btn.say3{min-height:48px} .btn.say3>svg{display:none}
   .verdict.loud{font-size:16px}
-  /* a loyal owner adds a line, so the rows close up to fit 216 */
-  .view.short,.view.needs{gap:2px;padding-top:6px}
-  :is(.view.short,.view.needs) .body{gap:2px}
   :is(.view.short,.view.needs) .body>.scene{min-height:40px}
   :is(.view.short,.view.needs) .chips{min-height:22px}
   :is(.view.short,.view.needs) :is(.chip,.hz){height:22px}

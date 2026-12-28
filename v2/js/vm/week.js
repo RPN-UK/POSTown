@@ -84,7 +84,7 @@
   }
 
   // the news big enough for a banner, the gravest first
-  const HEADLINE = ['why', 'out', 'lastCall', 'tookHotel', 'took', 'streetBroke', 'streetRival', 'streetYours'];
+  const HEADLINE = ['why', 'lastCall', 'out', 'tookHotel', 'took', 'streetBroke', 'streetRival', 'streetYours'];
   // a rival counting out its win is said after every week it counts (GDD 21.13)
   const counting = run => (run.over ? [] : run.rivals.filter(r => run.rivalCrown[r] > 0).map(r => ({
     k: run.rivalCrown[r] >= PT.balance.crownWeeks - 1 ? 'lastCall' : 'count',

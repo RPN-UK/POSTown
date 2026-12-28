@@ -30,13 +30,16 @@
       if (same) same.owners.push(r);
       else marks.push({ owners: [r], count: pv.counts[r] });
     }
-    // two cells apart, so that no mark sits on another or on the flag (three where the flag hangs leftwards)
-    let limit = flag ? flag.at - (flag.end ? 3 : 2) : goal - 1;
+    // two cells apart, so that no mark sits on another or on the flag: a cell more for each badge a mark shares,
+    // one more where the flag hangs leftwards and another where its count is the wider "3/4" of a countdown.
+    // A mark with no room left is left off the bar (the Race still lists it): a count half hidden reads as another.
+    let limit = flag ? flag.at - (flag.end ? (flag.pips ? 4 : 3) : 2) : goal - 1;
     return marks.sort((a, b) => b.count - a.count).map(m => {
-      const at = Math.max(0, Math.min(limit, m.count - 1));
+      const at = Math.min(limit - (m.owners.length - 1), m.count - 1);
+      if (at < 0) return null;
       limit = at - 2;
       return Object.assign(m, { at });
-    });
+    }).filter(Boolean);
   }
 
   // the rival the flag shows: the one holding a crown week, else the one with most shops (ties by run order)
