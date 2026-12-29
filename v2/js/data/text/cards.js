@@ -63,7 +63,7 @@
 
   // Cost and effect chips on the card buttons
   Object.assign(words, {
-    'chip.cost': '−{amount}', 'chip.gain': '+{amount}', 'chip.visit': '1 visit', 'chip.heartUp': '+1 heart',
+    'chip.cost': '−{amount}', 'chip.gain': '+{amount}', 'chip.visit': '1 visit', 'chip.plusVisit': '+1 visit', 'chip.heartUp': '+1 heart',
     'chip.heartUp2': '+2 hearts',
     'chip.heartDown': '−1 heart', 'chip.shuts': 'shuts this week', 'chip.allDown': 'all yours −1 heart', 'chip.allUp': 'all yours +1 heart',
     'chip.rivalsDown': 'rivals −1 heart', 'chip.doubled': 'income doubled', 'chip.advance': '+£300 a week', 'chip.rates': '+£50 a shop',

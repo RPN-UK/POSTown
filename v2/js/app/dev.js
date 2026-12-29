@@ -48,6 +48,17 @@
   const step = (run, action) => apply(run, action).run;
   const pitch = (run, shop) => ({ type: 'pitch', shop, word: run.shops[shop].worry });
   const wrong = (run, shop) => ({ type: 'pitch', shop, word: PT.shops.WORDS.find(w => w !== run.shops[shop].worry) });
+  // a sales visit with the answer given; a guided pitch has already ended
+  const answered = (run, action, choice) => step(step(run, action), { type: 'answer', choice: choice || 'b' });
+  // the same played out, with the roll fixed one way
+  function sold(run, action, yes) {
+    const knock = apply(run, action);
+    if (!knock.run.sale) return knock;
+    const open = step(knock.run, { type: 'answer', choice: 'b' });
+    open.sale.odds = yes ? 100 : 0;
+    return apply(open, { type: 'close', how: 'ask' });
+  }
+  const resulted = (i, done) => shop(i, done.run, { ui: { result: { shop: i, events: done.events } } });
 
   const shop = (i, state, extra) => ({ state, route: { name: 'shop', args: { i } }, extra });
   const panel = (name, state, args, extra) => ({ state, route: { name, args: args || {} }, extra });
@@ -61,10 +72,9 @@
     plan(run, 'titan', ROSA, { grudge: 1 });
     return run;
   }
-  function said() {
-    const run = readyTown();
-    return step(run, wrong(run, PATEL));
-  }
+  const said = () => { const run = readyTown(); return sold(run, wrong(run, PATEL), false).run; };
+  // a visit part way through: from week 4 a yes is also a promise
+  const visit = () => { const run = mill(5); return { run, knock: pitch(run, PATEL) }; };
   const SHOPS = {
     ready: () => shop(PATEL, readyTown()),
     readyRep: () => { const run = readyTown(); plan(run, 'nimbus', PATEL); return shop(PATEL, run); },
@@ -98,12 +108,8 @@
     yoursAdd: () => { const run = mill(6); build(run, 'bookings'); return shop(TONY, run); },
     yoursClosed: () => { const run = mill(6); own(run, TONY, 1, { shutter: 6 }); return shop(TONY, run); },
     threat: () => shop(ROSA, threatTown()),
-    threatLost: () => {
-      const run = at(6);
-      own(run, ROSA, 1);
-      plan(run, 'titan', ROSA, { grudge: 1, cut: 1 });
-      return shop(ROSA, run);
-    },
+    threatLost: () => { const run = at(6); own(run, ROSA, 1); plan(run, 'titan', ROSA, { grudge: 1, cut: 1 });
+      return shop(ROSA, run); },
     // their shop next door is one you could win now: take it and the rep goes home
     threatNeighbour: () => {
       const run = at(5);
@@ -116,13 +122,15 @@
     matched: () => shop(ROSA, step(threatTown(), { type: 'match', shop: ROSA })),
     safe: () => { const run = mill(5); plan(run, 'titan', ROSA); return shop(ROSA, run); },
     bigLocked: () => shop(HOTEL, mill(3)),
-    bigCourting: () => {
-      const run = mill(8);
-      build(run, 'bookings');
-      Object.assign(run, { pips: 1, pipWeek: 7 });
-      return shop(HOTEL, run);
-    },
+    bigCourting: () => { const run = mill(8); build(run, 'bookings'); Object.assign(run, { pips: 1, pipWeek: 7 });
+      return shop(HOTEL, run); },
     bigYours: () => { const run = mill(8); own(run, HOTEL, 2); run.care = 7; return shop(HOTEL, run); },
+    vowShop: () => { const run = mill(6); own(run, TONY, 3, { vow: 'people', due: 6 }); return shop(TONY, run); },
+    vowWon: () => { const run = mill(5); return resulted(PATEL, sold(run, pitch(run, PATEL), true)); },
+    saleAsk: () => { const v = visit(); return shop(PATEL, step(v.run, v.knock)); },
+    saleClose: () => { const v = visit(); return shop(PATEL, answered(v.run, v.knock)); },
+    saleNo: () => { const v = visit(); return resulted(PATEL, sold(v.run, v.knock, false)); },
+    saleLater: () => { const v = visit(); return shop(PATEL, step(answered(v.run, v.knock), { type: 'close', how: 'later' })); },
   };
 
   // ---------- the other panels ----------
@@ -140,6 +148,11 @@
     plan(run, 'flux', PATEL, { next: 1 });
     return run;
   }
+  function lockedTown(cash) {
+    const run = fiveShops(9, cash);
+    run.shops.forEach((x, i) => { if (x.owner !== 'you' && !x.hero) give(run, run.rivals[i % 3], [i], 3); });
+    return run;
+  }
   const PANELS = {
     cafeShut: () => panel('cafe', fiveShops(8)),
     cafeOpen: () => { const run = fiveShops(8); run.cafe = true; return panel('cafe', run); },
@@ -149,13 +162,13 @@
     hqFeature: () => panel('hqDetail', fiveShops(6), { kind: 'feature', id: 'offline' }),
     money: () => { const run = fiveShops(9); run.team = { jack: true }; return panel('money', run); },
     race: () => panel('race', fiveShops(8)),
-    raceOut: () => {
-      const run = fiveShops(12);
-      give(run, 'you', [PAWS, FRYDAY, PATEL]);
-      return panel('race', run);
-    },
+    raceOut: () => { const run = fiveShops(12); give(run, 'you', [PAWS, FRYDAY, PATEL]); return panel('race', run); },
     idle: () => home(busyWeek()),
     idleNoVisits: () => { const run = busyWeek(); run.visits = 0; return home(run); },
+    idleVow: () => { const run = fiveShops(8); own(run, TONY, 2, { vow: 'people', due: 8 });
+      own(run, PATEL, 2, { vow: 'drops', due: 10 }); return home(run); },
+    stuck: () => home(lockedTown(4500)),
+    stuckPoor: () => home(lockedTown(-500)),
     playback: () => panel('playback', busyWeek(), {}, {
       ui: { playing: { text: PT.t('play.rep', { rival: PT.vm.name.rival('titan'), shop: PT.vm.name.short(busyWeek(), ROSA) }) } },
     }),
@@ -173,10 +186,7 @@
     record: () => panel('record', mill(5), {}, { meta: finishedMeta() }),
     about: () => panel('about', mill(2)),
     confirm: () => panel('confirm', mill(5), { kind: 'restart' }),
-    confirmSell: () => {
-      const run = card('envelope');
-      return panel('confirm', run, { kind: 'sell' });
-    },
+    confirmSell: () => panel('confirm', card('envelope'), { kind: 'sell' }),
   };
 
   // ---------- cards ----------
@@ -267,7 +277,7 @@
   function helpAt(number) {
     let run = newRun(true), result = null, open = null;
     const play = action => {
-      const done = apply(run, action);
+      const done = action.type === 'pitch' ? sold(run, action, true) : apply(run, action);
       run = done.run;
       return done.events;
     };

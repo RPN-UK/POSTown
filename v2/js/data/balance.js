@@ -4,7 +4,7 @@
   'use strict';
   PT.balance = Object.freeze({
     crownShops: { easy: 9, normal: 10, hard: 10 }, crownWeeks: 4, rivalCrownShops: 9, lastWeek: 30,
-    startCash: { easy: 3000, normal: 2000, hard: 2000 }, limit: -2000,
+    startCash: { easy: 3500, normal: 3000, hard: 3000 }, limit: -2000,
     // [from this many shops of yours, this many attacks a week]
     attacks: { easy: [[1, 1], [5, 2], [9, 3]], normal: [[1, 1], [4, 2], [7, 3]], hard: [[1, 2], [4, 3]] },
     bigFrom: { easy: 11, normal: 9, hard: 9 }, hardSell: { easy: 0, normal: 0, hard: 1 },
@@ -19,6 +19,13 @@
     // from this week: owners waver (that many hearts fewer, that week only) until this many shops can be won, and
     // a shop one heart short can be won at half price for as long as you hold it
     offerFrom: 4, openings: 3, waverBy: 2, cutRate: 0.5,
+    // from this week what you say to win a shop is a promise (GDD 6.8): weeks to keep it, and the free weeks of Fair price
+    vowFrom: 4, vowWeeks: 4, freeWeeks: 1,
+    // the sales visit (GDD 6.9), in points on the chance of a yes: the base, each heart to spare, the right and the wrong
+    // opening, each earlier call, and the difficulty
+    sale: Object.freeze({ base: 54, heart: 10, right: 35, wrong: -30, warm: 10, easy: 10, normal: 0, hard: -5, least: 5, most: 97 }),
+    // weeks shut after a no to the right opening, how many calls can warm an owner up, and what two answers cost
+    sayNo: { easy: 0, normal: 1, hard: 1 }, warmMost: 2, exitFee: 300, trial: 200,
     buildCost: [2000, 3000, 4000, 5000], buildWeeks: 2, miaOff: 500,
     wage: { jack: 400, omar: 500, mia: 300, dan: 300 }, hireFrom: { jack: 4, omar: 4, mia: 5, dan: 6 }, rehireWeeks: 4,
     seedPerShop: 500, seriesPerShop: 1000, seedShare: 80, seriesShare: 65,
@@ -43,10 +50,10 @@
     grade: { won: 60, speed: 25, speedFrom: 25, speedWeeks: 12, kept: 15, A: 90, B: 76 },
     // cards (GDD 13): the first event week, what each button costs or pays, and the weeks shops pay the rates
     card: {
-      eventFrom: 6, vendors: 600, sameday: 500, ratesEach: 100, ratesWeeks: 4, fraud: 400, courier: 700, assessors: 900,
-      advance: 1500, baker: 200, bakerBusy: 300, tribune: 900, market: 900, marketHearts: 1,
+      eventFrom: 6, vendors: 600, sameday: 500, ratesEach: 50, ratesWeeks: 4, fraud: 900, courier: 700, assessors: 900,
+      advance: 700, baker: 200, bakerBusy: 300, tribune: 900, market: 900, marketHearts: 1,
       // the town projects (the late card)
-      refit: 5000, buyout: 4500, festival: 4000, expo: 3000, projectVisits: 1,
+      refit: 4000, buyout: 3500, festival: 4000, expo: 3000, projectVisits: 1,
     },
     // value per shop (GDD 7), the Swift star and grade D (GDD 8.19), weeks without Look after (GDD 8.7)
     valuePerShop: 5000, swiftWeek: 16, gradeDShops: 7, neglectWeeks: 3,

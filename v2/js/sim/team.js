@@ -76,6 +76,7 @@
     const x = s.team.omar ? mendPick(s) : null;
     if (!x) return null;
     R.emit(ev, 'hearts', { shop: x.i, delta: R.gain(s, x), by: 'omar' });
+    R.keep(s, x, 'people', ev);
     return x.i;
   }
 

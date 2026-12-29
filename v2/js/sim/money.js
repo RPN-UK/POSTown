@@ -5,7 +5,8 @@
 
   // what one of your shops pays in a normal week
   const price = (x, cut) => (x.busy ? B.busyFee : B.fee) * (cut ? B.cutRate : 1);
-  const fee = (s, x, week) => (x.hero ? B.heroFee : price(x, x.cut))
+  // (x.free is the last week a Fair price shop pays nothing)
+  const fee = (s, x, week) => (x.hero ? B.heroFee : x.free >= week ? 0 : price(x, x.cut))
     + (x.addon ? B.addonFee : 0) + (s.ratesUntil >= week ? B.ratesFee : 0);
 
   // fees from shops, then streets, café and advances. A shop closed that week pays nothing.

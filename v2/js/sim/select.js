@@ -88,6 +88,7 @@
     view.short = Math.max(0, view.theirs - view.yours);
     view.tag = shut ? 'shut' : R.gated(s, x) ? 'needs' : view.short ? 'short' : 'ready';
     Object.assign(view, { wavering: !shut && R.wavering(s, x), reach: !ahead && R.reach(s, x), fee: R.price(x, false) });
+    if (!ahead) Object.assign(view, { mood: R.mood(s, x.i), warm: x.warm || 0 });
     if (view.reach) view.fee = R.price(x, true);
     if (shut) Object.assign(view, { shutWeeks: x.shutUntil - s.week + 1 - ahead, shutBy: x.shutBy });
     const next = R.nextDoor(s, YOU, x.i), built = !!s.built[x.need];
@@ -216,6 +217,23 @@
     return { round: f.round, amount: f.amount, share: f.share, stake };
   }
 
+  // the visit that is open, as the screen may see it: no chance is known until the answer is given
+  function saleView(s) {
+    const v = s.sale;
+    if (!v) return null;
+    const order = v.flip ? ['b', 'a'] : ['a', 'b'];
+    const choices = v.answer ? [] : order.map(choice => ({ choice, cost: R.askCost(s, choice) }));
+    const { shop, word, cut, ask, mood, answer, odds } = v;
+    return { shop, word, cut, ask, mood, answer, odds, choices, good: answer ? R.answerWorth(s, answer) > 0 : null };
+  }
+  // the town just after a yes to the right words, for a screen that has to warn before the visit is made
+  function ifSigned(state, i, cut) {
+    const next = R.clone(state), x = next.shops[i];
+    next.visits--;
+    R.sign(next, x, { word: x.worry, cut }, x.worry, []);
+    return next;
+  }
+
   // everything the screen needs to know in advance. It plays End week on a copy, so it cannot disagree with apply.
   function preview(s) {
     const plan = s.phase === 'plan', ahead = plan ? 0 : 1, h = R.hero(s);
@@ -227,7 +245,7 @@
     const value = R.value(s);
     return {
       goal: R.goal(s), counts, rank: R.rankOf(s), ranks: R.ranks(s), shops: s.shops.map(x => shopView(s, x, ahead)), threats,
-      mend: done.mended, streets: ROWS.map(r => R.holder(s, r)), money, features: featuresOf(s), team: teamOf(s),
+      sale: saleView(s), mend: done.mended, streets: ROWS.map(r => R.holder(s, r)), money, features: featuresOf(s), team: teamOf(s),
       fund: fundView(s), value: { value, stake: R.stake(value, s.share) }, board: boardOf(s, ahead),
       big: {
         shop: h.i, owner: h.owner, hearts: h.hearts, pips: s.pips, locked: s.week < B.heroFrom, opens: B.heroFrom,
@@ -254,7 +272,7 @@
 
   Object.assign(R, { stepOf, lockOf });
   PT.sim = Object.freeze({
-    newRun: R.newRun, check: R.check, apply, applyInPlace, preview, cardView: R.cardView, tut, count: R.count, holds: R.holds,
+    newRun: R.newRun, check: R.check, apply, applyInPlace, preview, ifSigned, cardView: R.cardView, tut, count: R.count, holds: R.holds,
     UNDOABLE: Object.freeze(['look', 'addon', 'court', 'match', 'build', 'hire', 'letGo', 'fund', 'cafe']),
   });
 })(globalThis.PT || (globalThis.PT = {}));

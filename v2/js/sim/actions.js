@@ -2,7 +2,7 @@
 (function (PT) {
   'use strict';
   const R = PT.rules, B = PT.balance, SHOPS = PT.shops;
-  const { YOU, GREY } = R;
+  const { YOU } = R;
   // refusals the player is never shown, because no button exists for them
   const SILENT = new Set(['phase', 'invalid', 'shut', 'short']);
 
@@ -26,13 +26,27 @@
       if (t === 'needs') return needs('needs', x.need);
       // half price is offered only where it is the heart that was missing
       if (a.cut ? !R.reach(s, x) : t === 'short') return fail(t === 'short' ? 'short' : 'invalid');
-      return x.greyed.includes(a.word) ? fail('greyed') : noVisits(s);
+      if (x.greyed.includes(a.word)) return fail('greyed');
+      // one visit at a time (GDD 6.9)
+      return s.sale ? fail('midVisit') : noVisits(s);
+    },
+    answer(s, a) {
+      if (!s.sale || s.sale.answer !== null || (a.choice !== 'a' && a.choice !== 'b')) return fail('invalid');
+      const cost = R.askCost(s, a.choice);
+      return !cost || R.can(s, cost) ? null : fail('noCash');
+    },
+    close(s, a) {
+      if (!s.sale || (a.how !== 'ask' && a.how !== 'later')) return fail('invalid');
+      return a.how === 'ask' && s.sale.answer === null ? fail('invalid') : null;
     },
     look(s, a) {
       const x = yours(s, a.shop);
       if (!x) return fail('invalid');
-      if (!x.hero && x.hearts >= 3) return fail('full');
-      if (!x.hero && x.hearts >= R.cap(s, x)) return needs('needsThird', x.need);
+      // a promised visit can always be made, however many hearts the shop has
+      if (x.vow !== 'people') {
+        if (!x.hero && x.hearts >= 3) return fail('full');
+        if (!x.hero && x.hearts >= R.cap(s, x)) return needs('needsThird', x.need);
+      }
       return noVisits(s);
     },
     addon(s, a) {
@@ -84,7 +98,7 @@
       const why = R.blocked(s, o);
       return why ? fail(why) : null;
     },
-    endWeek: s => (s.card ? fail('answerCard') : null),
+    endWeek: s => (s.card ? fail('answerCard') : s.sale ? fail('midVisit') : null),
     nextWeek: () => null,
     skipHelp: s => (s.run1 && !s.tut.off ? null : fail('invalid')),
   };
@@ -92,6 +106,7 @@
   // what a spending action costs, for the amber warning
   const COST = {
     match: s => R.matchCost(s), build: s => R.buildCost(s), hire: (s, a) => B.wage[a.who], cafe: () => B.cafeCost,
+    answer: (s, a) => R.askCost(s, a.choice),
     card: (s, a) => -R.options(s).find(x => x.choice === a.choice).cash,
   };
 
@@ -123,42 +138,33 @@
 
   const ACT = {
     pitch(s, a, ev) {
-      const x = s.shops[a.shop];
+      const x = s.shops[a.shop], lock = R.lockOf(s), guided = !!lock && lock.type === 'pitch';
       s.visits--;
       s.stats.pitches++;
-      // the guided first pitch: while the help is on, Rosa cannot say no if she is the first call of run 1 (GDD 8.2)
-      const sure = s.run1 && !s.tut.off && a.shop === SHOPS.ROSA && s.stats.pitches === 1;
-      if (a.word === x.worry || sure) {
-        const from = x.owner;
-        R.win(s, x, B.winHearts[s.difficulty]);
-        if (a.cut) x.cut = true;
-        if (R.isRival(from)) s.grudge[from] = x.i;
-        s.stats.wins++;
-        // Rosa's guided yes is the Never drops line whatever was said
-        const reply = R.replyKey(s, sure ? x.worry : a.word);
-        R.emit(ev, 'signed', { shop: x.i, from, word: a.word, reply, ...(a.cut ? { cut: true } : null) });
-        R.retarget(s);
+      if (!guided) {
+        R.openSale(s, x, a);
+        R.emit(ev, 'visit', { shop: x.i });
         return;
       }
-      s.stats.misses++;
-      x.greyed.push(a.word);
-      x.shutUntil = s.week + B.missShut[s.difficulty];
-      x.shutBy = 'said';
-      R.emit(ev, 'refused', { shop: x.i, word: a.word, weeks: x.shutUntil - s.week + 1 });
-      if (x.owner !== GREY && s.difficulty !== 'easy' && x.hearts < 3) {
-        x.hearts++;
-        R.emit(ev, 'hearts', { shop: x.i, delta: 1, by: 'refused' });
-      }
+      // the two guided pitches are answered at once. Rosa cannot say no if she is the first call of run 1 (GDD 8.2),
+      // and her yes is the Never drops line whatever was said
+      const sure = a.shop === SHOPS.ROSA && s.stats.pitches === 1;
+      if (a.word === x.worry || sure) R.sign(s, x, a, sure ? x.worry : a.word, ev);
+      else R.refuse(s, x, a.word, ev);
     },
+    answer: (s, a, ev) => R.saleAnswer(s, a.choice, ev),
+    close: (s, a, ev) => R.saleClose(s, a.how, ev),
     look(s, a, ev) {
       const x = s.shops[a.shop];
       s.visits--;
       R.emit(ev, 'hearts', { shop: x.i, delta: R.gain(s, x), by: 'look' });
+      R.keep(s, x, 'people', ev);
       if (x.hero) s.care = s.week;
     },
     addon(s, a, ev) {
       s.visits--;
       R.addFeature(s, s.shops[a.shop], ev, 'addon');
+      R.keep(s, s.shops[a.shop], 'people', ev);
     },
     // courtVisits visits, one a week; the last needs Bookings
     court(s, a, ev) {
@@ -186,6 +192,7 @@
       s.nBuilt++;
       s.building = { feature: a.feature, ready: s.week + R.buildWeeks(s) };
       R.emit(ev, 'buildStart', { feature: a.feature, ready: s.building.ready });
+      if (a.feature === 'offline') for (const x of R.mine(s)) R.keep(s, x, 'drops', ev);
     },
     hire: (s, a, ev) => R.hire(s, a.who, ev),
     letGo: (s, a) => R.letGo(s, a.who),

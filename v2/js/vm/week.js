@@ -68,6 +68,7 @@
       streetRival: () => [t('recap.streetRival', { rival: rival(), street: street() }), 'bad'],
       out: () => [t('recap.out', { rival: rival() }), 'good'],
       bonus: () => [t('recap.bonus', { amount: M(l.amount) }), 'good'],
+      letDown: () => [t('recap.letDown', { shop: shop() }), 'bad'],
       mended: () => [t('recap.mended', { shop: shop() }), 'good'],
       rent: () => [t('recap.rent', { amount: M(l.amount) }), 'warn'],
       closed: () => [t('recap.closed', { shop: shop() }), 'warn'],

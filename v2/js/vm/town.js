@@ -46,7 +46,8 @@
       // A shop won this week is glad: the win is not dressed as a loss
       shutter: closed ? 1 : 0, glad: yours && x.wonWeek === run.week,
       tag, short: tag === 'short' ? view.short : null, pips: x.hero && !yours ? run.pips : 0, prop,
-      gain: t('town.weekly', { amount: M(yours ? view.fee : baseFee(x)) }),
+      gain: yours && x.free >= run.week ? t('vow.ask.price', { n: PT.balance.freeWeeks })
+        : t('town.weekly', { amount: M(yours ? view.fee : baseFee(x)) }),
       say: fed ? t('notice.fedUp', { owner: NS.name.owner(run, i), rival: NS.name.rival(fed.r) }) : null,
     };
   }

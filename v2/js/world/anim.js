@@ -61,6 +61,11 @@
       k.fx('confetti', quick ? s + 700 : s + 1950, (quick ? s + 700 : s + 1950) + 1600, { shop: i, n: 44, seed: 4 + i });
       return quick ? [1300, 900, 2600] : [2600, 1900, 3400];
     },
+    visit(e, s, k) {
+      k.beat(s, 'walk');
+      k.fx('walk', s, s + 1300, { shop: e.shop });
+      return [600, 400, 1300];
+    },
     refused(e, s, k) {
       const i = e.shop;
       k.beat(s, 'walk'); k.beat(s + 500, 'dots'); k.beat(s + 950, 'refuse');

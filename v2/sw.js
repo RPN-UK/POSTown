@@ -2,7 +2,7 @@
 // The game is a fixed set of files: fetch them all once, then serve from the cache. The cache name carries the version
 // and a hash of those files, written by `node tools/check.js --stamp`, so no change can be left behind.
 'use strict';
-const CACHE = 'postown-2.0.1-5f129228';
+const CACHE = 'postown-2.0.1-6e197297';
 const EXTRA = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-512.png'];
 

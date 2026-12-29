@@ -30,7 +30,7 @@
   // the pitch view keeps showing the town as it was until the answer is seen
   function panelCtx() {
     const p = s.playing;
-    if (p && p.action.type === 'pitch' && !p.revealed && route().name === 'shop') return { ...p.before, route: route() };
+    if (p && p.answers && !p.revealed && route().name === 'shop') return { ...p.before, route: route() };
     return ctx();
   }
 

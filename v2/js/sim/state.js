@@ -105,6 +105,12 @@
     delete x.fed;
     delete x.waver;
     delete x.cut;
+    delete x.vow;
+    delete x.due;
+    delete x.free;
+    delete x.warm;
+    // a shop that changes hands under an open visit ends it
+    if (s.sale && s.sale.shop === x.i) s.sale = null;
   }
   function win(s, x, hearts) {
     take(s, x, YOU, hearts);
@@ -113,6 +119,24 @@
     x.wonWeek = s.week;
     x.shutUntil = 0;
     x.shutBy = null;
+  }
+
+  // the Offline build is done or on its way, which is all Never drops asks for
+  const offlineComing = s => !!s.built.offline || (!!s.building && s.building.feature === 'offline');
+  // what you said to win a shop (GDD 6.8): Fair price gives free weeks, the other two ask for something by a date
+  function promise(s, x, word) {
+    if (s.week < B.vowFrom) return;
+    if (word === 'price') x.free = s.week + B.freeWeeks - 1;
+    else if (!(word === 'drops' && offlineComing(s))) {
+      x.vow = word;
+      x.due = s.week + B.vowWeeks;
+    }
+  }
+  function keep(s, x, word, ev) {
+    if (x.vow !== word) return;
+    delete x.vow;
+    delete x.due;
+    emit(ev, 'kept', { shop: x.i, word });
   }
 
   // what the race looks like now, so that changes can be announced
@@ -217,6 +241,6 @@
   Object.assign(R, {
     YOU, GREY, NEAR, row, isRival, hero, mine, count, onStreet, holds, holder, nextDoor, loyalty, isShut, offer, gated, tag, cap,
     weakest, emit, gain, gainBy, lose, take, win, rankOf, board, boardEvents, clone, newRun, markWeek, goldHeart,
-    theirs, leader, hurt, full, wavering, reach, calledOn, stalls, forSale, worth,
+    theirs, leader, hurt, full, wavering, reach, calledOn, stalls, forSale, worth, offlineComing, promise, keep,
   });
 })(globalThis.PT || (globalThis.PT = {}));

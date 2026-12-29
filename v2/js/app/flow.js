@@ -46,9 +46,12 @@
   const kind = e => e.type || e.k || '';
   const reachedFirst = events => events.some(e => kind(e) === 'rank' && e.rank === 1);
   // the shop a pitch was about, with what happened; before = the view it was made from, for the hearts that decided it
+  // only a guided pitch is a sum of hearts; a visit was a chance, and has no sum to play out
   const result = (action, events, before) => {
-    const at = before && before.pv && before.pv.shops[action.shop];
-    return { shop: action.shop, events, sum: at ? { you: at.yours + (action.cut ? 2 : 1), them: at.theirs, gold: at.gold } : null };
+    const done = events.find(e => e.type === 'signed' || e.type === 'refused');
+    const shop = done ? done.shop : action.shop, at = before && before.pv && before.pv.shops[shop];
+    const sum = at && action.type === 'pitch' ? { you: at.yours + (action.cut ? 2 : 1), them: at.theirs, gold: at.gold } : null;
+    return { shop, events, sum };
   };
   // the moments worth stopping for, from the run before and after an action (GDD 8.18, 10)
   function moments(was, now, events) {

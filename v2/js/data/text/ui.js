@@ -21,7 +21,7 @@
     // Move cards and dock
     'move.threat': '{rival} will win', 'move.danger': 'In danger', 'move.takesStreet': 'Takes the street',
     'move.fromRival': 'From {rival}', 'move.busy': 'Busy {amount}', 'move.ready': 'Ready', 'move.addon': 'Add {feature}',
-    'move.hurts': 'Hurts {rival}', 'move.half': 'Half price', 'shop.halfSub': "Half price, for as long as it's yours.",
+    'move.hurts': 'Hurts {rival}', 'move.half': 'Half price', 'shop.halfSub': 'Half price, for good.',
     'shop.wavering': 'Wavering: this week only.', 'shop.half': 'Half price deal.', 'chip.half': 'Half price: {amount} a week',
     'chip.halfDone': 'Half price', 'coach.half': 'One short? Half price makes it up.',
     'coach.waver': 'Wavering: easier this week only.', 'aria.half': ', half price wins it', 'sign.cut': 'Half price wins it',
@@ -33,6 +33,19 @@
     'moves.less': 'Less', 'aria.nextNews': 'Next news',
     'dock.hq': 'HQ', 'dock.money': 'Money', 'dock.race': 'Race', 'dock.endWeek': 'End week',
     'dock.visitsLeft': '{n} {n:visit|visits} left',
+
+    // Promises (GDD 6.8): what the answer will cost, what is owed, and how it ends
+    'vow.ask.price': '{n} {n:week|weeks} free',
+    'vow.made.drops': 'Promise: Offline by week {n}', 'vow.made.people': 'Promise: visit by week {n}',
+    'vow.made.price': '{n} {n:week|weeks} free, then {amount}',
+    'vow.due.drops': 'Build Offline by week {n}, or they leave.', 'vow.due.people': 'Visit by week {n}, or they leave.',
+    'vow.free': 'No fee until week {n}.', 'vow.kept': 'Promise to {shop} kept.', 'coach.vow': 'Keep your word, or lose them.',
+    'btn.keepSub': 'Keeps your word · 1 visit', 'next.vow': 'You promised {shop} a visit.',
+    'move.vowBy': 'Visit by wk {n}', 'move.vowNow': 'Visit this week', 'move.vowLost': 'Promise breaks',
+    'move.vowBuild': 'Promised by wk {n}', 'move.waiting': '{n} {n:shop|shops} waiting',
+    'next.unlock': 'Build a feature to open more shops.',
+    'idle.save': '{n} {n:shop wants|shops want} a feature. One costs {amount}.',
+    'idle.building': '{feature} ready week {n}. End the week.',
 
     // Why a button is off (GDD A.2) and warnings
     'reason.noVisits': 'No visits left', 'reason.noCash': 'Not enough cash', 'reason.full': 'Already 3 of 3',
@@ -115,6 +128,7 @@
     'recap.stayed': '{shop} stayed. {rival} left.', 'recap.matched': 'You matched. {shop} stayed.',
     'recap.streetYours': '{street} is yours.', 'recap.streetBroke': '{street} broke.', 'recap.streetRival': '{rival} holds {street}.',
     'recap.out': '{rival} is out.', 'recap.tookHotel': '{rival} took the hotel.', 'recap.bonus': 'Board bonus: {amount}.',
+    'recap.letDown': '{shop} left. You broke your promise.',
     'recap.mended': 'Omar mended {shop}.', 'recap.closed': '{shop} stayed shut. No fee.', 'recap.signed': '{rival} signed {shop}.',
     'recap.rent': 'Rent starts now: {amount} a week.',
     'recap.why.broke': 'Cash fell below {amount}.', 'recap.why.board': 'Two board reviews missed in a row.',

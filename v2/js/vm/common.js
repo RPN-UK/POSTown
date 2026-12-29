@@ -57,11 +57,10 @@
   }
   // a pitch that signs a shop no visit or match could then keep: the rival that would take it, or null
   function doomed(run, i, cut) {
-    const done = PT.sim.apply(run, { type: 'pitch', shop: i, word: run.shops[i].worry, cut });
-    if (!done.ok) return null;
-    const pv = PT.sim.preview(done.state);
+    if (!PT.sim.check(run, { type: 'pitch', shop: i, word: run.shops[i].worry, cut }).ok) return null;
+    const won = PT.sim.ifSigned(run, i, cut), pv = PT.sim.preview(won);
     const q = pv.threats.find(x => x.shop === i && x.falls && !x.cancelled);
-    return q && !canSave(done.state, pv, q) ? q.r : null;
+    return q && !canSave(won, pv, q) ? q.r : null;
   }
 
   // what one of your shops would pay a week before extras
@@ -81,7 +80,16 @@
   function sentence(e, ctx) {
     const run = ctx.run, short = i => NS.name.short(run, i), rival = r => NS.name.rival(r);
     switch (e.type) {
-      case 'signed': return t('tut.3', { shop: short(e.shop), amount: D(baseFee(run.shops[e.shop])) });
+      case 'signed': {
+        const x = run.shops[e.shop];
+        return x.free >= run.week ? t('town.signed') + ' ' + t('vow.made.price', { n: PT.balance.freeWeeks, amount: M(baseFee(x)) })
+          : t('tut.3', { shop: short(e.shop), amount: D(baseFee(x)) });
+      }
+      case 'kept': return t('vow.kept', { shop: short(e.shop) });
+      case 'visit': return run.sale ? t('ask.' + run.sale.ask, { rival: holder(run.shops[e.shop].owner) }) : null;
+      case 'answer': return t('sale.chanceSaid', { n: e.odds });
+      case 'later': return t('sale.later', { shop: short(e.shop) });
+      case 'letDown': return t('recap.letDown', { shop: short(e.shop) });
       case 'refused': return t('shop.shutSaid', { n: e.weeks });
       case 'lost': return t('recap.took', { rival: rival(e.to), shop: short(e.shop) });
       case 'held': return t('recap.stayed', { shop: short(e.shop), rival: rival(e.from) });

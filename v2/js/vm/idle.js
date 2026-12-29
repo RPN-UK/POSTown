@@ -71,11 +71,22 @@
     if (tut && !(tut.step === 15 && run.visits < 1)) return { text: tut.line, tone: 'you', more: false };
     const last = lastCall(run, pv);
     if (last) return last;
+    // a promise that breaks tonight if nothing is done
+    const owed = run.visits > 0 ? owing(run).find(x => x.due <= run.week) : null;
+    if (owed && pv.next.key !== 'danger') {
+      return { text: t('next.vow', { shop: NS.name.short(run, owed.i) }), tone: 'bad', more: true, shop: owed.i, page: null };
+    }
     const list = news(run, pv), at = ui.noticeAt || 0, notice = list[at];
     const words = notice ? noticeWords(run, notice) : null;
     // news about a shop opens it on a tap, and the count beside it moves on to the rest
     const shop = words ? NS.newsShop(ctx) : null;
     if (words) return { text: words, tone: 'ink', more: true, shop, page: list.length > 1 ? at + 1 + '/' + list.length : null };
+    // nothing to pitch anywhere: say what stands in the way, or that a build is the way on
+    const locked = pv.next.key === 'moreShops' ? stuckWords(run, pv) : null;
+    if (locked) {
+      const can = !run.building && PT.shops.FEATURES.some(f => PT.sim.check(run, { type: 'build', feature: f }).ok);
+      return { text: can ? t('next.unlock') : locked, tone: 'ink', more: false };
+    }
     return Object.assign(goal(run, pv), { more: false });
   }
 
@@ -118,22 +129,54 @@
     }
     return after;
   };
-  // the build that would leave the most shops ready to sign
+  // nothing on the town can be pitched, at full price or half
+  const stuck = pv => !pv.shops.some(x => x.tag === 'ready' || x.reach) && pv.shops.some(x => x.tag === 'needs');
+  // the shops waiting on a feature
+  const waiting = (run, pv, f) => run.shops.filter((x, i) => pv.shops[i].tag === 'needs' && (!f || x.need === f)).length;
+
+  function buildMove(f, mark) {
+    const label = t('move.build', { feature: NS.name.feature(f) });
+    return {
+      kind: 'build', shop: f, feature: f, owner: null, label, chip: mark,
+      aria: t('move.label', { shop: label, what: mark.text }),
+      intent: { type: 'go', name: 'hqDetail', args: { kind: 'feature', id: f } },
+    };
+  }
+  // the build that would leave the most shops ready to sign. When nothing can be pitched at all, one that opens none
+  // yet is still the way on, so the one most shops are waiting for is offered
   function bestBuild(run, pv) {
-    const ready = v => v.shops.filter(x => x.tag === 'ready').length, now = ready(pv);
+    const ready = v => v.shops.filter(x => x.tag === 'ready').length, now = ready(pv), locked = stuck(pv);
     let best = null;
     for (const f of PT.shops.FEATURES) {
       if (!PT.sim.check(run, { type: 'build', feature: f }).ok) continue;
-      const n = ready(PT.sim.preview(NS.afterBuild(run, f))) - now;
-      if (n > 0 && (!best || n > best.n)) best = { f, n };
+      const n = ready(PT.sim.preview(NS.afterBuild(run, f))) - now, held = locked ? waiting(run, pv, f) : 0;
+      const score = Math.max(0, n) * 100 + held;
+      if (score > 0 && (!best || score > best.score)) best = { f, n, held, score };
     }
     if (!best) return null;
-    const label = t('move.build', { feature: NS.name.feature(best.f) }), mark = chip(t('move.opens', { n: best.n }), 'you');
-    return {
-      kind: 'build', shop: best.f, feature: best.f, owner: null, label, chip: mark,
-      aria: t('move.label', { shop: label, what: mark.text }),
-      intent: { type: 'go', name: 'hqDetail', args: { kind: 'feature', id: best.f } },
-    };
+    const words = best.n > 0 ? t('move.opens', { n: best.n }) : t('move.waiting', { n: best.held });
+    return buildMove(best.f, chip(words, 'you'));
+  }
+  // why there is nothing to pitch, when the reason is a feature
+  function stuckWords(run, pv) {
+    if (!pv.unlocked.hq || !stuck(pv)) return null;
+    if (run.building) return t('idle.building', { feature: NS.name.feature(run.building.feature), n: run.building.ready });
+    const f = PT.shops.FEATURES.find(x => !run.built[x]);
+    return f ? t('idle.save', { n: waiting(run, pv), amount: M(pv.features[f].cost) }) : null;
+  }
+
+  // ---------- promises (GDD 6.8) ----------
+  const owing = run => run.shops.filter(x => x.owner === 'you' && x.vow === 'people').sort((a, b) => a.due - b.due || a.i - b.i);
+  function vowMove(run, x) {
+    const soon = x.due <= run.week;
+    return move(run, 'vow', x.i, chip(soon ? t('move.vowNow') : t('move.vowBy', { n: x.due }), soon ? 'bad' : 'sun'));
+  }
+  // the one build that answers every Never drops
+  function vowBuild(run) {
+    const due = run.shops.filter(x => x.owner === 'you' && x.vow === 'drops').map(x => x.due);
+    if (!due.length) return null;
+    const first = Math.min(...due);
+    return buildMove('offline', chip(t('move.vowBuild', { n: first }), first <= run.week ? 'bad' : 'sun'));
   }
 
   // shops you can win now, at full or half price, best first: it takes a street, hurts the leader, is busy
@@ -168,7 +211,9 @@
 
   function moves(ctx) {
     const { run, pv } = ctx;
-    const list = run.card ? [cardMove(run)] : [];
+    // a visit part way through leads: it has already been spent, and nothing else can be pitched until it ends
+    const list = pv.sale ? [move(run, 'visit', pv.sale.shop, chip(t('move.visit'), 'sun'))] : [];
+    if (run.card) list.push(cardMove(run));
     const falling = NS.kit.atRisk(pv);
     // every shop about to go is listed, however many: the list only grows past three for them
     const room = Math.max(MOVES, list.length + falling.length);
@@ -178,7 +223,12 @@
         if (why(run, { type: 'match', shop: q.shop })) gone.push(lost(run, q));
         else list.push(move(run, 'match', q.shop, chip(t('move.match', { amount: M(q.matchCost) }), 'bad')));
       }
-      return [...list, ...gone].slice(0, room);
+      // a build costs no visit: a promised one, or the way past a town with nothing left to pitch
+      const build = vowBuild(run) || (stuck(pv) && pv.unlocked.hq ? bestBuild(run, pv) : null);
+      for (const x of owing(run)) {
+        if (x.due <= run.week) gone.push(move(run, 'lost', x.i, chip(t('move.vowLost'), 'bad')));
+      }
+      return [...list, ...(build ? [build] : []), ...gone].slice(0, Math.max(room, list.length + 1));
     }
     const tut = NS.tutorial(ctx), only = tut && tut.lockShop !== null ? tut.lockShop : null;
     const hopeless = [];
@@ -188,10 +238,19 @@
       if (NS.kit.canSave(run, pv, q)) list.push(move(run, 'threat', q.shop, chip(words, 'bad')));
       else hopeless.push(lost(run, q));
     }
+    const promised = only === null ? owing(run).filter(x => !list.some(m => m.shop === x.i)) : [];
+    list.push(...promised.filter(x => x.due <= run.week).map(x => vowMove(run, x)));
+    const build = only === null ? vowBuild(run) : null;
+    if (build) list.push(build);
     const jobs = list.length;
     const taken = new Set([...list, ...hopeless].map(m => m.shop));
-    list.push(...openings(run, pv, only).filter(m => !taken.has(m.shop)));
+    if (!pv.sale) list.push(...openings(run, pv, only).filter(m => !taken.has(m.shop)));
     if (only !== null) return list.slice(0, MOVES);
+    list.push(...promised.filter(x => x.due > run.week).map(x => vowMove(run, x)));
+    promised.forEach(x => taken.add(x.i));
+    // nothing to pitch anywhere: the build leads, however many other jobs there are
+    const way = !build && stuck(pv) && pv.unlocked.hq ? bestBuild(run, pv) : null;
+    if (way) list.splice(jobs, 0, way);
     run.shops.forEach((x, i) => {
       if (pv.shops[i].canAdd && !taken.has(i)) {
         list.push(move(run, 'addon', i, chip(t('move.addon', { feature: NS.name.feature(x.need) }), 'you')));
@@ -203,7 +262,8 @@
     }
     // while there is a visit to spend the list is never bare
     if (list.length < 2) {
-      const more = [careFor(run, new Set(list.map(m => m.shop).concat([...taken]))), pv.unlocked.hq ? bestBuild(run, pv) : null];
+      const extra = !way && !build && pv.unlocked.hq ? bestBuild(run, pv) : null;
+      const more = [careFor(run, new Set(list.map(m => m.shop).concat([...taken]))), extra];
       list.push(...more.filter(Boolean));
     }
     // a shop that cannot be kept is news: it follows the jobs, and nothing else pushes it off the list
@@ -245,7 +305,9 @@
     const hidden = n => (open ? t('moves.less') : list.length > n ? t('recap.more', { n: list.length - n }) : null);
     // step 6 of the help says there are none left itself; beside move cards the words go on End week, to leave them room
     const spent = run.visits < 1 && !(tut && tut.step === 6) ? t('idle.noVisits') : null;
-    const empty = list.length ? null : run.visits < 1 ? spent : t('idle.quiet');
+    // a town waiting on a feature is not a quiet one: the Next line says why
+    const quiet = stuck(ctx.pv) ? null : t('idle.quiet');
+    const empty = list.length ? null : run.visits < 1 ? spent : quiet;
     return {
       next: nextLine(ctx), visits: { left: run.visits, total: Math.max(total, run.visits) }, undo: !!ui.canUndo,
       board: board(ctx.pv), moves: open ? list : list.slice(0, MOVES), undoLabel: t('undo'), empty, open,

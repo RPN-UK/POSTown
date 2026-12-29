@@ -12,6 +12,7 @@
       else took.push({ k: 'took', shop: l.shop, r: l.r, chips: l.chips, n: s.shops[l.shop].shutUntil - s.week });
     }
     for (const h of done.held) saved.push({ k: 'stayed', shop: h.shop, r: h.r });
+    for (const i of done.letDown) took.push({ k: 'letDown', shop: i });
     for (const m of done.matched) saved.push({ k: 'matched', shop: m.shop, r: m.r });
     for (let row = 0; row < 4; row++) {
       const was = s.wk.streets[row], now = R.holder(s, row);
@@ -72,6 +73,23 @@
     return held ? { k: 'tut16held', shop: held.shop, r: held.r } : null;
   }
 
+  // a promise not kept by the end of its week loses you the shop: it goes back to nobody and is shut to you, as after a loss
+  function settle(s, ev) {
+    const gone = [];
+    for (const x of R.mine(s)) {
+      if (!x.vow || s.week < x.due) continue;
+      R.emit(ev, 'letDown', { shop: x.i, word: x.vow });
+      R.take(s, x, 'none', 1);
+      x.greyed = [];
+      x.shutUntil = s.week + B.lostShut[s.difficulty];
+      x.shutBy = 'said';
+      s.stats.lost++;
+      s.advance = false;
+      gone.push(x.i);
+    }
+    return gone;
+  }
+
   // GDD 4.3. Returns what happened, which preview reads from a copy of the state.
   function endWeek(s, ev) {
     const was = R.board(s), before = s.cash;
@@ -80,6 +98,7 @@
     R.boardEvents(s, was, ev);
     R.digIn(s, ev);
     for (const x of s.shops) delete x.waver;
+    const letDown = settle(s, ev);
     const pay = R.payday(s, ev);
     R.leave(s, ev);
     let ended = null;
@@ -92,7 +111,7 @@
       s.forecast = R.forecastId(s);
       if (s.forecast) R.emit(ev, 'forecast', { id: s.forecast });
     }
-    const done = { ...moves, mended };
+    const done = { ...moves, mended, letDown };
     const lines = recapLines(s, done);
     if (!lines.some(l => l.k !== 'rent')) lines.push(...standing(s));
     s.recap = { week: s.week, cash: s.cash - before, lines, teaser: ended ? null : teaser(s) };

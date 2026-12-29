@@ -128,7 +128,14 @@ ul,ol{list-style:none}
 .peek{display:none;position:relative}
 .peek canvas{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:var(--r-btn)}
 @container panel (min-height:267px){ .body>.peek{display:block;flex:1 1 0;min-height:0} }
-.row1{display:grid}
+.row1{display:grid} .row1.stack{gap:8px}
+.chance{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;padding:3px 12px;border-radius:var(--r-btn);
+  background:var(--well)}
+.chance b{grid-row:span 2;font-size:28px;line-height:32px;font-variant-numeric:tabular-nums}
+.chance span{font-size:13px;line-height:16px;color:var(--ink)}
+.chance u{display:block;height:8px;border-radius:4px;background:var(--paper);overflow:hidden}
+.chance u>i{display:block;height:100%;width:calc(var(--fill) * 100%);background:currentColor}
+.chance em{grid-column:1/-1;font-style:normal;font-weight:700;font-size:13px;line-height:16px;color:var(--ink)}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 /* ---------- buttons (PT.dom.button) ---------- */
@@ -139,6 +146,7 @@ ul,ol{list-style:none}
 .btn-text{display:flex;flex-direction:column;align-items:center;min-width:0}
 .btn small{font-size:14px;line-height:16px;font-weight:400} .btn small.warn-line{color:var(--warn);font-weight:700}
 .btn.say3{flex-direction:column;gap:1px;min-height:56px;padding:0 2px;border-bottom:4px solid var(--ink)}
+.btn.say3 small{font-size:12px;line-height:14px;color:var(--muted)}
 .btn.sun,.btn.primary{background:var(--sun);border-bottom:4px solid var(--sun-lip)} .btn.primary{font-size:16px;line-height:19px}
 .btn.you{background:var(--you);color:var(--paper);border-bottom:4px solid var(--you-lip)}
 .btn.quiet{background:transparent;box-shadow:var(--hairline)}

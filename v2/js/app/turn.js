@@ -50,16 +50,18 @@
 
   async function animate(action, events, { before, sceneBefore, from, said }) {
     const type = action.type, week = type === 'endWeek' || type === 'nextWeek', mine = ++s.token;
-    s.playing = { action, events, before, revealed: false, route: from };
+    // a yes or a no is waited for: the town and the panel stay as they were until the stamp or the shutter
+    const answers = events.some(e => e.type === 'signed' || e.type === 'refused') && (type === 'pitch' || type === 'close');
+    s.playing = { action, events, before, revealed: false, route: from, answers };
     PT.cues.startPlay(PT.dom.reduced());
     if (week) {
       s.ui.result = null;
       s.ui.playing = { text: PT.t('play.week', { n: type === 'endWeek' ? before.run.week : S.run().week }) };
       PT.router.reset();
       PT.router.go('playback', {});
-    } else if (type === 'card') S.goHome();
-    else if (type === 'pitch') s.ui.result = null;
-    if (type !== 'pitch') {
+    } else if (type === 'card' || (type === 'close' && !answers)) S.goHome();
+    else if (answers) s.ui.result = null;
+    if (!answers) {
       s.playing.route = S.route();
       PT.ui.renderPanel(S.ctx()); // the panel answers at once; the town and the numbers follow
     }
@@ -70,16 +72,16 @@
     const { after: queued } = s.playing;
     s.playing = null;
     s.ui.playing = null;
-    settle(action, events, { before, said });
+    settle(action, events, { before, said, answers });
     if (queued) PT.loop.act(queued);
   }
 
   // the animation is over: show the state as it now is
-  function settle(action, events, { before, said }) {
+  function settle(action, events, { before, said, answers }) {
     const state = S.run(), type = action.type, inMenu = F.MENUS.includes(S.route().name);
     const heard = () => PT.ui.announce([said, PT.vm.announce(events, S.ctx())].filter(Boolean).join(' '));
     s.ui.moments = [...s.ui.moments, ...F.moments(before.run, state, events)];
-    if (type === 'pitch') s.ui.result = F.result(action, events, before);
+    if (answers) s.ui.result = F.result(action, events, before);
     else if (!inMenu) {
       // a run ended by a card has no recap: straight to the ending
       if (state.phase === 'over' && !state.recap && !state.review) {
@@ -116,7 +118,7 @@
         if (S.route().name === 'playback') PT.ui.playText(line);
       }
     }
-    if (type === 'pitch' && (name === 'stamp' || name === 'refuse')) {
+    if (p.answers && (name === 'stamp' || name === 'refuse')) {
       p.revealed = true;
       s.ui.result = F.result(p.action, p.events, p.before);
       if (S.route().name === 'shop') PT.ui.renderPanel(S.ctx());
@@ -153,10 +155,16 @@
     S.render();
   }
 
-  // a waiting card is opened instead: the week cannot end until it is answered
+  // a waiting card or an open visit is shown instead: the week cannot end until it is dealt with
   function endWeek() {
     const state = S.run();
     if (s.screen !== 'game' || !state || state.phase !== 'plan') return undefined;
+    if (state.sale && !state.card) {
+      PT.audio.play('thud');
+      PT.ui.announce(PT.t('reason.midVisit'));
+      PT.nav.go('shop', { i: state.sale.shop });
+      return undefined;
+    }
     if (!state.card) return act({ type: 'endWeek' });
     const may = PT.sim.check(state, { type: 'endWeek' });
     if (may.code === 'rosaFirst' || may.code === 'tonyFirst') refuse(may);

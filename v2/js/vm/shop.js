@@ -42,7 +42,7 @@
         Object.assign({ sub: t('btn.addSub', { amount: D(B.addonFee) }) }, more));
     }
     // the full big account may still be looked after: it resets the neglect clock (GDD 8.3)
-    const sub = t(x.hero && x.hearts >= 3 ? 'btn.resetSub' : 'btn.lookSub');
+    const sub = t(x.vow === 'people' ? 'btn.keepSub' : x.hero && x.hearts >= 3 ? 'btn.resetSub' : 'btn.lookSub');
     return doBtn(run, { type: 'look', shop: i }, t('btn.look'), Object.assign({ sub }, more));
   }
 
@@ -50,14 +50,17 @@
     const { run, pv } = ctx, x = run.shops[i], view = pv.shops[i];
     const out = base(ctx, i, x.hero ? 'big' : 'yours');
     out.say = x.hero && x.wonWeek === run.week ? t('court.3') : bark(x);
-    const amount = M(view.fee);
+    // a free week's line still says what the shop will pay
+    const free = x.free >= run.week, amount = M(free ? view.fee + NS.kit.baseFee(x) : view.fee);
     out.lines.push(x.addon || x.hero ? t('chip.weekly', { amount }) : t('shop.fee', { amount, feature: t('feature.' + x.need + '.long') }));
     if (x.cut) out.lines.push(t('shop.half'));
     // the rule, and once the clock is running, how long is left on it
     if (x.hero) out.lines.push(t('big.yours'));
     if (x.hero && pv.big.careIn < B.neglectWeeks) out.lines.push(t('big.careIn', { n: Math.max(1, pv.big.careIn) }));
     if (view.canAdd) out.lines.push(t('shop.readyFor', { feature: NS.name.feature(x.need) }));
+    if (free) out.lines.push(t('vow.free', { n: x.free + 1 }));
     if (view.closed) out.verdict = { text: t('shop.closed'), tone: 'bad' };
+    else if (x.vow) out.verdict = { text: t('vow.due.' + x.vow, { n: x.due }), tone: x.due <= run.week ? 'bad' : 'quiet' };
     out.buttons = [care(ctx, i, { primary: true })];
     return out;
   }
@@ -145,7 +148,7 @@
     return out;
   }
 
-  // half: the shop is one heart short, so every word goes with the half price offer
+  // the three ways to open. half: the shop is one heart short, so each goes with the half price offer
   function pitches(run, i, half) {
     const x = run.shops[i];
     return PT.shops.WORDS.map(word => {
@@ -156,6 +159,49 @@
         intent: { type: 'do', action },
       };
     });
+  }
+
+  // what a yes would oblige you to do (GDD 6.8); Never drops asks for nothing once Offline is on its way
+  function owes(run, word) {
+    if (run.week < B.vowFrom) return null;
+    if (word === 'drops' && (run.built.offline || (run.building && run.building.feature === 'offline'))) return null;
+    return t('sale.owe.' + word, { n: word === 'price' ? B.freeWeeks : run.week + B.vowWeeks });
+  }
+
+  // how the owner is this week, and whether an earlier call warmed them to you
+  function moodChips(x, view) {
+    const out = [], points = PT.sales.MOODS[view.mood];
+    if (points) {
+      out.push(chip(t('mood.' + view.mood, { n: Math.abs(points), rival: NS.kit.holder(x.owner) }), points > 0 ? 'you' : 'bad'));
+    }
+    if (view.warm) out.push(chip(t('mood.warm', { n: B.sale.warm * view.warm }), 'you'));
+    return out;
+  }
+
+  // ---------- the visit that is open (GDD 6.9): the pushback, then the ask ----------
+  function visit(ctx, i) {
+    const { run, pv } = ctx, x = run.shops[i], v = pv.sale;
+    const out = base(ctx, i, v.answer ? 'close' : 'ask');
+    Object.assign(out, { sub: t('sale.opened', { pitch: t('pitch.' + v.word) }), subTone: 'muted' });
+    if (!v.answer) {
+      out.say = t('ask.' + v.ask, { rival: NS.kit.holder(x.owner) });
+      out.buttons = v.choices.map(c => doBtn(run, { type: 'answer', choice: c.choice }, t('ans.' + v.ask + '.' + c.choice),
+        c.cost ? { sub: D(-c.cost) } : null));
+      return out;
+    }
+    out.say = t('sale.' + (v.good ? 'good' : 'bad') + '.' + (i % 2));
+    const owed = owes(run, v.word), seen = ctx.save && ctx.save.meta.seen;
+    out.chance = { n: v.odds, label: t('sale.chance'), tone: v.odds >= 60 ? 'you' : v.odds >= 35 ? 'warn' : 'bad', owe: owed };
+    // the first time a yes carries a promise, say that it is one to keep
+    if (owed && seen && !seen['coach.vow'] && !ctx.ui.hint) {
+      Object.assign(out, { coach: 'coach.vow', sub: t('coach.vow'), subTone: 'you' });
+    }
+    const later = (x.warm || 0) < B.warmMost ? t('btn.laterSub', { n: B.sale.warm }) : t('btn.laterSame');
+    out.buttons = [
+      doBtn(run, { type: 'close', how: 'ask' }, t('btn.ask'), { primary: true }),
+      doBtn(run, { type: 'close', how: 'later' }, t('btn.later'), { sub: later }),
+    ];
+    return out;
   }
 
   // only what would raise your hearts or lower theirs
@@ -181,11 +227,9 @@
     const out = base(ctx, i, view.tag);
     if (view.tag === 'shut') {
       const n = view.shutWeeks;
-      out.verdict = {
-        text: view.shutBy === 'lost' && x.owner !== 'none'
-          ? t('shop.shutLost', { rival: NS.name.rival(x.owner), n }) : t('shop.shutSaid', { n }),
-        tone: 'bad', icon: 'lock',
-      };
+      const text = view.shutBy === 'later' ? t('sale.back') : view.shutBy === 'lost' && x.owner !== 'none'
+        ? t('shop.shutLost', { rival: NS.name.rival(x.owner), n }) : t('shop.shutSaid', { n });
+      out.verdict = { text, tone: view.shutBy === 'later' ? 'quiet' : 'bad', icon: 'lock' };
       return out;
     }
     Object.assign(out, subLine(ctx, i, view.repComing));
@@ -211,7 +255,14 @@
         if (view.chips.includes('next')) out.chips.push(chip(t('chip.next'), 'you', 'next'));
         if (view.chips.includes('feature')) out.chips.push(chip(NS.name.feature(x.need), 'you', x.need));
       }
-      out.pitches = pitches(run, i, view.reach);
+      out.chips.push(...moodChips(x, view));
+      // one visit at a time: the way back to the open one stands where the three openings would
+      const busy = pv.sale ? pv.sale.shop : null;
+      if (busy === null) out.pitches = pitches(run, i, view.reach);
+      else {
+        out.buttons = [btn(t('move.visit'), { type: 'go', name: 'shop', args: { i: busy } },
+          { primary: true, sub: NS.name.shop(run, busy) })];
+      }
       return out;
     }
     out.verdict = view.tag === 'needs'
@@ -234,16 +285,25 @@
       out.verdict = { text: t('town.signed'), tone: 'you', icon: 'check' };
       // the sum that won it is played out before the stamp lands
       out.sum = ctx.ui.result.sum || null;
-      out.chips.push(feeChip(ctx.pv.shops[i].fee));
+      // what was said is now owed, or given away
+      if (x.free >= run.week) out.chips.push(chip(t('vow.made.price', { n: B.freeWeeks, amount: M(NS.kit.baseFee(x)) }), 'sun'));
+      else out.chips.push(feeChip(ctx.pv.shops[i].fee));
       if (signed.cut) out.chips.push(chip(t('chip.halfDone'), 'sun'));
+      // where the street was, so that a third chip never pushes one off a small phone
+      if (x.vow) Object.assign(out, { sub: t('vow.made.' + x.vow, { n: x.due }), subTone: 'bad' });
       if (events.some(e => e.type === 'street' && e.owner === 'you')) {
         out.chips.push(chip(t('chip.street', { amount: D(B.streetFee) }), 'sun'));
       }
     } else if (refused) {
       out.say = t('reply.lost');
       out.verdict = { text: t('shop.shutSaid', { n: refused.weeks }), tone: 'bad', icon: 'lock' };
-      // a wrong word teaches the right one, under the name where the street was
-      Object.assign(out, { sub: t('result.wanted', { owner: NS.name.owner(run, i), pitch: t('pitch.' + x.worry) }), subTone: 'bad' });
+      // a wrong word teaches the right one, under the name where the street was; a right one was only unlucky
+      if (refused.word === x.worry) {
+        Object.assign(out, { sub: t('sale.missed'), subTone: 'muted' });
+        out.chips.push(chip(t('mood.warm', { n: B.sale.warm * (x.warm || 1) }), 'you'));
+      } else {
+        Object.assign(out, { sub: t('result.wanted', { owner: NS.name.owner(run, i), pitch: t('pitch.' + x.worry) }), subTone: 'bad' });
+      }
       if (events.some(e => e.type === 'hearts' && e.by === 'refused')) {
         out.chips.push(chip(t('chip.leaderUp', { rival: NS.name.rival(x.owner) }), 'bad'));
       }
@@ -255,6 +315,7 @@
   NS.shop = function (ctx) {
     const { run, pv, route, ui } = ctx, i = route.args.i, x = run.shops[i];
     if (ui.result && ui.result.shop === i) return result(ctx, i);
+    if (pv.sale && pv.sale.shop === i) return visit(ctx, i);
     if (x.owner === 'you') return pv.threats.some(q => q.shop === i) ? threat(ctx, i) : yours(ctx, i);
     return x.hero ? big(ctx, i) : other(ctx, i);
   };

@@ -7,7 +7,7 @@
     cost: 'quiet', gain: 'good', visit: 'quiet', wage: 'quiet', heartUp: 'good', heartUp2: 'good', heartDown: 'bad', shuts: 'bad',
     closes: 'bad', allDown: 'bad', allUp: 'good', allFull: 'good', rivalsDown: 'good', doubled: 'good', advance: 'good',
     rates: 'good', plusShop: 'good', boardUp: 'bad', nothing: 'good', repsHome: 'good', leaderUp: 'bad', repsUp: 'bad',
-    rivalShop: 'bad',
+    rivalShop: 'bad', plusVisit: 'good',
   };
 
   const isEventWeek = w => w >= C.eventFrom && w % 2 === 0;
@@ -165,7 +165,8 @@
     refit: s => [paid(-C.refit, C.projectVisits, [chip('allFull')], !hurt(s)), Bn(0, 0, [])],
     buyout: () => [A(-C.buyout, C.projectVisits, [chip('plusShop')]), Bn(0, 0, [])],
     festival: s => [paid(-C.festival, C.projectVisits, [chip('repsHome')], !R.falling(s).length), Bn(0, 0, [])],
-    expo: s => [paid(-C.expo, C.projectVisits, [chip('rivalsDown')], !dented(theirs(s))), Bn(0, 0, [])],
+    // the stand brings owners to you: the one project that gives time back instead of taking it
+    expo: s => [paid(-C.expo, 0, [chip('plusVisit'), chip('rivalsDown')], !dented(theirs(s))), Bn(0, 0, [])],
     ships: (s, c) => [A(0, 1, [chip('nothing')]), Bn(0, 0, down(), needing(s, c.feature))],
     // matched before answering, Titan has nothing left to talk about: either answer is free
     suit: s => [
@@ -265,7 +266,7 @@
     refit(s, c, x, yes, ev) { if (yes) each(s, R.mine(s), fill, ev); },
     buyout(s, c, x, yes, ev) { if (yes) giveShop(s, x, YOU, B.winHearts[s.difficulty], ev); },
     festival(s, c, x, yes, ev) { if (yes) sendHome(s, comingFor(s), ev); },
-    expo(s, c, x, yes, ev) { if (yes) each(s, theirs(s), R.lose, ev); },
+    expo(s, c, x, yes, ev) { if (yes) { each(s, theirs(s), R.lose, ev); s.visits++; } },
   };
 
   const logged = (s, c, choice) => {

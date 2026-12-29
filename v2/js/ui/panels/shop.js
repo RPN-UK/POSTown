@@ -59,8 +59,18 @@
     ];
   }
 
+  // the chance of a yes, as a number and a bar
+  function chance(vm) {
+    if (!vm.chance) return null;
+    const { h } = PT.ui.kit, c = vm.chance;
+    return h('div.chance.tone-' + c.tone, null, h('b', null, c.n + '%'), h('span', null, c.label),
+      h('u', { 'aria-hidden': 'true' }, h('i', { style: { '--fill': c.n / 100 } })), c.owe ? h('em', null, c.owe) : null);
+  }
+
   // what each kind shows between the head and the buttons
   const BODY = {
+    ask: vm => [scene(vm, say(vm.say))],
+    close: vm => [scene(vm, say(vm.say)), chance(vm)],
     ready: vm => [scene(vm, say(vm.say)), chipRow([...meters(vm), ...vm.chips.map(PT.ui.kit.chip)])],
     short: vm => [scene(vm, say(vm.say)), chipRow([...meters(vm), verdict(vm.verdict)]), chipRow(vm.chips.map(PT.ui.kit.chip), '.fixes')],
     needs: vm => [scene(vm, say(vm.say)), chipRow(meters(vm)), verdict(vm.verdict), chipRow(vm.chips.map(PT.ui.kit.chip), '.fixes')],
@@ -84,6 +94,13 @@
     },
   };
 
+  function foot(vm, act) {
+    if (vm.pitches) return pitches(vm, act);
+    // two answers are read one above the other
+    if (vm.kind === 'ask') return PT.ui.kit.h('div.row1.stack', null, vm.buttons.map(b => PT.ui.kit.btn(b, act)));
+    return buttons(vm, act);
+  }
+
   function pips(vm) {
     if (!vm.pips) return null;
     const { h, chip } = PT.ui.kit;
@@ -103,7 +120,7 @@
           right: mine ? hearts(vm.shop.hearts, 3, false, 16) : null,
         }, act),
         h('div.body', null, BODY[vm.kind](vm)),
-        h('div.foot', null, vm.pitches ? pitches(vm, act) : buttons(vm, act))));
+        h('div.foot', null, foot(vm, act))));
     },
   });
 
