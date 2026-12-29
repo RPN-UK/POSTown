@@ -68,6 +68,7 @@
   const shopFits = (x, i) => shape({
     i: v => v === i, id: v => str(v) && Object.prototype.hasOwnProperty.call(PT.shops.ART, v), owner,
     hearts: v => int(v, 1, 3), busy: bool, fed: optional(v => int(v)), need: feature, worry: maybe(word), trade: str, clue: str,
+    waver: optional(v => int(v)), cut: optional(bool),
     hero: v => v === (x.id === PT.shops.HERO),
     addon: bool, since: v => int(v), wonWeek: v => int(v), shutUntil: v => int(v), shutBy: maybe(one('said', 'lost')),
     shutter: v => int(v), attacked: v => int(v), greyed: list(word),

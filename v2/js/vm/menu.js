@@ -47,7 +47,7 @@
   };
 
   // the signs on the town and in the shop panels, each with what it means (GDD 16)
-  const SIGNS = ['heart', 'gold', 'ready', 'short', 'need', 'shut', 'rep', 'held'];
+  const SIGNS = ['heart', 'gold', 'ready', 'cut', 'short', 'need', 'shut', 'rep', 'held'];
 
   NS.howto = function (ctx) {
     const page = ctx && ctx.route && ctx.route.args && ctx.route.args.page;

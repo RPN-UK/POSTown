@@ -4,7 +4,8 @@
   const R = PT.rules, B = PT.balance;
 
   // what one of your shops pays in a normal week
-  const fee = (s, x, week) => (x.hero ? B.heroFee : x.busy ? B.busyFee : B.fee)
+  const price = (x, cut) => (x.busy ? B.busyFee : B.fee) * (cut ? B.cutRate : 1);
+  const fee = (s, x, week) => (x.hero ? B.heroFee : price(x, x.cut))
     + (x.addon ? B.addonFee : 0) + (s.ratesUntil >= week ? B.ratesFee : 0);
 
   // fees from shops, then streets, café and advances. A shop closed that week pays nothing.
@@ -82,6 +83,6 @@
   }
 
   Object.assign(R, {
-    fee, takingsParts, income, rent, wages, profit, can, sinks, spendWarning, payday, value, stake, fundOffer, fundOpen, fund,
+    price, fee, takingsParts, income, rent, wages, profit, can, sinks, spendWarning, payday, value, stake, fundOffer, fundOpen, fund,
   });
 })(globalThis.PT || (globalThis.PT = {}));

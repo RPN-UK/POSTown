@@ -52,6 +52,7 @@
     out.say = x.hero && x.wonWeek === run.week ? t('court.3') : bark(x);
     const amount = M(view.fee);
     out.lines.push(x.addon || x.hero ? t('chip.weekly', { amount }) : t('shop.fee', { amount, feature: t('feature.' + x.need + '.long') }));
+    if (x.cut) out.lines.push(t('shop.half'));
     // the rule, and once the clock is running, how long is left on it
     if (x.hero) out.lines.push(t('big.yours'));
     if (x.hero && pv.big.careIn < B.neglectWeeks) out.lines.push(t('big.careIn', { n: Math.max(1, pv.big.careIn) }));
@@ -91,7 +92,7 @@
     out.buttons = [look];
     if (!fine) {
       out.buttons.push(doBtn(run, { type: 'match', shop: i }, t('btn.match'),
-        { sub: t('btn.matchSub', { amount: M(q.matchCost), n: run.team.dan ? 2 : 1 }), primary: !(q.savable && !look.why) }));
+        { sub: t('btn.matchSub', { amount: M(q.matchCost), next: M(q.nextMatchCost) }), primary: !(q.savable && !look.why) }));
     }
     return out;
   }
@@ -144,13 +145,17 @@
     return out;
   }
 
-  function pitches(run, i) {
+  // half: the shop is one heart short, so every word goes with the half price offer
+  function pitches(run, i, half) {
     const x = run.shops[i];
-    return PT.shops.WORDS.map(word => ({
-      word, label: t('pitch.' + word),
-      why: x.greyed.includes(word) ? t('reason.greyed') : why(run, { type: 'pitch', shop: i, word }),
-      intent: { type: 'do', action: { type: 'pitch', shop: i, word } },
-    }));
+    return PT.shops.WORDS.map(word => {
+      const action = Object.assign({ type: 'pitch', shop: i, word }, half ? { cut: true } : null);
+      return {
+        word, label: t('pitch.' + word),
+        why: x.greyed.includes(word) ? t('reason.greyed') : why(run, action),
+        intent: { type: 'do', action },
+      };
+    });
   }
 
   // only what would raise your hearts or lower theirs
@@ -166,7 +171,8 @@
   function coach(ctx, i, view) {
     const seen = ctx.save && ctx.save.meta.seen;
     if (!seen || ctx.ui.hint || view.repComing || NS.tutorial(ctx)) return null;
-    const key = view.gold ? 'coach.gold' : view.tag === 'short' ? 'coach.short' : null;
+    const key = view.gold ? 'coach.gold' : view.reach ? 'coach.half' : view.wavering ? 'coach.waver'
+      : view.tag === 'short' ? 'coach.short' : null;
     return key && !seen[key] ? key : null;
   }
 
@@ -184,16 +190,28 @@
     }
     Object.assign(out, subLine(ctx, i, view.repComing));
     out.say = clue(x);
-    // on a shop that is ready, the heart the right words would add is already drawn, as a ghost
-    out.hearts = { them: view.theirs, gold: view.gold, you: view.yours, plus: view.tag === 'ready' ? t('shop.rightWords') : null };
+    // on a shop you can win, the heart the right words would add is drawn as a ghost; half price is a heart of its own
+    const open = view.tag === 'ready' || view.reach;
+    out.hearts = {
+      them: view.theirs, gold: view.gold, you: view.yours + (view.reach ? 1 : 0), plus: open ? t('shop.rightWords') : null,
+    };
     const sign = coach(ctx, i, view);
     if (sign) Object.assign(out, { coach: sign, sub: t(sign), subTone: 'you' });
-    if (view.tag === 'ready') {
-      const taker = view.repComing && !ctx.ui.hint && !NS.tutorial(ctx) ? NS.kit.doomed(run, i) : null;
+    if (open) {
+      const quiet = !ctx.ui.hint && !NS.tutorial(ctx);
+      const taker = view.repComing && quiet ? NS.kit.doomed(run, i, view.reach) : null;
       if (taker) Object.assign(out, { sub: t('shop.repTakes', { rival: NS.name.rival(taker) }), subTone: 'bad' });
-      if (view.chips.includes('next')) out.chips.push(chip(t('chip.next'), 'you', 'next'));
-      if (view.chips.includes('feature')) out.chips.push(chip(NS.name.feature(x.need), 'you', x.need));
-      out.pitches = pitches(run, i);
+      else if (quiet && !sign && !view.repComing && (view.reach || view.wavering)) {
+        Object.assign(out, { sub: t(view.reach ? 'shop.halfSub' : 'shop.wavering'), subTone: 'you' });
+      }
+      out.kind = 'ready';
+      // the price is what a half price call turns on, so it is the one thing said beside the hearts
+      if (view.reach) out.chips.push(chip(t('chip.half', { amount: M(view.fee) }), 'sun'));
+      else {
+        if (view.chips.includes('next')) out.chips.push(chip(t('chip.next'), 'you', 'next'));
+        if (view.chips.includes('feature')) out.chips.push(chip(NS.name.feature(x.need), 'you', x.need));
+      }
+      out.pitches = pitches(run, i, view.reach);
       return out;
     }
     out.verdict = view.tag === 'needs'
@@ -217,6 +235,7 @@
       // the sum that won it is played out before the stamp lands
       out.sum = ctx.ui.result.sum || null;
       out.chips.push(feeChip(ctx.pv.shops[i].fee));
+      if (signed.cut) out.chips.push(chip(t('chip.halfDone'), 'sun'));
       if (events.some(e => e.type === 'street' && e.owner === 'you')) {
         out.chips.push(chip(t('chip.street', { amount: D(B.streetFee) }), 'sun'));
       }

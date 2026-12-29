@@ -24,7 +24,8 @@
       const t = R.tag(s, x);
       if (t === 'shut') return fail('shut');
       if (t === 'needs') return needs('needs', x.need);
-      if (t === 'short') return fail('short');
+      // half price is offered only where it is the heart that was missing
+      if (a.cut ? !R.reach(s, x) : t === 'short') return fail(t === 'short' ? 'short' : 'invalid');
       return x.greyed.includes(a.word) ? fail('greyed') : noVisits(s);
     },
     look(s, a) {
@@ -130,10 +131,12 @@
       if (a.word === x.worry || sure) {
         const from = x.owner;
         R.win(s, x, B.winHearts[s.difficulty]);
+        if (a.cut) x.cut = true;
         if (R.isRival(from)) s.grudge[from] = x.i;
         s.stats.wins++;
         // Rosa's guided yes is the Never drops line whatever was said
-        R.emit(ev, 'signed', { shop: x.i, from, word: a.word, reply: R.replyKey(s, sure ? x.worry : a.word) });
+        const reply = R.replyKey(s, sure ? x.worry : a.word);
+        R.emit(ev, 'signed', { shop: x.i, from, word: a.word, reply, ...(a.cut ? { cut: true } : null) });
         R.retarget(s);
         return;
       }

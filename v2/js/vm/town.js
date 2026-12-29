@@ -11,6 +11,7 @@
   // what a screen reader hears about a shop that is not yours
   function theirState(run, x, view) {
     if (view.tag === 'ready') return t('aria.ready');
+    if (view.reach) return t('aria.half');
     if (view.tag === 'short') return t('aria.short', { n: view.short });
     if (view.tag === 'needs') return t('aria.needs', { feature: NS.name.feature(x.need) });
     if (view.tag === 'shut') return t('aria.shut');
@@ -24,7 +25,9 @@
     const threat = yours ? pv.threats.find(q => q.shop === i) : null;
     let tag = null;
     if (game && yours) tag = threat && !threat.falls ? 'held' : null;
-    else if (game) tag = view.tag === 'needs' ? 'need:' + x.need : view.tag;
+    else if (game) tag = view.tag === 'needs' ? 'need:' + x.need : view.reach ? 'cut' : view.tag;
+    // a wavering owner shows the hearts they count for this week
+    const hearts = game && view.wavering ? view.theirs : x.hearts;
 
     const closed = yours ? x.shutter === run.week : view.tag === 'shut' && x.shutBy === 'said';
     const who = yours ? t('aria.yours') : x.owner === 'none' ? t('aria.unsigned')
@@ -35,8 +38,8 @@
     const prop = run.prop && run.prop.shop === i ? PT.cards.INFO[run.prop.id].prop : null;
     const name = NS.name.shop(run, i);
     return {
-      i, id: x.id, name, label: t('aria.shop', { shop: name, who, n: x.hearts, state }),
-      owner: x.owner, hearts: x.hearts, gold: view.gold, busy: x.busy, hero: x.hero,
+      i, id: x.id, name, label: t('aria.shop', { shop: name, who, n: hearts, state }),
+      owner: x.owner, hearts, gold: view.gold, busy: x.busy, hero: x.hero,
       trade: look.trade, wall: look.wall, roof: look.roof, roofC: look.roofC,
       need: x.need, added: x.addon ? x.need : null,
       // only a shop that is really shut is shuttered; an unhappy one stays open (js/world/sprites.js says how it looks).

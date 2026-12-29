@@ -48,7 +48,7 @@
   // the shop a pitch was about, with what happened; before = the view it was made from, for the hearts that decided it
   const result = (action, events, before) => {
     const at = before && before.pv && before.pv.shops[action.shop];
-    return { shop: action.shop, events, sum: at ? { you: at.yours + 1, them: at.theirs, gold: at.gold } : null };
+    return { shop: action.shop, events, sum: at ? { you: at.yours + (action.cut ? 2 : 1), them: at.theirs, gold: at.gold } : null };
   };
   // the moments worth stopping for, from the run before and after an action (GDD 8.18, 10)
   function moments(was, now, events) {

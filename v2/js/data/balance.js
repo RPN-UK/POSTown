@@ -14,6 +14,11 @@
     rentBase: 200, rentPer: 100, rentPerBig: 150, rentBigFrom: 5,
     fee: 200, busyFee: 300, heroFee: 900, addonFee: 150, streetFee: 200, cafeFee: 200, advanceFee: 300, ratesFee: 50,
     matchCost: 500, matchCostDan: 250,
+    // each match bought in a run makes the next one dearer by this much (half of it with Dan)
+    matchStep: 250,
+    // from this week: owners waver (that many hearts fewer, that week only) until this many shops can be won, and
+    // a shop one heart short can be won at half price for as long as you hold it
+    offerFrom: 4, openings: 3, waverBy: 2, cutRate: 0.5,
     buildCost: [2000, 3000, 4000, 5000], buildWeeks: 2, miaOff: 500,
     wage: { jack: 400, omar: 500, mia: 300, dan: 300 }, hireFrom: { jack: 4, omar: 4, mia: 5, dan: 6 }, rehireWeeks: 4,
     seedPerShop: 500, seriesPerShop: 1000, seedShare: 80, seriesShare: 65,

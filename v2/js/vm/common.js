@@ -49,13 +49,15 @@
     const falling = atRisk(pv);
     if (!falling.length) return { n: 0, saved: 0 };
     const visits = Math.min(run.visits, falling.filter(q => byVisit(run, pv, q)).length);
-    const afford = Math.floor((run.cash - PT.balance.limit) / falling[0].matchCost);
+    // the second match of a week costs more than the first
+    const spare = run.cash - PT.balance.limit, one = falling[0].matchCost, two = one + falling[0].nextMatchCost;
+    const afford = spare >= two ? 2 : spare >= one ? 1 : 0;
     const matches = Math.max(0, Math.min((run.team.dan ? 2 : 1) - run.matches, afford));
     return { n: falling.length, saved: visits + Math.min(matches, falling.length - visits) };
   }
   // a pitch that signs a shop no visit or match could then keep: the rival that would take it, or null
-  function doomed(run, i) {
-    const done = PT.sim.apply(run, { type: 'pitch', shop: i, word: run.shops[i].worry });
+  function doomed(run, i, cut) {
+    const done = PT.sim.apply(run, { type: 'pitch', shop: i, word: run.shops[i].worry, cut });
     if (!done.ok) return null;
     const pv = PT.sim.preview(done.state);
     const q = pv.threats.find(x => x.shop === i && x.falls && !x.cancelled);
@@ -63,7 +65,8 @@
   }
 
   // what one of your shops would pay a week before extras
-  const baseFee = x => (x.hero ? PT.balance.heroFee : x.busy ? PT.balance.busyFee : PT.balance.fee);
+  const baseFee = x => (x.hero ? PT.balance.heroFee
+    : (x.busy ? PT.balance.busyFee : PT.balance.fee) * (x.cut ? PT.balance.cutRate : 1));
   // who an owner badge stands for, read aloud
   const holder = o => (o === 'you' || o === 'none' ? t('owner.' + o) : NS.name.rival(o));
   NS.kit = Object.freeze({ t, M, D, btn, chip, why, doBtn, baseFee, holder, canSave, atRisk, rescue, doomed });

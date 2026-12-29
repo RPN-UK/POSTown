@@ -132,7 +132,7 @@
       'Who is this for?', "Shipped. They'll feel that."],
     omar: ['Omar', 'support', 'mends shops', 'Gives one shop +1 heart every week.',
       "They're people, not tickets.", "Van's there. Sorted."],
-    dan: ['Dan', 'money', 'cheap match', 'Match costs £250 and works twice a week.',
+    dan: ['Dan', 'money', 'cheap match', 'Matching starts at £250, twice a week.',
       "I'm not saying no. Show me.", "Half price. You're welcome."],
   };
   for (const [id, values] of Object.entries(TEAM)) put('team.' + id, ['name', 'role', 'words', 'rule', 'hired', 'fires'], values);

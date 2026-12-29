@@ -68,7 +68,15 @@
   const SHOPS = {
     ready: () => shop(PATEL, readyTown()),
     readyRep: () => { const run = readyTown(); plan(run, 'nimbus', PATEL); return shop(PATEL, run); },
-    short: () => shop(PAWS, mill(4)),
+    // week 3: from week 4 a shop one heart short can be had at half price
+    short: () => shop(PAWS, mill(3)),
+    half: () => shop(PAWS, mill(4)),
+    waver: () => {
+      const run = mill(5);
+      build(run, run.shops[CRUMB].need);
+      run.shops[CRUMB].waver = run.week;
+      return shop(CRUMB, run);
+    },
     needs: () => shop(CRUMB, mill(4)),
     shutSaid: () => shop(PATEL, said()),
     shutLost: () => {

@@ -3,7 +3,9 @@
   'use strict';
   const R = PT.rules, B = PT.balance;
 
-  const matchCost = s => (s.team.dan ? B.matchCostDan : B.matchCost);
+  // dearer each time it is bought in a run; Dan halves it. ahead: the price that many matches from now.
+  const matchCost = (s, ahead = 0) => (B.matchCost + B.matchStep * (s.stats.matches + ahead))
+    * (s.team.dan ? B.matchCostDan / B.matchCost : 1);
   const matchMax = s => (s.team.dan ? B.matchMaxDan : B.matchMax);
   // cost by order of building; Mia takes £500 off and a week
   const buildCost = s => (s.nBuilt < B.buildCost.length ? B.buildCost[s.nBuilt] - (s.team.mia ? B.miaOff : 0) : 0);

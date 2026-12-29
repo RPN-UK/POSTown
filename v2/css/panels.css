@@ -161,6 +161,10 @@ html[data-motion="reduce"] .scraps{display:none}
   /* the office joke goes first when room and reading time are short */
   .view.hq .head p{display:none}
 }
+/* nine signs are five rows: on the smallest phones they close up so the last one is not below the fold */
+@media (max-height:700px){
+  .signs{row-gap:0} .signs li{min-height:20px} .signs canvas.sign{width:20px;height:20px}
+}
 
 /* ---------- settings: the install row ---------- */
 .install.with-btn{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding-top:0}

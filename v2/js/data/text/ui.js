@@ -20,7 +20,11 @@
 
     // Move cards and dock
     'move.threat': '{rival} will win', 'move.danger': 'In danger', 'move.takesStreet': 'Takes the street',
-    'move.fromRival': 'From {rival}', 'move.busy': 'Busy', 'move.ready': 'Ready', 'move.addon': 'Add {feature}',
+    'move.fromRival': 'From {rival}', 'move.busy': 'Busy {amount}', 'move.ready': 'Ready', 'move.addon': 'Add {feature}',
+    'move.hurts': 'Hurts {rival}', 'move.half': 'Half price', 'shop.halfSub': "Half price, for as long as it's yours.",
+    'shop.wavering': 'Wavering: this week only.', 'shop.half': 'Half price deal.', 'chip.half': 'Half price: {amount} a week',
+    'chip.halfDone': 'Half price', 'coach.half': 'One short? Half price makes it up.',
+    'coach.waver': 'Wavering: easier this week only.', 'aria.half': ', half price wins it', 'sign.cut': 'Half price wins it',
     'move.court': '{n} of 3', 'move.fedUp': 'Fed up', 'move.card': 'Card waiting', 'move.match': 'Match {amount}',
     'move.pitchRosa': 'Pitch her', 'move.doomed': '{rival} takes it',
     'move.label': '{shop} · {what}', 'idle.noVisits': 'No visits left.', 'undo': 'Undo',
@@ -75,7 +79,7 @@
     'btn.build': 'Build {feature} · {amount}', 'btn.look': 'Look after', 'btn.lookSub': '+1 heart · 1 visit',
     'btn.resetSub': 'Resets the clock · 1 visit',
     'btn.building': 'Building {feature}', 'btn.add': 'Add {feature}', 'btn.addSub': '{amount} a week · 1 visit',
-    'btn.match': 'Match', 'btn.matchSub': '{amount} · {n}/week', 'btn.court': 'Court',
+    'btn.match': 'Match', 'btn.matchSub': '{amount} · next {next}', 'btn.court': 'Court',
     'btn.visit': '1 visit', 'btn.reopen': 'Reopen · {amount}', 'btn.carryOn': 'Carry on', 'btn.gotIt': 'Got it',
     'btn.skip': 'Skip', 'btn.nextWeek': 'Next week', 'btn.close': 'Close', 'btn.back': 'Back',
     'threat.brings': '{rival} brings {n}. You have {m}.', 'threat.lose': 'You will lose it.', 'threat.tie': 'A tie loses it.',

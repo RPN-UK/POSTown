@@ -51,7 +51,7 @@
       type: 'button', 'aria-label': m.aria, data: { key: 'move:' + m.kind + ':' + m.shop },
       onClick: tapped(() => act(m.intent)),
     }, m.owner ? badge(m.owner, 28, m.ownerLabel) : h('span.move-mark', null, icon(m.feature || 'help', 20)),
-      h('span.name', null, m.label), chip(m.chip), m.kind === 'lost' ? null : chevron(14));
+      h('span.name', null, m.label), m.extra ? chip(m.extra) : null, chip(m.chip), m.kind === 'lost' ? null : chevron(14));
   }
 
   // this week's visits, one dot each: the third is Jack's (GDD 8.14)

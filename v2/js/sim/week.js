@@ -79,6 +79,7 @@
     const moves = R.resolve(s, ev);
     R.boardEvents(s, was, ev);
     R.digIn(s, ev);
+    for (const x of s.shops) delete x.waver;
     const pay = R.payday(s, ev);
     R.leave(s, ev);
     let ended = null;
@@ -159,6 +160,32 @@
     s.notices.push({ k: 'fedUp', shop: t.i, r: t.owner });
   }
 
+  // Owners waver so that there is more than one call worth making: one that would take you a street, one of the
+  // leader's, a busy one, then whoever is closest. This week only (GDD 6.6). Never random.
+  function offers(s) {
+    if (s.week < B.offerFrom) return;
+    const free = x => x.owner !== YOU && !x.hero && !R.isShut(s, x);
+    const open = x => free(x) && (R.tag(s, x) === 'ready' || R.reach(s, x));
+    const lead = R.leader(s);
+    const kinds = [x => R.onStreet(s, YOU, R.row(x.i)) === B.streetSize - 1, x => x.owner === lead, x => x.busy];
+    const any = () => true;
+    for (const kind of [...kinds, any, any, any]) {
+      const now = s.shops.filter(open);
+      if (now.length >= B.openings) return;
+      if (kind !== any && now.some(kind)) continue;
+      // how short you would still be if this owner wavered; null if that would not open the shop
+      const gap = x => {
+        x.waver = s.week;
+        const v = open(x) ? R.loyalty(s, x) - R.offer(s, x) : null;
+        delete x.waver;
+        return v;
+      };
+      const pool = s.shops.filter(x => free(x) && R.isRival(x.owner) && !R.wavering(s, x) && !open(x) && kind(x))
+        .map(x => ({ x, v: gap(x) })).filter(c => c.v !== null).sort((a, b) => a.v - b.v || a.x.i - b.x.i);
+      if (pool.length) pool[0].x.waver = s.week;
+    }
+  }
+
   // GDD 4.1
   function nextWeek(s, ev) {
     s.week++;
@@ -178,6 +205,7 @@
     }
     for (const x of R.miaRound(s, ev)) s.notices.push({ k: 'mia', shop: x.i, feature: x.need });
     fedUp(s, ev);
+    offers(s);
     R.markWeek(s);
     R.rivalPlans(s, ev);
     R.deal(s, ev);

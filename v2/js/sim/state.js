@@ -30,12 +30,19 @@
   // their hearts: the shop's, plus the gold heart if its owner holds the street. A grey shop always has 1.
   // An owner who is fed up (x.fed is that week) gives no gold heart until the week is over (GDD 6.4).
   const goldHeart = (s, x) => x.owner !== GREY && x.fed !== s.week && holds(s, x.owner, row(x.i));
-  const loyalty = (s, x) => (x.owner === GREY ? 1 : x.hearts + (goldHeart(s, x) ? 1 : 0));
+  const full = (s, x) => (x.owner === GREY ? 1 : x.hearts + (goldHeart(s, x) ? 1 : 0));
+  // an owner who wavers this week (x.waver is that week) counts for less until the week is over (GDD 6.6)
+  const wavering = (s, x) => x.waver === s.week;
+  const loyalty = (s, x) => Math.max(1, full(s, x) - (wavering(s, x) ? B.waverBy : 0));
   const isShut = (s, x) => x.shutUntil >= s.week;
   const offer = (s, x) => 1 + (nextDoor(s, YOU, x.i) ? 1 : 0) + (s.built[x.need] ? 1 : 0);
-  const gated = (s, x) => isRival(x.owner) && loyalty(s, x) >= B.gateLoyalty && !s.built[x.need];
+  // a loyal shop wants its feature. Wavering opens one only once you have shipped something: proof you can.
+  const gated = (s, x) => isRival(x.owner) && (s.nBuilt ? loyalty(s, x) : full(s, x)) >= B.gateLoyalty && !s.built[x.need];
   // 'shut' | 'needs' | 'ready' | 'short', first match wins (GDD 6.3)
   const tag = (s, x) => (isShut(s, x) ? 'shut' : gated(s, x) ? 'needs' : offer(s, x) >= loyalty(s, x) ? 'ready' : 'short');
+  // one heart short of a shop that half price would win (GDD 6.2)
+  const reach = (s, x) => s.week >= B.offerFrom && x.owner !== YOU && !x.hero && !isShut(s, x) && !gated(s, x)
+    && loyalty(s, x) - offer(s, x) === 1;
   // your shop reaches a third heart only with its feature built (GDD 8.3)
   const cap = (s, x) => (!x.hero && !s.built[x.need] ? B.capNoFeature : 3);
   const weakest = s => mine(s).sort((a, b) => a.hearts - b.hearts || a.i - b.i)[0];
@@ -96,6 +103,8 @@
     x.since = s.week + 1;
     x.shutter = 0;
     delete x.fed;
+    delete x.waver;
+    delete x.cut;
   }
   function win(s, x, hearts) {
     take(s, x, YOU, hearts);
@@ -208,6 +217,6 @@
   Object.assign(R, {
     YOU, GREY, NEAR, row, isRival, hero, mine, count, onStreet, holds, holder, nextDoor, loyalty, isShut, offer, gated, tag, cap,
     weakest, emit, gain, gainBy, lose, take, win, rankOf, board, boardEvents, clone, newRun, markWeek, goldHeart,
-    theirs, leader, hurt, calledOn, stalls, forSale, worth,
+    theirs, leader, hurt, full, wavering, reach, calledOn, stalls, forSale, worth,
   });
 })(globalThis.PT || (globalThis.PT = {}));

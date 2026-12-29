@@ -79,11 +79,11 @@
     return Object.assign(goal(run, pv), { more: false });
   }
 
-  function move(run, kind, i, mark) {
-    const shop = NS.name.shop(run, i);
+  function move(run, kind, i, mark, more) {
+    const shop = NS.name.shop(run, i), what = more ? mark.text + ', ' + more.text : mark.text;
     return {
       kind, shop: i, owner: run.shops[i].owner, ownerLabel: NS.kit.holder(run.shops[i].owner), label: shop, chip: mark,
-      aria: t('move.label', { shop, what: mark.text }), intent: { type: 'go', name: 'shop', args: { i } },
+      extra: more || null, aria: t('move.label', { shop, what }), intent: { type: 'go', name: 'shop', args: { i } },
     };
   }
 
@@ -136,14 +136,18 @@
     };
   }
 
-  // ready shops, best first: it takes a street, it takes a rival's, it is busy
+  // shops you can win now, at full or half price, best first: it takes a street, hurts the leader, is busy
   function openings(run, pv, only) {
     const sore = fedUp(run);
-    const worth = i => (sore.has(i) ? 8 : 0) + (pv.shops[i].takesStreet ? 4 : 0) + (run.shops[i].owner !== 'none' ? 2 : 0)
-      + (run.shops[i].busy ? 1 : 0);
-    const list = run.shops.map((x, i) => i).filter(i => pv.shops[i].tag === 'ready' && (only === null || i === only));
+    const top = run.rivals.slice().sort((a, b) => pv.counts[b] - pv.counts[a])[0];
+    const hurts = i => run.week >= B.offerFrom && run.shops[i].owner === top;
+    const worth = i => (sore.has(i) ? 16 : 0) + (pv.shops[i].takesStreet ? 8 : 0) + (hurts(i) ? 4 : 0)
+      + (run.shops[i].busy ? 3 : 0) + (run.shops[i].owner !== 'none' ? 2 : 0) + (pv.shops[i].reach ? 0 : 1);
+    const list = run.shops.map((x, i) => i)
+      .filter(i => (pv.shops[i].tag === 'ready' || pv.shops[i].reach) && (only === null || i === only));
     // one that would be taken back this week whatever you did goes last, and says so
-    const taker = new Map(list.map(i => [i, only === null && pv.shops[i].repComing ? NS.kit.doomed(run, i) : null]));
+    const taker = new Map(list.map(i => [i,
+      only === null && pv.shops[i].repComing ? NS.kit.doomed(run, i, pv.shops[i].reach) : null]));
     const rank = i => (taker.get(i) ? -1 : worth(i));
     return list.sort((a, b) => rank(b) - rank(a) || a - b).map(i => {
       const x = run.shops[i];
@@ -152,9 +156,13 @@
       else if (taker.get(i)) mark = chip(t('move.doomed', { rival: NS.name.rival(taker.get(i)) }), 'bad');
       else if (sore.has(i)) mark = chip(t('move.fedUp'), 'sun');
       else if (pv.shops[i].takesStreet) mark = chip(t('move.takesStreet'), 'sun');
+      else if (hurts(i)) mark = chip(t('move.hurts', { rival: NS.name.rival(x.owner) }), 'quiet');
+      else if (x.busy) mark = chip(t('move.busy', { amount: M(pv.shops[i].fee) }), 'quiet');
       else if (x.owner !== 'none') mark = chip(t('move.fromRival', { rival: NS.name.rival(x.owner) }), 'quiet');
-      else if (x.busy) mark = chip(t('move.busy'), 'quiet');
-      return move(run, 'win', i, mark);
+      let half = pv.shops[i].reach ? chip(t('move.half'), 'sun') : null;
+      // the badge already says whose it is, so half price takes the place of a chip that only repeats it
+      if (half && !sore.has(i) && !pv.shops[i].takesStreet && !hurts(i) && !x.busy && !taker.get(i)) [mark, half] = [half, null];
+      return move(run, 'win', i, mark, half);
     });
   }
 

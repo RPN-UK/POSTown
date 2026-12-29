@@ -110,7 +110,8 @@
     box(c, x - 4, y - 1.5, 8, 6.6, 1.5, C.ink);
     disc(c, x, y + 1.4, 1.1, C.paper);
   }
-  // One mark per shop, bottom right. kind: ready | short | locked | need:<feature> | shut | court | held. bob in px.
+  // One mark per shop, bottom right. bob in px.
+  // kind: ready | cut (half price wins it) | short | locked | need:<feature> | shut | court | held
   function tag(c, kind, x, y, bob, pips) {
     if (kind === 'ready') {
       const yy = y + bob;
@@ -119,6 +120,12 @@
       card(c, x - 11, yy - 9, 21, 15, 7, C.sun, 0);
       box(c, x - 11, yy - 9, 21, 15, 7, null, shade(C.gold, 0.45), 0.9);
       for (let i = -1; i < 2; i++) disc(c, x - 0.5 + i * 4.8, yy - 1.5, 1.6, C.ink);
+    } else if (kind === 'cut') {
+      // a percent sign: two dots and a stroke, the usual sign for money off
+      card(c, x - 10, y - 9.5, 20, 19, 9.5, C.sun, 1.2);
+      line(c, [x - 4, y + 4.6, x + 4, y - 4.6], C.ink, 1.8);
+      disc(c, x - 3.6, y - 3.2, 2.2, C.ink);
+      disc(c, x + 3.6, y + 3.2, 2.2, C.ink);
     } else if (kind === 'short') {
       card(c, x - 14, y - 8.5, 27, 17, 8.5, C.card, 1.2);
       box(c, x - 14, y - 8.5, 27, 17, 8.5, null, ink(0.35), 0.9);

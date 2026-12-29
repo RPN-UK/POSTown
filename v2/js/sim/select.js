@@ -66,7 +66,8 @@
   function shopView(s, x, ahead) {
     const yours = x.owner === YOU, r = R.row(x.i);
     const view = {
-      i: x.i, owner: x.owner, tag: null, theirs: R.loyalty(s, x), yours: 0, gold: R.goldHeart(s, x),
+      i: x.i, owner: x.owner, tag: null, theirs: R.loyalty(s, x), yours: 0, gold: R.goldHeart(s, x) && !R.wavering(s, x),
+      wavering: false, reach: false, cut: !!x.cut,
       short: 0, chips: [], fixes: [], shutWeeks: 0, shutBy: null, repComing: null, takesStreet: false,
       fee: 0, cap: 3, canAdd: false, closed: false,
     };
@@ -86,6 +87,8 @@
     view.yours = R.offer(s, x);
     view.short = Math.max(0, view.theirs - view.yours);
     view.tag = shut ? 'shut' : R.gated(s, x) ? 'needs' : view.short ? 'short' : 'ready';
+    Object.assign(view, { wavering: !shut && R.wavering(s, x), reach: !ahead && R.reach(s, x), fee: R.price(x, false) });
+    if (view.reach) view.fee = R.price(x, true);
     if (shut) Object.assign(view, { shutWeeks: x.shutUntil - s.week + 1 - ahead, shutBy: x.shutBy });
     const next = R.nextDoor(s, YOU, x.i), built = !!s.built[x.need];
     if (next) view.chips.push('next');
@@ -123,7 +126,7 @@
       return {
         shop: p.shop, r: p.r, brings: nums.brings, has: nums.has, falls, savable: falls && R.savable(s, p.shop),
         chips: R.chipsOf(s, p), neighbourSaves: falls ? neighbourSave(s, p.shop) : null, cancelled: !!p.cancel,
-        mended: done.mended === p.shop, matchCost: R.matchCost(s),
+        mended: done.mended === p.shop, matchCost: R.matchCost(s), nextMatchCost: R.matchCost(s, 1),
       };
     });
   }
