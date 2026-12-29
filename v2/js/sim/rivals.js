@@ -165,10 +165,11 @@
     }
     R.take(s, x, p.r, B.dugInHearts);
     if (x.hero) s.pips = 0;
+    for (const shop of R.signedUp(s, x, p.r, ev)) out.mouth.push({ shop, r: p.r });
   }
   // in shop order: top street first, left to right (GDD 4.3 step 2)
   function resolve(s, ev) {
-    const out = { lost: [], held: [], signed: [], matched: [], gone: [], at: {} };
+    const out = { lost: [], held: [], signed: [], matched: [], gone: [], mouth: [], at: {} };
     for (const p of s.plans.slice().sort((a, b) => a.shop - b.shop)) {
       const x = s.shops[p.shop], yours = x.owner === YOU;
       // a rival whose last shop went earlier tonight has nobody to send (GDD 8.12). A match you paid for is still told.

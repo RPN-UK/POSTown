@@ -57,6 +57,8 @@
     put(round, ['title', 'body', 'a', 'b'], ['A cheque on offer',
       '{amount} for part of your company. Your stake: {a} now, {b} after.', 'Take it', 'Not now']);
   }
+  put('poach', ['title', 'body', 'a', 'b', 'forecast'], ['{rival} wants {who}',
+    '{rival} offered {who} more money. Match it?', 'Keep them', 'Let them go', 'Your team is being bought coffee.']);
   put('envelope', ['title', 'body', 'sell', 'never', 'sent'],
     ['A thick cream envelope', '“Come to Mammoth. Name your price.”', 'Sell up', 'Never', "I'll send flowers."]);
   put('outageGood', ['title', 'body', 'a'], ['Card network down', "Your tills keep ringing. Theirs don't.", 'Nice']);
@@ -70,6 +72,7 @@
     'chip.plusShop': '+1 shop', 'chip.boardUp': 'board wants +1', 'chip.now': '{amount} now', 'chip.nothing': 'nothing lost',
     'chip.leaderUp': '{rival} +1 heart', 'chip.repsUp': '{rival} reps +1', 'chip.rivalShop': '{rival} +1 shop',
     'chip.allFull': 'all yours full hearts', 'chip.repsHome': 'reps go home', 'chip.closes': 'shuts this week',
+    'chip.stays': 'they stay', 'chip.leaves': 'they leave',
   });
   PT.strings.add(words);
 })(globalThis.PT || (globalThis.PT = {}));

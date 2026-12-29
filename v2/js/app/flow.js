@@ -29,7 +29,14 @@
     }
     return run;
   }
-  const laterRun = (seed, difficulty) => PT.sim.newRun({ seed, difficulty, run1: false });
+  const laterRun = (seed, difficulty, town) => PT.sim.newRun({ seed, difficulty, run1: false, town });
+  // the town last played is chosen already, or the one that winning it opened
+  function lastTown(meta) {
+    const last = meta.runs[meta.runs.length - 1], order = PT.towns.ORDER;
+    const town = (last && last.town) || order[0], open = PT.towns.open(meta, PT.flags.towns);
+    const next = order[order.indexOf(town) + 1];
+    return last && ['legend', 'independent'].includes(last.ending) && open.includes(next) ? next : town;
+  }
 
   // the difficulty last played is chosen already
   const lastDifficulty = meta => (meta.runs.length ? meta.runs[meta.runs.length - 1].difficulty : 'normal');
@@ -64,7 +71,7 @@
   }
 
   PT.flow = Object.freeze({
-    MENUS, HUD_BEATS, unfinished, firstEver, home, firstRun, laterRun, lastDifficulty, clockSeed, locked, kind, reachedFirst,
+    MENUS, HUD_BEATS, unfinished, firstEver, home, firstRun, laterRun, lastDifficulty, lastTown, clockSeed, locked, kind, reachedFirst,
     result, moments, whole: run => PT.whole(run),
   });
 })(globalThis.PT || (globalThis.PT = {}));

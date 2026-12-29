@@ -9,6 +9,8 @@
     walls: ['#F6E7C8', '#C8775A', '#BFD3C1', '#C5CFE0'], roofs: ['#A5503B', '#5E6C8F', '#6E7F5C'],
     skin: ['#F2C9A5', '#C98B66', '#8A5A3C'], hair: ['#2E2420', '#8A5A2B', '#D9B26F', '#9A9AA3'],
     leaf: '#3F7F52', sky: '#BFE3EE', dawn: '#FFE9C2',
+    // the ground of each town (js/data/towns.js): grass, sand, cobbles, campus lawn, tarmac
+    ground: { high: '#8FCB6B', seaside: '#F0D999', market: '#CDB99A', student: '#A8CF8E', retail: '#B9C0CC' },
   };
   // owner: colour AND awning pattern AND emblem, so it survives greyscale
   const OWN = {

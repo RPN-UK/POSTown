@@ -27,15 +27,17 @@
     poly(c, [x - 3.8, y - h - 2.6, x, y - h - 5.8, x + 3.8, y - h - 2.6], C.ink);
   }
   // Grass from y = from down to the bottom of the host, with the four roads and the greenery round the edges.
-  function ground(c, L, from) {
+  function ground(c, L, from, town) {
     const r = P.rng(11), W = L.W, H = L.H, start = from || 0, deep = H - start;
-    box(c, -2, start - (from ? 0 : 2), W + 4, deep + 4, 0, tint(C.grass, 0.16));
+    box(c, -2, start - (from ? 0 : 2), W + 4, deep + 4, 0, tint(C.ground[town] || C.grass, 0.16));
+    // tufts and daisies grow on grass, not on sand, stone or tarmac
+    const grassy = !town || town === 'high' || town === 'student';
     const patches = Math.round(W * deep / 3200);
     for (let i = 0; i < patches; i++) {
       oval(c, r() * W, start + 8 + r() * deep, 12 + r() * 30, 5 + r() * 12,
         i % 2 ? 'rgba(63,127,82,0.08)' : 'rgba(255,248,236,0.11)');
     }
-    for (let i = 0; i < patches * 3; i++) {
+    for (let i = 0; grassy && i < patches * 3; i++) {
       const fx = r() * W, fy = start + 4 + r() * deep;
       line(c, [fx - 2, fy - 2.4, fx, fy, fx + 2, fy - 2.8], 'rgba(63,127,82,0.38)', 1);
       if (i % 11 === 0) disc(c, fx + 4, fy - 1, 1.3, i % 22 ? C.paper : C.sun);

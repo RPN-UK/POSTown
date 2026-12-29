@@ -25,7 +25,13 @@
   }
 
   function make() {
-    let L = null, res = 1, ground = null, sky = 0, fade = 0, sprites = new Map();
+    let L = null, res = 1, ground = null, sky = 0, fade = 0, sprites = new Map(), town = 'high';
+    // another town is other ground: draw it again
+    function theme(id) {
+      if ((id || 'high') === town) return;
+      town = id || 'high';
+      ground = null;
+    }
 
     function fit(hostW, hostH, dpr, insets, mode) {
       const ins = Object.assign({ top: 0, right: 0, bottom: 0, left: 0 }, insets);
@@ -53,7 +59,7 @@
       ground = canvasOf(L.W * res, L.H * res);
       const c = ground.getContext('2d');
       c.setTransform(res, 0, 0, res, 0, 0);
-      S.ground(c, L, sky);
+      S.ground(c, L, sky, town);
       S.streetProps(c, L);
       finish(c, L, 0, sky, L.W, L.H - sky);
       return ground;
@@ -264,7 +270,7 @@
       return { shops, bunting: bunt, walkers: span(ms, 900, 1200), lift: span(ms, 700, 1000) };
     }
 
-    return { fit, draw, entrance, get L() { return L; }, get sky() { return sky; } };
+    return { fit, theme, draw, entrance, get L() { return L; }, get sky() { return sky; } };
   }
   PT.view = Object.freeze({ make, finish });
 })(globalThis.PT || (globalThis.PT = {}));

@@ -231,6 +231,7 @@
 
     const town = {
       setScene(scene) {
+        view.theme(scene.town);
         if (s.dead || !scene) return;
         if (s.show && !s.show.done) endPlay();
         s.scene = scene;
@@ -331,6 +332,7 @@
     const canvas = document.createElement('canvas'), view = PT.view.make(), W = 430, H = Math.round(W * height / width);
     canvas.width = width;
     canvas.height = height;
+    view.theme(scene.town);
     view.fit(W, H, width / W, { top: Math.round(H * 0.11) }, 'ending');
     view.draw(canvas.getContext('2d'), scene, { t: 0, bend: calm(), playing: false });
     return canvas;

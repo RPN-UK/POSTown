@@ -23,9 +23,27 @@
     vowFrom: 4, vowWeeks: 4, freeWeeks: 1,
     // the sales visit (GDD 6.9), in points on the chance of a yes: the base, each heart to spare, the right and the wrong
     // opening, each earlier call, and the difficulty
-    sale: Object.freeze({ base: 54, heart: 10, right: 35, wrong: -30, warm: 10, easy: 10, normal: 0, hard: -5, least: 5, most: 97 }),
+    sale: Object.freeze({ base: 54, heart: 10, right: 42, wrong: -39, warm: 10, easy: 10, normal: 0, hard: -5, least: 5, most: 97 }),
     // weeks shut after a no to the right opening, how many calls can warm an owner up, and what two answers cost
-    sayNo: { easy: 0, normal: 1, hard: 1 }, warmMost: 2, exitFee: 300, trial: 200,
+    sayNo: { easy: 0, normal: 1, hard: 1 }, warmMost: 2, exitFee: 300, trial: 200, freebie: 150,
+    // owner kinds (docs/design/variety.md), in points on the chance of a yes; sure: hearts to spare that make a yes sure
+    kind: Object.freeze({
+      haggler: Object.freeze({ full: -15, half: 10 }), wary: Object.freeze({ first: -20, later: 10 }), hurry: 10,
+      neighbour: Object.freeze({ near: 15, far: -10 }),
+    }),
+    sure: Object.freeze({ easy: 1, other: 2 }),
+    // rival moves (docs/design/variety.md): from the week they start, how long and how often. dealFrom: shops on a street
+    moveFrom: 6, lockWeeks: 5, lockFee: 300, kitEvery: 3, poachEvery: 5, poachPay: 600, dealFrom: 2,
+    // the towns (docs/design/variety.md): weeks to hold each town's goal, and its own rule. high uses the crown above
+    towns: Object.freeze({
+      seaside: Object.freeze({
+        weeks: 3, takings: { easy: 3800, normal: 5000, hard: 5500 },
+        summer: [[6, 10], [16, 20], [26, 30]], winter: [[11, 15], [21, 25]], up: 1.5, down: 0.75,
+      }),
+      market: Object.freeze({ weeks: 4, streets: 3, every: 6 }),
+      student: Object.freeze({ weeks: 3, happy: { easy: 8, normal: 10, hard: 10 }, from: 6, every: 3 }),
+      retail: Object.freeze({ weeks: 3, shops: { easy: 8, normal: 9, hard: 9 }, gate: 2 }),
+    }),
     buildCost: [2000, 3000, 4000, 5000], buildWeeks: 2, miaOff: 500,
     wage: { jack: 400, omar: 500, mia: 300, dan: 300 }, hireFrom: { jack: 4, omar: 4, mia: 5, dan: 6 }, rehireWeeks: 4,
     seedPerShop: 500, seriesPerShop: 1000, seedShare: 80, seriesShare: 65,

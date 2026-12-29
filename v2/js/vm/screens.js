@@ -28,21 +28,30 @@
     }
     const b = pv.board;
     if (b && b.show && b.shops[0] < b.shops[1]) return [t('cliff.board', { n: b.inWeeks + 1, t: b.shops[1] }), null];
-    if (run.crown > 0) return [t('cliff.holding', { goal: pv.goal, n: run.crown }), null];
+    const shops = pv.win.type === 'shops';
+    if (run.crown > 0) {
+      const held = { goal: pv.goal, n: run.crown, weeks: pv.win.weeks };
+      return [t(shops ? 'cliff.holding' : 'progress.holding', held), null];
+    }
     const hotel = run.shops.find(x => x.hero);
     if (hotel.owner !== 'you' && run.pips > 0) {
       return [t('cliff.hotel', { hotel: NS.name.shop(run, hotel.i), n: 3 - run.pips }), null];
     }
     const n = pv.goal - pv.counts.you;
+    // where you stand is on the line above already, so this one says what wins
+    const aim = () => t('goal.for', { goal: NS.goal.words(pv.win), weeks: pv.win.weeks });
+    if (!shops) return [pv.win.met ? t('next.holdWeek') : aim(), null];
     return n > 0 ? [t('cliff.more', { n, goal: pv.goal }), null] : [t('next.holdWeek'), null];
   }
 
   function progress(ctx, run, pv) {
-    const [line, owner] = cliff(run, pv), goal = pv.goal, n = pv.counts.you;
+    const [line, owner] = cliff(run, pv), goal = pv.goal, n = pv.counts.you, shops = pv.win.type === 'shops';
+    const bar = NS.goal.slots(pv.win, n, goal), rank = PT.fmt.ordinal(pv.rank);
     return {
       week: t('welcome.week', { n: run.week }),
-      place: t(n > goal ? 'welcome.placeOver' : 'welcome.place', { rank: PT.fmt.ordinal(pv.rank), n, goal }),
-      filled: Math.min(n, goal), goalN: goal,
+      place: shops ? t(n > goal ? 'welcome.placeOver' : 'welcome.place', { rank, n, goal })
+        : t('welcome.placeGoal', { rank, progress: NS.goal.progress(run, pv.win) }),
+      filled: bar.filled, goalN: bar.of,
       stars: earned(ctx.save.meta, run.difficulty).map(id => t('star.' + id)),
       cliff: line, cliffOwner: owner,
     };
@@ -85,7 +94,8 @@
     return {
       state, scene,
       tagline: state === 'new' ? [t('welcome.tag1'), t('welcome.tag2')] : null,
-      goal: t('welcome.goal', { goal: pv.goal }),
+      goal: pv.win.type === 'shops' ? t('welcome.goal', { goal: pv.goal })
+        : t('goal.for', { goal: NS.goal.words(pv.win), weeks: pv.win.weeks }),
       progress: state === 'saved' ? progress(ctx, run, pv) : null,
       result, chase: state === 'finished' ? chase(meta, ctx.run.difficulty) : null, notice,
       primary: primaryFor(state), secondary,
@@ -98,21 +108,34 @@
 
   NS.newGame = function (ctx) {
     const { ui, save } = ctx, level = LEVELS.includes(ui.difficulty) ? ui.difficulty : 'normal';
-    const next = ui.draft || PT.sim.newRun({ seed: ui.seed, difficulty: level, run1: false });
+    const town = PT.towns.INFO[ui.town] ? ui.town : 'high', open = PT.towns.open(save.meta, PT.flags && PT.flags.towns);
+    const next = ui.draft || PT.sim.newRun({ seed: ui.seed, difficulty: level, run1: false, town });
     const got = earned(save.meta, level), first = STARS.find(id => !got.includes(id));
     // the town you are about to play, without the signs
     const fresh = Object.assign({}, ctx, { run: next, pv: PT.sim.preview(next), route: { name: 'idle', args: {} } });
     const scene = Object.assign(NS.town(fresh, 'welcome'), { plain: true });
+    const win = fresh.pv.win, order = PT.towns.ORDER;
+    const locked = open.includes(town) ? null : t('town.locked', { town: t('town.' + order[order.indexOf(town) - 1]) });
     return {
       scene, title: t('newgame.title'),
+      towns: order.map(id => ({
+        id, label: t('town.short.' + id), name: t('town.' + id), selected: id === town, locked: !open.includes(id),
+        intent: { type: 'pickTown', town: id },
+      })),
+      town: {
+        name: t('town.' + town), goal: t('goal.for', { goal: NS.goal.words(win), weeks: win.weeks }),
+        // a town still shut says so on the Start button, once
+        twist: t('town.twist.' + town),
+      },
       difficulties: LEVELS.map(id => ({
         id, label: t('difficulty.' + id), selected: id === level, intent: { type: 'pickDifficulty', difficulty: id },
       })),
       rivals: next.rivals, rivalsText: t('newgame.rivals', { names: next.rivals.map(NS.name.rival).join(', ') }),
+      moves: next.rivals.map(r => t('move.name.' + PT.rivals.INFO[r].move)),
       stars: STARS.map(id => ({
         id, label: t('star.' + id), rule: t('star.' + id + '.rule'), got: got.includes(id), next: id === first,
       })),
-      start: btn(t('btn.start'), { type: 'start' }, { primary: true, tone: 'sun' }),
+      start: btn(t('btn.start'), { type: 'start' }, { primary: !locked, tone: locked ? null : 'sun', why: locked }),
       back: btn(t('btn.back'), { type: 'back' }),
     };
   };
@@ -156,7 +179,7 @@
     if (learnt && stillFirst(over) && run.stats.wins) learnt.why = t('end.time.best', { n: run.stats.wins, m: run.stats.matches });
     return {
       scene: NS.town(ctx, 'ending'), won: WON.includes(over.ending), title: endingTitle(over),
-      line: stillFirst(over) ? t('end.time.first', { goal: pv.goal })
+      line: stillFirst(over) ? t(pv.win.type === 'shops' ? 'end.time.first' : 'progress.first', { goal: pv.goal })
         : t('end.' + over.ending + '.line', { rank: PT.fmt.ordinal(over.rank) }),
       grade: gradeText(over),
       stars: starList(over), facts: facts(over), lesson: learnt,
@@ -172,7 +195,7 @@
     return {
       scene: NS.town(ctx, 'ending'), title: endingTitle(over), grade: gradeText(over), facts: facts(over),
       stars: starList(over).filter(s => s.got).map(s => s.label), stamp: PT.STAMP,
-      challenge: t('share.challenge', { rival: NS.name.rival(over.rival || 'titan') }),
+      challenge: t('share.challenge', { rival: NS.name.rival(over.rival || run.rivals[0]) }),
     };
   };
 })(globalThis.PT || (globalThis.PT = {}));

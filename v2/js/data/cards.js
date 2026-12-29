@@ -34,6 +34,8 @@
       seed: card('coin'),
       seriesA: card('coin'),
       envelope: card('envelope'),
+      // Brightline's move (docs/design/variety.md): not in a deck, dealt on its own weeks
+      poach: card('suit'),
     }),
   });
 })(globalThis.PT || (globalThis.PT = {}));

@@ -16,15 +16,19 @@
   NS.moment = function (ctx) {
     const m = ctx.ui.moments && ctx.ui.moments[0];
     if (!m) return null;
-    const goal = ctx.pv.goal, rival = m.r ? NS.name.rival(m.r) : '';
+    const goal = ctx.pv.goal, win = ctx.pv.win, rival = m.r ? NS.name.rival(m.r) : '';
     const params = {
       knockout: [{ rival }, { rival }], cafe: [{}, { amount: D(PT.balance.cafeFee) }],
-      crown: [{ goal: ctx.pv.counts.you }, { n: PT.balance.crownWeeks - ctx.run.crown }], crownLost: [{}, { goal }],
+      crown: [{ goal: ctx.pv.counts.you }, { n: win.weeks - ctx.run.crown }], crownLost: [{}, { goal }],
     }[m.k];
+    // in the other towns the goal is not a count of shops
+    const other = win.type !== 'shops' && m.k === 'crown' ? t('progress.met')
+      : null, slip = win.type !== 'shops' && m.k === 'crownLost' ? t('progress.slip') : null;
     return {
-      k: m.k, r: m.r || null, title: t('moment.' + m.k + '.title', params[0]), line: t('moment.' + m.k + '.line', params[1]),
+      k: m.k, r: m.r || null, title: other || t('moment.' + m.k + '.title', params[0]),
+      line: slip || t('moment.' + m.k + '.line', params[1]),
       // the hold is counted out: weeks held of the weeks needed
-      steps: m.k === 'crown' ? { done: ctx.run.crown, of: PT.balance.crownWeeks } : null,
+      steps: m.k === 'crown' ? { done: ctx.run.crown, of: win.weeks } : null,
       cheer: m.k !== 'crownLost',
       button: btn(t('btn.carryOn'), { type: 'ack' }, { primary: true }),
     };
@@ -57,10 +61,13 @@
   // ---------- the recap ----------
   function line(run, l) {
     const shop = () => NS.name.short(run, l.shop), rival = () => NS.name.rival(l.r);
-    const street = () => NS.name.street(l.row);
+    const street = () => NS.name.street(run, l.row);
     const make = {
       took: () => [t('recap.took', { rival: rival(), shop: shop() }), 'bad'],
-      tookHotel: () => [t('recap.tookHotel', { rival: rival() }), 'bad'],
+      tookHotel: () => {
+        const big = NS.name.short(run, run.shops.findIndex(y => y.hero));
+        return [t('recap.tookHotel', { rival: rival(), shop: big }), 'bad'];
+      },
       stayed: () => [t('recap.stayed', { shop: shop(), rival: rival() }), 'good'],
       matched: () => [t('recap.matched', { shop: shop() }), 'good'],
       streetYours: () => [t('recap.streetYours', { street: street() }), 'gold'],
@@ -70,6 +77,10 @@
       bonus: () => [t('recap.bonus', { amount: M(l.amount) }), 'good'],
       letDown: () => [t('recap.letDown', { shop: shop() }), 'bad'],
       mended: () => [t('recap.mended', { shop: shop() }), 'good'],
+      kit: () => [t('recap.kit', { rival: rival(), shop: shop() }), 'bad'],
+      mouth: () => [t('recap.mouth', { rival: rival(), shop: shop() }), 'bad'],
+      deal: () => [t('recap.deal', { rival: rival(), shop: shop() }), 'muted'],
+      moved: () => [t('recap.moved', { shop: shop() }), 'bad'],
       rent: () => [t('recap.rent', { amount: M(l.amount) }), 'warn'],
       closed: () => [t('recap.closed', { shop: shop() }), 'warn'],
       // in the very first week the help has just named the shop in full (GDD 14, step 7; 21.3)
@@ -98,8 +109,8 @@
     if (x.k === 'tut12') return t('tut.12', { rival: NS.name.rival(x.r) });
     if (x.k === 'forecast') return t('card.' + x.card + '.forecast');
     if (x.k === 'jack') return t('teaser.jack');
-    if (x.k === 'hotel') return t('teaser.hotel');
-    return x.k === 'street' ? t('teaser.street', { street: NS.name.street(x.row) }) : null;
+    if (x.k === 'hotel') return t('teaser.hotel', { shop: NS.name.short(run, run.shops.findIndex(y => y.hero)) });
+    return x.k === 'street' ? t('teaser.street', { street: NS.name.street(run, x.row) }) : null;
   }
 
   // the first attack's lesson takes the place of the line that reports it (GDD 14 step 16)

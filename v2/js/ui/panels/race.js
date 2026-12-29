@@ -11,7 +11,7 @@
       h('span.place', null, String(r.rank)), badge(r.id, 22, r.label),
       h('span.who', null,
         h('span.line', null, h('span.n', null, r.name), h('i', { 'aria-hidden': 'true' }, fill),
-          h('b', null, String(r.count)), h('em', null, [r.out ? r.tag : null, r.crown ? r.crown + '/4' : null])),
+          h('b', null, String(r.count)), h('em', null, [r.out ? r.tag : null, r.crown ? r.crown + '/' + r.of : null])),
         r.habit && !r.out ? h('span.habit', null, r.habit) : null));
   }
 

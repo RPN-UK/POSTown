@@ -26,7 +26,7 @@
       return el;
     });
     const pips = vm.crown
-      ? h('span.pips', null, [1, 2, 3, 4].map(n => h('i' + (n <= vm.crown ? '.on' : '')))) : null;
+      ? h('span.pips', null, Array.from({ length: vm.weeks }, (_, n) => h('i' + (n < vm.crown ? '.on' : '')))) : null;
     return h('span.bar' + (vm.crown ? '.crown' : ''), { 'aria-hidden': 'true' }, slots, pips);
   }
 

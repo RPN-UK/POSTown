@@ -16,7 +16,9 @@
     for (let r = 0; r < 4; r++) if (R.holds(s, R.YOU, r)) extras += B.streetFee;
     if (s.cafe) extras += B.cafeFee;
     if (s.advance) extras += B.advanceFee;
-    return { shops, extras };
+    // at the seaside the season moves the takings
+    const rate = R.seasonRate(s, week);
+    return { shops: Math.round(shops * rate), extras: Math.round(extras * rate) };
   }
   // plain leaves out the record weekend
   function income(s, plain) {

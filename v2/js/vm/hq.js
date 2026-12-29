@@ -64,6 +64,7 @@
     else if (x.ready !== null) button = btn(t('btn.buildNow', { feature: name }), BACK(), { why: t('hq.ready', { n: x.ready }) });
     else {
       lines.push(t('hq.shops', { n: x.n }), t('hq.takes', { n: x.weeks }));
+      if (run.rivals.includes('stackr') && pv.counts.stackr) lines.push(t('move.rule.copy'));
       button = doBtn(run, { type: 'build', feature: f }, t('btn.buildNow', { feature: name }), { sub: M(x.cost), primary: true });
     }
     return { title: t('feature.' + f + '.long'), feature: f, lines, button };

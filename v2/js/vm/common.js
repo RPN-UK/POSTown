@@ -7,15 +7,39 @@
   const M = n => PT.fmt.money(n), D = n => PT.fmt.moneyDelta(n);
   const PANELS = ('idle shop cafe hq hqDetail money race card playback review recap menu settings howto record '
     + 'about confirm moment').split(' ');
-  const part = (run, i, what) => t('shop.' + run.shops[i].id + '.' + what);
+  // the big account goes by another name in each town
+  const part = (run, i, what) => (run.shops[i].hero && run.town && run.town !== 'high'
+    ? t('big.' + run.town + '.' + what) : t('shop.' + run.shops[i].id + '.' + what));
 
   NS.name = Object.freeze({
     shop: (run, i) => part(run, i, 'name'),
     short: (run, i) => part(run, i, 'short'),
     owner: (run, i) => part(run, i, 'owner'),
     rival: r => t('rival.' + r + '.name'),
-    street: row => t('street.' + row),
+    street: (run, row) => t(run.town && run.town !== 'high' ? 'street.' + run.town + '.' + row : 'street.' + row),
     feature: f => t('feature.' + f + '.name'),
+  });
+
+  // ---------- what wins this town, and where you stand, in words (PT.sim.preview().win) ----------
+  const amount = (win, v) => (win.type === 'takings' ? M(v) : v);
+  const heroAt = run => run.shops.findIndex(x => x.hero);
+  NS.goal = Object.freeze({
+    words: win => t('goal.' + win.type, { n: amount(win, win.need) }),
+    bare: win => t('progress.' + win.type, { n: amount(win, win.have), goal: amount(win, win.need) }),
+    // the bar that shows it: a slot for each shop, street or happy shop; takings in tenths
+    slots(win, count, goal) {
+      if (win.type === 'shops' || win.type === 'retail') return { of: goal, filled: Math.min(goal, count) };
+      if (win.type === 'takings') return { of: 10, filled: Math.min(10, Math.floor(10 * win.have / win.need)) };
+      return { of: win.need, filled: Math.min(win.need, win.have) };
+    },
+    progress(run, win) {
+      const bare = t('progress.' + win.type, { n: amount(win, win.have), goal: amount(win, win.need) });
+      // takings are a weekly figure, and the sentence has room to say so
+      const words = win.type === 'takings' ? t('progress.weekly', { progress: bare }) : bare;
+      // the shops are there and only the big account is missing: name it
+      return win.big === false && win.have >= win.need
+        ? t('progress.big', { progress: words, shop: NS.name.short(run, heroAt(run)) }) : words;
+    },
   });
 
   // ---------- builders ----------
@@ -71,8 +95,8 @@
   NS.kit = Object.freeze({ t, M, D, btn, chip, why, doBtn, baseFee, holder, canSave, atRisk, rescue, doomed });
 
   // ---------- what a screen reader hears after something happens ----------
-  function street(e) {
-    const where = NS.name.street(e.row);
+  function street(e, run) {
+    const where = NS.name.street(run, e.row);
     if (e.owner === 'you') return t('recap.streetYours', { street: where });
     if (e.was === 'you') return t('recap.streetBroke', { street: where });
     return e.owner === 'none' ? null : t('recap.streetRival', { rival: NS.name.rival(e.owner), street: where });
@@ -101,7 +125,7 @@
       case 'pip': return e.n < 3 ? t('court.' + e.n) : null;
       case 'bigWon': return t('court.3');
       case 'closed': return t('recap.closed', { shop: short(e.shop) });
-      case 'street': return street(e);
+      case 'street': return street(e, run);
       case 'knockout': return t('recap.out', { rival: rival(e.r) });
       case 'hired': return t('team.' + e.who + '.hired');
       case 'buildStart': return t('hq.ready', { n: e.ready });
@@ -110,7 +134,12 @@
       case 'cafe': return t('cafe.open', { amount: D(PT.balance.cafeFee) });
       case 'fedUp':
         return t('notice.fedUp', { owner: NS.name.owner(run, e.shop), rival: rival(run.shops[e.shop].owner) });
-      case 'crown': return t('next.crown', { goal: PT.balance.crownShops[run.difficulty], n: e.n });
+      case 'crown': {
+        const win = PT.sim.preview(run).win;
+        return win.type === 'shops' ? t('next.crown', { goal: win.need, n: e.n })
+          : t('progress.holding', { n: e.n, weeks: win.weeks });
+      }
+      case 'movedOut': return t('recap.moved', { shop: short(e.shop) });
       case 'snub': return t('card.envelope.sent');
       case 'over':
         return t('end.' + e.ending + '.title', { rival: run.over && run.over.rival ? rival(run.over.rival) : '' });

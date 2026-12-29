@@ -25,22 +25,25 @@
   const word = w => PT.shops.WORDS.includes(w);
   const cardId = id => str(id) && Object.prototype.hasOwnProperty.call(PT.cards.INFO, id);
   const inDeck = name => id => PT.cards.DECK[name].includes(id);
-  const eventCard = id => inDeck('payment')(id) || inDeck('town')(id);
+  const eventCard = id => inDeck('payment')(id) || inDeck('town')(id) || id === 'poach';
   const flags = map(who, bool);
 
   // cards that are about one shop cannot be shown without it
   const NAMES_SHOP = ['sameday', 'rates', 'fraud', 'reader', 'baker', 'review', 'market'];
   const card = c => shape({ id: cardId, shop: maybe(shopAt), rival: optional(rival), feature: optional(feature) })(c)
-    && (!NAMES_SHOP.includes(c.id) || c.shop !== null) && (c.id !== 'ships' || (feature(c.feature) && rival(c.rival)));
+    && (!NAMES_SHOP.includes(c.id) || c.shop !== null) && (c.id !== 'ships' || (feature(c.feature) && rival(c.rival)))
+    && (c.id !== 'poach' || (who(c.who) && rival(c.rival)));
 
   // the fields each recap line, notice and teaser is drawn from
   const LINES = {
     took: ['shop', 'r'], tookHotel: ['r'], stayed: ['shop', 'r'], matched: ['shop'], streetYours: ['row'],
     streetBroke: ['row'], streetRival: ['r', 'row'], out: ['r'], bonus: ['amount'], mended: ['shop'], closed: ['shop'],
-    signed: ['shop', 'r'], rent: ['amount'], letDown: ['shop'],
+    signed: ['shop', 'r'], rent: ['amount'], letDown: ['shop'], kit: ['shop', 'r'], mouth: ['shop', 'r'], deal: ['shop', 'r'],
+    moved: ['shop'],
   };
   const NOTICES = {
     fedUp: ['shop', 'r'], shipped: ['feature', 'n'], ignored: ['shop'], mia: ['shop', 'feature'], jack: [], intro: ['week'],
+    kit: ['shop', 'r'], copied: ['r', 'n'], summer: [], winter: [], seasonOver: [], market: [], moving: ['shop'],
   };
   const TEASERS = { tut7: [], tut12: ['r'], forecast: ['card'], jack: [], hotel: [], street: ['row'] };
   const FIELD = {
@@ -69,7 +72,8 @@
     i: v => v === i, id: v => str(v) && Object.prototype.hasOwnProperty.call(PT.shops.ART, v), owner,
     hearts: v => int(v, 1, 3), busy: bool, fed: optional(v => int(v)), need: feature, worry: maybe(word), trade: str, clue: str,
     waver: optional(v => int(v)), cut: optional(bool), vow: optional(one('drops', 'people')), due: optional(v => int(v)),
-    free: optional(v => int(v)), warm: optional(v => int(v, 0, 9)),
+    free: optional(v => int(v)), warm: optional(v => int(v, 0, 9)), kind: optional(k => PT.sales.KINDS.includes(k)),
+    lock: optional(v => int(v)), kit: optional(v => int(v)), moving: optional(v => int(v)),
     hero: v => v === (x.id === PT.shops.HERO),
     addon: bool, since: v => int(v), wonWeek: v => int(v), shutUntil: v => int(v), shutBy: maybe(one('said', 'lost', 'later')),
     shutter: v => int(v), attacked: v => int(v), greyed: list(word),
@@ -84,8 +88,9 @@
   });
 
   const RUN = {
-    sale: optional(maybe(sale)), asked: optional(askId),
-    schema: v => v === 1, seed: num, rng: v => Number.isInteger(v), difficulty: one('easy', 'normal', 'hard'), run1: bool,
+    sale: optional(maybe(sale)), asked: optional(askId), used: optional(list(askId)),
+    schema: v => v === 1, town: optional(t => PT.towns.ORDER.includes(t)), seed: num, rng: v => Number.isInteger(v),
+    difficulty: one('easy', 'normal', 'hard'), run1: bool,
     week: v => int(v, 1, 40), phase: one('plan', 'recap', 'over'), cash: num, share: v => int(v, 0, 100),
     rounds: v => int(v), offered: v => int(v), visits: v => int(v, 0, 9), matches: v => int(v),
     shops: v => Array.isArray(v) && v.length === 16 && v.every(shopFits),

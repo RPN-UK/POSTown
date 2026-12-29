@@ -21,7 +21,7 @@
     6: ({ run }) => (run.shops[TONY].shutBy === 'said' ? t('tut.6no') : t('tut.6')),
     7: ({ pv }) => t('tut.7', { goal: pv.goal }),
     8: ({ run }, i) => (i === null ? t('tut.8grey') : t('tut.8', { shop: short(run, i) })),
-    9: ({ pv }) => t('tut.9', { street: NS.name.street(Math.max(0, pv.streets.indexOf('you'))) }),
+    9: ({ run, pv }) => t('tut.9', { street: NS.name.street(run, Math.max(0, pv.streets.indexOf('you'))) }),
     10: () => t('tut.10'),
     11: () => t('tut.11'),
     12: () => t('tut.12', { rival: NS.name.rival('titan') }),

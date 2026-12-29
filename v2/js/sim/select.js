@@ -70,6 +70,7 @@
       wavering: false, reach: false, cut: !!x.cut,
       short: 0, chips: [], fixes: [], shutWeeks: 0, shutBy: null, repComing: null, takesStreet: false,
       fee: 0, cap: 3, canAdd: false, closed: false,
+      lock: R.lockFee(s, x), kit: x.kit === s.week, moving: x.moving === s.week && x.hearts < 2,
     };
     if (yours) {
       Object.assign(view, {
@@ -88,7 +89,7 @@
     view.short = Math.max(0, view.theirs - view.yours);
     view.tag = shut ? 'shut' : R.gated(s, x) ? 'needs' : view.short ? 'short' : 'ready';
     Object.assign(view, { wavering: !shut && R.wavering(s, x), reach: !ahead && R.reach(s, x), fee: R.price(x, false) });
-    if (!ahead) Object.assign(view, { mood: R.mood(s, x.i), warm: x.warm || 0 });
+    if (!ahead) Object.assign(view, { mood: R.mood(s, x.i), warm: x.warm || 0, kind: x.kind || 'easy', sure: R.sure(s, x) });
     if (view.reach) view.fee = R.price(x, true);
     if (shut) Object.assign(view, { shutWeeks: x.shutUntil - s.week + 1 - ahead, shutBy: x.shutBy });
     const next = R.nextDoor(s, YOU, x.i), built = !!s.built[x.need];
@@ -166,7 +167,9 @@
     if (rival) return rival.line;
     const row = R.nearStreet(s);
     if (row !== null) return { key: 'takeStreet', row };
-    const short = R.goal(s) - R.count(s, YOU);
+    const win = R.winGoal(s);
+    if (win.type !== 'shops') return { key: win.met ? 'holdWeek' : 'goal' };
+    const short = win.need - win.have;
     return short <= 0 ? { key: 'holdWeek' } : { key: 'moreShops', n: short };
   }
   // In the order of what leaves you least time: a countdown in its last week outranks everything but going broke
@@ -242,9 +245,11 @@
     const threats = threatsOf(s, done), money = moneyOf(s, after, done), rival = countdown(s, after);
     const counts = { you: R.count(s, YOU) };
     for (const r of s.rivals) counts[r] = R.count(s, r);
-    const value = R.value(s);
+    const value = R.value(s), win = R.winGoal(s);
     return {
-      goal: R.goal(s), counts, rank: R.rankOf(s), ranks: R.ranks(s), shops: s.shops.map(x => shopView(s, x, ahead)), threats,
+      // goal: the length of the shop race on the bar. win: what wins this town
+      goal: win.type === 'retail' ? win.need : R.goal(s), win, counts, rank: R.rankOf(s), ranks: R.ranks(s),
+      shops: s.shops.map(x => shopView(s, x, ahead)), threats,
       sale: saleView(s), mend: done.mended, streets: ROWS.map(r => R.holder(s, r)), money, features: featuresOf(s), team: teamOf(s),
       fund: fundView(s), value: { value, stake: R.stake(value, s.share) }, board: boardOf(s, ahead),
       big: {

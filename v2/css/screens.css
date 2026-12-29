@@ -87,6 +87,8 @@ html #app #screen .w.fade{animation:w-fade 150ms ease-out}
 .ng-rivals{text-align:center;padding-top:4px}
 .ng-rivals p{margin-top:10px;font-size:16px;line-height:20px;font-weight:700}
 .ng-faces{display:flex;justify-content:center;gap:14px}
+.ng-rival{display:flex;flex-direction:column;align-items:center;gap:8px;width:96px}
+.ng-rival small{font-size:13px;line-height:15px;color:var(--muted);font-weight:700}
 .ng-face{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
   background:color-mix(in srgb,var(--who) 20%,var(--card));box-shadow:0 0 0 3px var(--who),var(--lift)}
 .ng-face > svg:last-child{position:absolute;right:-6px;bottom:-4px}
@@ -100,6 +102,13 @@ html #app #screen .w.fade{animation:w-fade 150ms ease-out}
 .ng-stars b{flex:none;min-width:104px}
 .ng-stars span{flex:1;color:var(--muted)}
 .ng-pick{flex:none;display:flex;flex-direction:column;gap:12px}
+.ng-about{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;line-height:20px}
+.ng-about span{color:var(--muted)}
+.ng-towns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.btn.ng-pin{min-height:44px;padding:4px 2px;gap:2px;font-size:12px;line-height:14px;flex-direction:column;
+  border-bottom:3px solid var(--neutral)}
+.btn.ng-pin.locked{color:var(--muted)}
+.btn.ng-pin[aria-pressed="true"]{background:var(--you);color:var(--paper);border-bottom:3px solid var(--you-lip)}
 .ng-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .btn.ng-level{border-bottom:4px solid var(--neutral)}
 .btn.ng-level[aria-pressed="true"]{background:var(--you);color:var(--paper);border-bottom:4px solid var(--you-lip)}

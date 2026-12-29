@@ -21,6 +21,7 @@
     if (!isObj(settings) || typeof settings.sound !== 'boolean' || typeof settings.vibrate !== 'boolean') return false;
     if (!MOTION.includes(settings.motion)) return false;
     if (!isObj(meta) || !isObj(meta.seen) || !isObj(meta.stars) || !LEVELS.every(l => Array.isArray(meta.stars[l]))) return false;
+    if (meta.towns !== undefined && !Array.isArray(meta.towns)) return false;
     return Array.isArray(meta.endings) && Array.isArray(meta.runs) && meta.runs.every(isObj) && runOk(run);
   }
   // -> { status: 'ok' | 'broken' | 'newer', data when ok }

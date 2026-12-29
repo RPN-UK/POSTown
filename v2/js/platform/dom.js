@@ -7,6 +7,9 @@
   const seed = /[?&]seed=(-?\d+)/.exec(query);
   PT.flags = Object.freeze({
     mute: flag('mute'), still: flag('still'), dev: flag('dev'), sw: flag('sw'), seed: seed ? +seed[1] | 0 : null,
+    // every town open, for testing on this computer
+    towns: /[?&]towns=all(?:&|$)/.test(query)
+      && /^(localhost|127\.0\.0\.1|\[::1\])$/.test((globalThis.location && location.hostname) || ''),
   });
 
   function h(tag, props, ...kids) {

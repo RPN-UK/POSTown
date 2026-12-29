@@ -23,6 +23,7 @@
     play: () => N.play(),
     newGame: () => N.newGame(),
     pickDifficulty: i => N.pickDifficulty(i.difficulty),
+    pickTown: i => N.pickTown(i.town),
     start: () => N.start(),
     restart: () => N.restart(),
     startFresh: () => { PT.save.startFresh(); N.welcome(); },

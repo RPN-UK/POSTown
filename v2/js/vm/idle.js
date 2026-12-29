@@ -17,6 +17,11 @@
     if (n.k === 'ignored') return t('notice.ignored', { hotel: NS.name.shop(run, n.shop) });
     if (n.k === 'mia') return t('notice.mia', { feature: NS.name.feature(n.feature), shop: NS.name.short(run, n.shop) });
     if (n.k === 'jack') return t('notice.jack');
+    if (n.k === 'summer' || n.k === 'winter' || n.k === 'market') return t('notice.' + n.k);
+    if (n.k === 'seasonOver') return t('notice.season.over');
+    if (n.k === 'moving') return t('notice.moving', { shop: NS.name.short(run, n.shop) });
+    if (n.k === 'kit') return t('notice.kit', { rival: NS.name.rival(n.r), shop: NS.name.short(run, n.shop) });
+    if (n.k === 'copied') return t('notice.copied', { rival: NS.name.rival(n.r), n: n.n });
     return n.k === 'intro' ? t('intro.' + n.week) : null;
   }
 
@@ -29,7 +34,7 @@
     return [...soon, ...run.notices.filter(n => !stale(run, n))];
   }
   // the shop the news on show is about, for the ring on the town and the tap on the line
-  const ABOUT_A_SHOP = ['fedUp', 'mia', 'ignored'];
+  const ABOUT_A_SHOP = ['fedUp', 'mia', 'ignored', 'kit', 'moving'];
   NS.newsShop = ctx => {
     const n = news(ctx.run, ctx.pv)[ctx.ui.noticeAt || 0];
     return n && ABOUT_A_SHOP.includes(n.k) ? n.shop : null;
@@ -53,9 +58,14 @@
   function goal(run, pv) {
     const n = pv.next;
     if (n.key === 'danger') return { text: danger(run, pv, n.shop), tone: 'bad' };
-    if (n.key === 'crown') return { text: t('next.crown', { goal: pv.goal, n: n.n }), tone: 'good' };
+    if (n.key === 'crown') {
+      const text = pv.win.type === 'shops' ? t('next.crown', { goal: pv.goal, n: n.n })
+        : t('progress.holding', { n: n.n, weeks: pv.win.weeks });
+      return { text, tone: 'good' };
+    }
+    if (n.key === 'goal') return { text: NS.goal.progress(run, pv.win) + '.', tone: 'ink' };
     if (n.key === 'rivalCrown') return { text: t('next.rivalCrown', { rival: NS.name.rival(n.r) }), tone: 'bad' };
-    if (n.key === 'takeStreet') return { text: t('next.takeStreet', { street: NS.name.street(n.row) }), tone: 'ink' };
+    if (n.key === 'takeStreet') return { text: t('next.takeStreet', { street: NS.name.street(run, n.row) }), tone: 'ink' };
     if (n.key === 'holdWeek') return { text: t('next.holdWeek'), tone: 'good' };
     // with nothing signed yet, "10 more shops to 10" would read as a slip
     const words = n.n >= pv.goal ? t('next.signShops', { goal: pv.goal }) : t('next.moreShops', { n: n.n, goal: pv.goal });
@@ -240,6 +250,13 @@
     }
     const promised = only === null ? owing(run).filter(x => !list.some(m => m.shop === x.i)) : [];
     list.push(...promised.filter(x => x.due <= run.week).map(x => vowMove(run, x)));
+    // one of yours wants a visit this week: it has given notice, or free kit is waiting on its counter
+    run.shops.forEach((x, i) => {
+      const view = pv.shops[i];
+      if (only === null && (view.kit || view.moving) && !list.some(m => m.shop === i)) {
+        list.push(move(run, 'vow', i, chip(t(view.moving ? 'move.moving' : 'move.kit'), 'bad')));
+      }
+    });
     const build = only === null ? vowBuild(run) : null;
     if (build) list.push(build);
     const jobs = list.length;

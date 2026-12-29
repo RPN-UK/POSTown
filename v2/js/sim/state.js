@@ -37,7 +37,7 @@
   const isShut = (s, x) => x.shutUntil >= s.week;
   const offer = (s, x) => 1 + (nextDoor(s, YOU, x.i) ? 1 : 0) + (s.built[x.need] ? 1 : 0);
   // a loyal shop wants its feature. Wavering opens one only once you have shipped something: proof you can.
-  const gated = (s, x) => isRival(x.owner) && (s.nBuilt ? loyalty(s, x) : full(s, x)) >= B.gateLoyalty && !s.built[x.need];
+  const gated = (s, x) => isRival(x.owner) && (s.nBuilt ? loyalty(s, x) : full(s, x)) >= R.gateAt(s) && !s.built[x.need];
   // 'shut' | 'needs' | 'ready' | 'short', first match wins (GDD 6.3)
   const tag = (s, x) => (isShut(s, x) ? 'shut' : gated(s, x) ? 'needs' : offer(s, x) >= loyalty(s, x) ? 'ready' : 'short');
   // one heart short of a shop that half price would win (GDD 6.2)
@@ -109,6 +109,9 @@
     delete x.due;
     delete x.free;
     delete x.warm;
+    delete x.lock;
+    delete x.kit;
+    delete x.moving;
     // a shop that changes hands under an open visit ends it
     if (s.sale && s.sale.shop === x.i) s.sale = null;
   }
@@ -157,7 +160,7 @@
 
   // ---------- new towns (GDD 9) ----------
   const blank = (seed, difficulty, run1) => ({
-    schema: 1, seed, rng: seed, difficulty, run1, week: 1, phase: 'plan',
+    schema: 1, seed, rng: seed, difficulty, run1, town: 'high', week: 1, phase: 'plan',
     cash: B.startCash[difficulty], share: 100, rounds: 0, offered: 0, visits: B.visits, matches: 0,
     shops: [], rivals: [], plans: [], grudge: {}, crown: 0, crownSeen: 0, rivalCrown: {},
     team: {}, hiredNow: {}, leaving: {}, gone: {}, built: {}, nBuilt: 0, building: null,
@@ -169,7 +172,7 @@
     start: {}, wk: { streets: [], alive: [], signed: [] },
   });
   const shop = (i, a) => ({
-    i, id: a.id, owner: a.owner, hearts: a.hearts, busy: a.busy, need: a.need, worry: a.worry,
+    i, id: a.id, owner: a.owner, hearts: a.hearts, busy: a.busy, need: a.need, worry: a.worry, kind: a.kind,
     trade: SHOPS.ART[a.id].trade, hero: a.id === SHOPS.HERO, clue: a.clue, addon: false, since: 1, wonWeek: 0,
     shutUntil: 0, shutBy: null, shutter: 0, attacked: 0, greyed: [],
   });
@@ -180,24 +183,27 @@
     s.deck = { payment: PT.cards.DECK.payment.slice(), town: PT.cards.DECK.town.slice() };
   }
 
-  // Titan plus two of the other six, the same shape of town, shuffled within each street (GDD 9.2).
+  // Three of the seven rivals in the town's own layout, shuffled within each street (GDD 9.2, js/data/towns.js).
   function laterTown(s) {
-    const [b, d] = rnd.shuffle(s, PT.rivals.ORDER.slice(1));
-    const T = 'titan', F = SHOPS.FEATURES, W = SHOPS.WORDS;
+    const [T, b, d] = rnd.shuffle(s, PT.rivals.ORDER.slice());
+    const F = SHOPS.FEATURES, W = SHOPS.WORDS;
     s.rivals = [T, b, d];
+    const town = PT.towns.INFO[s.town], who = { A: T, B: b, C: d };
+    const rows = town.rows.map(line => line.match(/[ABC]\d|\./g).map(c => (c === '.' ? [GREY, 1] : [who[c[0]], +c[1]])));
     const pool = [...SHOPS.RUN1.map(x => x.id).filter(id => id !== SHOPS.HERO), ...SHOPS.EXTRA];
-    const ids = rnd.shuffle(s, pool).slice(0, 15);
+    // a town's own two shops are always in it
+    const own = town.extra, others = rnd.shuffle(s, pool).slice(0, 15 - own.length);
+    const ids = own.length ? rnd.shuffle(s, [...own, ...others]) : others;
     const heroCol = rnd.chance(s, 0.5) ? 1 : 2;
-    const high = rnd.shuffle(s, [[b, 3], [b, 2], [GREY, 1]]);
-    high.splice(heroCol, 0, [T, 3, true]);
-    const streets = [
-      [[T, 3], [T, 3], [T, 3], [GREY, 1]], high,
-      [[GREY, 1], [GREY, 1], [d, 2], [d, 3]], [[T, 1], [b, 3], [d, 2], [GREY, 1]],
-    ];
+    const high = rnd.shuffle(s, rows[1]);
+    high.splice(heroCol, 0, [who[town.hero], 3, true]);
+    const streets = [rows[0], high, rows[2], rows[3]];
+    const bigClue = s.town === 'high' ? SHOPS.HERO : 'big.' + s.town;
     // four each of three features and three Bookings: the big account is the fourth
     const needs = rnd.shuffle(s, [...F, ...F, ...F, ...F.filter(f => f !== 'bookings')]);
     const extra = [0, 1, 2].map(() => rnd.pick(s, W));
     const worries = rnd.shuffle(s, [...W, ...W, ...W, ...W, ...extra]);
+    const K = PT.sales.KINDS, kinds = rnd.shuffle(s, [...K, ...K, ...K]);
     const lines = Array.from({ length: SHOPS.CLUES_PER_WORRY }, (_, n) => n);
     const clues = {};
     for (const w of W) clues[w] = rnd.shuffle(s, lines);
@@ -207,10 +213,11 @@
       const busy = rnd.pick(s, [0, 1, 2, 3].filter(c => !line[c][2]));
       line.forEach(([owner, hearts, isHero], c) => {
         let a;
-        if (isHero) a = { id: SHOPS.HERO, owner, hearts, busy: false, need: 'bookings', worry: null, clue: SHOPS.HERO };
+        if (isHero) a = { id: SHOPS.HERO, owner, hearts, busy: false, need: 'bookings', worry: null, clue: bigClue };
         else {
           const worry = worries[n];
-          a = { id: ids[n], owner, hearts, busy: c === busy, need: needs[n], worry, clue: worry + '.' + clues[worry].pop() };
+          const clue = worry + '.' + clues[worry].pop();
+          a = { id: ids[n], owner, hearts, busy: c === busy, need: needs[n], worry, clue, kind: kinds[n] };
           n++;
         }
         s.shops.push(shop(r * 4 + c, a));
@@ -226,6 +233,8 @@
     const o = opts || {};
     const difficulty = Object.prototype.hasOwnProperty.call(B.startCash, o.difficulty) ? o.difficulty : 'normal';
     const s = blank(rnd.seed(o.seed === undefined ? 1 : o.seed), difficulty, o.run1 !== false);
+    // the first game is always the High Street
+    if (!s.run1 && Object.prototype.hasOwnProperty.call(PT.towns.INFO, o.town)) s.town = o.town;
     if (s.run1) firstTown(s); else laterTown(s);
     for (const r of s.rivals) s.start[r] = count(s, r);
     R.rivalPlans(s, null);

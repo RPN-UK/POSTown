@@ -27,13 +27,15 @@
       // half price is offered only where it is the heart that was missing
       if (a.cut ? !R.reach(s, x) : t === 'short') return fail(t === 'short' ? 'short' : 'invalid');
       if (x.greyed.includes(a.word)) return fail('greyed');
+      // a locked-in shop is only worth knocking on with the way out in your pocket
+      if (R.locked(s, x) && !R.can(s, R.lockFee(s, x))) return fail('noCash');
       // one visit at a time (GDD 6.9)
       return s.sale ? fail('midVisit') : noVisits(s);
     },
     answer(s, a) {
       if (!s.sale || s.sale.answer !== null || (a.choice !== 'a' && a.choice !== 'b')) return fail('invalid');
       const cost = R.askCost(s, a.choice);
-      return !cost || R.can(s, cost) ? null : fail('noCash');
+      return !cost || R.can(s, cost + R.lockFee(s, s.shops[s.sale.shop])) ? null : fail('noCash');
     },
     close(s, a) {
       if (!s.sale || (a.how !== 'ask' && a.how !== 'later')) return fail('invalid');
@@ -42,8 +44,8 @@
     look(s, a) {
       const x = yours(s, a.shop);
       if (!x) return fail('invalid');
-      // a promised visit can always be made, however many hearts the shop has
-      if (x.vow !== 'people') {
+      // a promised visit, or one to clear away free kit, can always be made, however many hearts the shop has
+      if (x.vow !== 'people' && x.kit !== s.week) {
         if (!x.hero && x.hearts >= 3) return fail('full');
         if (!x.hero && x.hearts >= R.cap(s, x)) return needs('needsThird', x.need);
       }
@@ -142,8 +144,12 @@
       s.visits--;
       s.stats.pitches++;
       if (!guided) {
-        R.openSale(s, x, a);
-        R.emit(ev, 'visit', { shop: x.i });
+        // far enough ahead and the opening alone does it; it still sets what you owe them
+        if (R.sure(s, x)) R.sign(s, x, a, a.word, ev);
+        else {
+          R.openSale(s, x, a);
+          R.emit(ev, 'visit', { shop: x.i });
+        }
         return;
       }
       // the two guided pitches are answered at once. Rosa cannot say no if she is the first call of run 1 (GDD 8.2),
@@ -159,12 +165,14 @@
       s.visits--;
       R.emit(ev, 'hearts', { shop: x.i, delta: R.gain(s, x), by: 'look' });
       R.keep(s, x, 'people', ev);
+      delete x.kit;
       if (x.hero) s.care = s.week;
     },
     addon(s, a, ev) {
       s.visits--;
       R.addFeature(s, s.shops[a.shop], ev, 'addon');
       R.keep(s, s.shops[a.shop], 'people', ev);
+      delete s.shops[a.shop].kit;
     },
     // courtVisits visits, one a week; the last needs Bookings
     court(s, a, ev) {

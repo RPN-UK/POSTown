@@ -154,7 +154,8 @@
   function newGameScreen() {
     s.ui.seed = F.clockSeed();
     s.ui.difficulty = F.lastDifficulty(meta());
-    s.ui.draft = F.laterRun(s.ui.seed, s.ui.difficulty);
+    s.ui.town = F.lastTown(meta());
+    s.ui.draft = F.laterRun(s.ui.seed, s.ui.difficulty, s.ui.town);
     switchTo('newGame');
     S.render();
   }
@@ -208,15 +209,24 @@
   function pickDifficulty(difficulty) {
     if (s.screen !== 'newGame') return;
     s.ui.difficulty = difficulty;
-    s.ui.draft = F.laterRun(s.ui.seed, difficulty);
+    s.ui.draft = F.laterRun(s.ui.seed, difficulty, s.ui.town);
+    S.render();
+  }
+
+  // a town still to be opened may be looked at, not started
+  function pickTown(town) {
+    if (s.screen !== 'newGame') return;
+    s.ui.town = town;
+    s.ui.draft = F.laterRun(s.ui.seed, s.ui.difficulty, town);
     S.render();
   }
 
   function start() {
-    if (s.screen === 'newGame' && s.ui.draft) begin(s.ui.draft);
+    if (s.screen !== 'newGame' || !s.ui.draft) return;
+    if (PT.towns.open(meta(), PT.flags.towns).includes(s.ui.draft.town)) begin(s.ui.draft);
   }
 
   PT.nav = Object.freeze({
-    go, park, ack, back, cancelPlay, welcome, enterGame, newGameScreen, ending, play, restart, newGame, pickDifficulty, start,
+    go, park, ack, back, cancelPlay, welcome, enterGame, newGameScreen, ending, play, restart, newGame, pickDifficulty, pickTown, start,
   });
 })(globalThis.PT || (globalThis.PT = {}));

@@ -90,7 +90,7 @@
     const card = run.prop ? PT.cards.INFO[run.prop.id] : null;
     const news = game && route.name === 'recap' && NS.recapSpots ? NS.recapSpots(ctx) : { shops: [], row: null };
     return {
-      mode, week: run.week, goal: pv.goal, spots: news.shops,
+      mode, week: run.week, town: run.town || 'high', goal: pv.goal, spots: news.shops,
       shops: run.shops.map((x, i) => shopView(ctx, i, mode)),
       streets: pv.streets.map(holder => ({ holder: holder || 'none', gain: t('town.street', { amount: M(B.streetFee) }) })),
       hq: { stage: stage(count), hired: Object.keys(run.team).length, building: !!run.building, label: t('aria.hq') },

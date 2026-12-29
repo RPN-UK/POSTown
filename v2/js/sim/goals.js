@@ -45,12 +45,14 @@
 
   // steps 7 and 8: your weeks at the top, then each rival's. Returns {ending, rival} when the run is decided.
   function crowns(s, ev) {
-    s.crown = R.count(s, YOU) >= goal(s) ? s.crown + 1 : 0;
+    // what counts depends on the town; rivals always win the same way
+    const won = R.winGoal(s);
+    s.crown = won.met ? s.crown + 1 : 0;
     if (s.crown) {
       if (!s.crownSeen) s.crownSeen = s.week;
       R.emit(ev, 'crown', { n: s.crown });
     }
-    if (s.crown >= B.crownWeeks) return { ending: 'won', rival: null };
+    if (s.crown >= won.weeks) return { ending: 'won', rival: null };
     for (const r of s.rivals) {
       const n = R.count(s, r);
       s.stats.maxRival = Math.max(s.stats.maxRival, n);

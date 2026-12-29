@@ -73,8 +73,12 @@
     if (!state || !state.over || state.over.recorded) return state;
     const { meta } = ensure(), over = state.over;
     const level = LEVELS.includes(state.difficulty) ? state.difficulty : 'normal';
-    const row = { week: over.week, ending: over.ending, grade: over.grade, difficulty: level, shops: over.shops };
+    const town = state.town || 'high';
+    const row = { week: over.week, ending: over.ending, grade: over.grade, difficulty: level, shops: over.shops, town };
     meta.runs = [...meta.runs, row].slice(-RUNS_KEPT);
+    // a win opens the next town
+    const won = ['legend', 'independent'].includes(over.ending);
+    if (won && !(meta.towns || []).includes(town)) meta.towns = [...(meta.towns || []), town];
     if (!meta.endings.includes(over.ending)) meta.endings.push(over.ending);
     for (const star of over.stars || []) if (!meta.stars[level].includes(star)) meta.stars[level].push(star);
     const done = { ...state, over: { ...over, recorded: true } };

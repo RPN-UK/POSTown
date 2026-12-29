@@ -12,6 +12,7 @@
       feature: v.feature ? NS.name.feature(v.feature) : '',
       amount: v.amount === null ? '' : M(v.amount),
       a: v.stake ? M(v.stake[0]) : '', b: v.stake ? M(v.stake[1]) : '',
+      who: v.who ? t('team.' + v.who + '.name') : '',
     };
   }
 
@@ -42,7 +43,8 @@
       }), { choice: o.choice, chips: [...now, ...shown(o).map(c => mark(run, c))] });
     });
     // a card about people shows them: the two on offer, or the owner at their own counter
-    const faces = v.id === 'firsthire' ? options.filter(o => o.choice !== 'no').map(o => o.choice) : null;
+    const faces = v.id === 'firsthire' ? options.filter(o => o.choice !== 'no').map(o => o.choice)
+      : v.id === 'poach' ? [v.who] : null;
     const window = !faces && v.art === 'shop' && v.shop !== null && ctx.pv ? NS.town(ctx).shops[v.shop] : null;
     return {
       id: v.id, art: v.art, faces, window, title: t('card.' + key + '.title', p), body: t('card.' + key + '.body', p), options,

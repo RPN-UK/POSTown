@@ -7,7 +7,7 @@
     cost: 'quiet', gain: 'good', visit: 'quiet', wage: 'quiet', heartUp: 'good', heartUp2: 'good', heartDown: 'bad', shuts: 'bad',
     closes: 'bad', allDown: 'bad', allUp: 'good', allFull: 'good', rivalsDown: 'good', doubled: 'good', advance: 'good',
     rates: 'good', plusShop: 'good', boardUp: 'bad', nothing: 'good', repsHome: 'good', leaderUp: 'bad', repsUp: 'bad',
-    rivalShop: 'bad', plusVisit: 'good',
+    rivalShop: 'bad', plusVisit: 'good', stays: 'good', leaves: 'bad',
   };
 
   const isEventWeek = w => w >= C.eventFrom && w % 2 === 0;
@@ -34,6 +34,7 @@
   // next week's event, for the recap. No randomness: the deck order is already set.
   function forecastId(s) {
     const w = s.week + 1;
+    if (R.poachWeek(s, w)) return 'poach';
     return isEventWeek(w) ? deckFor(s, w).find(id => eligible(s, id, w, true)) || null : null;
   }
 
@@ -73,6 +74,8 @@
       card = { id: 'envelope', shop: null, rival: 'titan' };
     } else if (w === B.hireFrom.jack && !Object.keys(s.team).length) {
       card = { id: 'firsthire', shop: null };
+    } else if (R.poachWeek(s, w)) {
+      card = { id: 'poach', shop: null, rival: 'brightline', who: R.dearestHire(s) };
     } else if (isEventWeek(w)) {
       const deck = deckFor(s, w), k = deck.findIndex(id => eligible(s, id, w));
       if (k >= 0) card = eventCard(s, deck.splice(k, 1)[0]);
@@ -174,6 +177,7 @@
       Bn(0, 0, [louder(s) ? chip('repsUp', { r: 'titan' }) : chip('nothing')]),
     ],
     market: s => [A(-C.market, 1, [chip('plusShop')]), Bn(0, 0, [chip('rivalShop', { r: leader(s) })])],
+    poach: () => [A(-B.poachPay, 0, [chip('stays')]), Bn(0, 0, [chip('leaves')])],
     firsthire: () => [
       option('jack', -B.wage.jack, 0, [chip('wage', { amount: B.wage.jack })]),
       option('omar', -B.wage.omar, 0, [chip('wage', { amount: B.wage.omar })]),
@@ -267,6 +271,7 @@
     buyout(s, c, x, yes, ev) { if (yes) giveShop(s, x, YOU, B.winHearts[s.difficulty], ev); },
     festival(s, c, x, yes, ev) { if (yes) sendHome(s, comingFor(s), ev); },
     expo(s, c, x, yes, ev) { if (yes) { each(s, theirs(s), R.lose, ev); s.visits++; } },
+    poach(s, c, x, yes) { if (!yes) R.letGo(s, c.who); },
   };
 
   const logged = (s, c, choice) => {
@@ -310,7 +315,7 @@
       id: c.id, variant: c.good ? 'good' : null, shop: c.shop,
       rival: c.rival || (c.id === 'tribune' || c.id === 'market' ? leader(s) : null),
       feature: c.feature || (c.good ? 'offline' : null), amount: null, stake: null,
-      who: c.id === 'reader' && s.team.mia ? 'mia' : null, art: PT.cards.INFO[c.id].art,
+      who: c.id === 'poach' ? c.who : c.id === 'reader' && s.team.mia ? 'mia' : null, art: PT.cards.INFO[c.id].art,
     };
     if (offer) {
       view.amount = offer.amount;

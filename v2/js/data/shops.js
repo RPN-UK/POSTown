@@ -11,21 +11,25 @@
     bloom: ['florist', 2, 'flat', 2], goldencrust: ['bakery', 1, 'hip', 0], marigolds: ['florist', 3, 'gable', 1],
     fixit: ['hardware', 1, 'saw', 2], wonders: ['toys', 2, 'mansard', 0], dailygrind: ['cafe', 0, 'flat', 0],
     snipsnip: ['barber', 2, 'hip', 1], corked: ['wine', 1, 'gable', 1], harbour: ['chippy', 3, 'flat', 2],
+    // the shops only one town has (js/data/towns.js)
+    shellshack: ['toys', 1, 'gable', 1], bigwhip: ['icecream', 0, 'hip', 2], barrow: ['grocer', 1, 'mansard', 0],
+    loaf: ['bakery', 3, 'flat', 1], inkwell: ['books', 1, 'saw', 0], chai: ['cafe', 2, 'hip', 2],
+    megapet: ['pet', 0, 'saw', 1], toolbarn: ['hardware', 3, 'gable', 0],
   };
   const ART = {};
   for (const [id, [trade, wall, roof, roofC]] of Object.entries(LOOKS)) ART[id] = Object.freeze({ trade, wall, roof, roofC });
 
   // Run 1, by shop index (row * 4 + column; row 0 is Station Road): [id, owner, hearts, busy, need, worry]
   const RUN1 = [
-    ['pantry', 'titan', 3, false, 'tap', 'people'], ['crumb', 'titan', 3, true, 'offline', 'price'],
-    ['bells', 'titan', 3, false, 'bookings', 'drops'], ['books', 'none', 1, false, 'tap', 'price'],
-    ['kettle', 'nimbus', 3, false, 'offline', 'drops'], ['hotel', 'titan', 3, false, 'bookings', null],
-    ['scoop', 'nimbus', 2, true, 'tap', 'people'], ['spoke', 'none', 1, false, 'stock', 'people'],
-    ['greenleaf', 'none', 1, false, 'stock', 'price'], ['juno', 'none', 1, false, 'stock', 'people'],
-    ['paws', 'flux', 2, false, 'bookings', 'price'], ['fryday', 'flux', 3, true, 'offline', 'drops'],
-    ['rosa', 'titan', 1, false, 'offline', 'drops'], ['tony', 'none', 1, false, 'bookings', 'price'],
-    ['patel', 'flux', 2, false, 'stock', 'people'], ['bloom', 'nimbus', 3, true, 'tap', 'drops'],
-  ].map(([id, owner, hearts, busy, need, worry]) => Object.freeze({ id, owner, hearts, busy, need, worry }));
+    ['pantry', 'titan', 3, false, 'tap', 'people', 'haggler'], ['crumb', 'titan', 3, true, 'offline', 'price', 'wary'],
+    ['bells', 'titan', 3, false, 'bookings', 'drops', 'hurry'], ['books', 'none', 1, false, 'tap', 'price', 'easy'],
+    ['kettle', 'nimbus', 3, false, 'offline', 'drops', 'neighbour'], ['hotel', 'titan', 3, false, 'bookings', null],
+    ['scoop', 'nimbus', 2, true, 'tap', 'people', 'haggler'], ['spoke', 'none', 1, false, 'stock', 'people', 'wary'],
+    ['greenleaf', 'none', 1, false, 'stock', 'price', 'hurry'], ['juno', 'none', 1, false, 'stock', 'people', 'easy'],
+    ['paws', 'flux', 2, false, 'bookings', 'price', 'neighbour'], ['fryday', 'flux', 3, true, 'offline', 'drops', 'haggler'],
+    ['rosa', 'titan', 1, false, 'offline', 'drops', 'easy'], ['tony', 'none', 1, false, 'bookings', 'price', 'easy'],
+    ['patel', 'flux', 2, false, 'stock', 'people', 'neighbour'], ['bloom', 'nimbus', 3, true, 'tap', 'drops', 'wary'],
+  ].map(([id, owner, hearts, busy, need, worry, kind]) => Object.freeze({ id, owner, hearts, busy, need, worry, kind }));
 
   PT.shops = Object.freeze({
     FEATURES: Object.freeze(['offline', 'stock', 'bookings', 'tap']),

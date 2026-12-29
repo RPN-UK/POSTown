@@ -19,6 +19,10 @@
     if (s.key === 'weekly') {
       return { text: t('status.weekly', { amount: D(s.amount) }), tone: s.amount > 0 ? 'good' : s.amount < 0 ? 'bad' : 'muted' };
     }
+    // another town's goal is not held for four weeks
+    if (s.key === 'holding' && pv.win.type !== 'shops') {
+      return { text: t('progress.status', { n: s.n, weeks: pv.win.weeks }), tone: TONES.holding };
+    }
     return { text: t('status.' + s.key, { rival: s.r ? NS.name.rival(s.r) : '', n: s.n }), tone: TONES[s.key] };
   }
 
@@ -52,31 +56,36 @@
   NS.hud = function (ctx) {
     const { run, pv } = ctx;
     if (!run) return null;
-    const goal = pv.goal, count = pv.counts.you;
-    const slots = Array.from({ length: goal }, (_, i) => ({ on: i < count, joined: null }));
+    const count = pv.counts.you, win = pv.win;
+    // only a bar of shops can carry the rivals: the other goals are measured in something else
+    const shops = win.type === 'shops' || win.type === 'retail';
+    const bar = NS.goal.slots(win, count, pv.goal), goal = bar.of;
+    const slots = Array.from({ length: goal }, (_, i) => ({ on: i < bar.filled, joined: null }));
     // the big account is one joined pair, at the end of your run of slots
-    if (run.shops.some(x => x.hero && x.owner === 'you') && count >= 2) {
+    if (shops && run.shops.some(x => x.hero && x.owner === 'you') && count >= 2) {
       const at = Math.min(count, goal) - 2;
       slots[at].joined = 'first';
       slots[at + 1].joined = 'second';
     }
     const top = leader(run, pv);
-    const flag = top ? {
+    const flag = top && shops ? {
       at: Math.max(0, Math.min(goal - 1, pv.counts[top] - 1)), owner: top, pips: run.rivalCrown[top] || 0, count: pv.counts[top],
     } : null;
     // near the end of the bar the mark hangs leftwards, clear of the menu button
     if (flag) flag.end = flag.at >= goal - 2;
     return {
-      cash: run.cash, cashText: M(run.cash), status: status(run, pv), goal, slots, flag, pins: pins(run, pv, goal, flag),
-      crown: run.crown, count,
-      countText: count > goal ? t('hud.over', { n: count }) : t('hud.count', { n: count, goal }),
+      cash: run.cash, cashText: M(run.cash), status: status(run, pv), goal, slots, flag,
+      pins: shops ? pins(run, pv, goal, flag) : [], crown: run.crown, weeks: win.weeks, count: bar.filled,
+      countText: win.type !== 'shops' ? NS.goal.bare(win)
+        : count > goal ? t('hud.over', { n: count }) : t('hud.count', { n: count, goal }),
       rankText: PT.fmt.ordinal(pv.rank), rank: pv.rank, weekText: t('hud.week', { n: run.week }),
       // the labels carry the figures the buttons show, so a screen reader hears them too
       labels: {
         cash: t('hud.cash', { amount: M(run.cash), status: status(run, pv).text }),
-        bar: t('hud.bar', {
-          n: count, goal, rank: PT.fmt.ordinal(pv.rank), week: run.week,
-          rival: NS.name.rival(top || 'titan'), m: top ? pv.counts[top] : 0,
+        bar: t(win.type === 'shops' ? 'hud.bar' : 'progress.bar', {
+          n: count, goal: win.type === 'shops' ? goal : NS.goal.words(win), progress: NS.goal.bare(win),
+          rank: PT.fmt.ordinal(pv.rank), week: run.week,
+          rival: NS.name.rival(top || run.rivals[0]), m: top ? pv.counts[top] : 0,
         }),
         menu: t('hud.menu'),
       },

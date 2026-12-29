@@ -11,7 +11,7 @@
   const buildCost = s => (s.nBuilt < B.buildCost.length ? B.buildCost[s.nBuilt] - (s.team.mia ? B.miaOff : 0) : 0);
   const buildWeeks = s => (s.team.mia ? 1 : B.buildWeeks);
   const jackWeek = s => s.week % B.jackEvery === 0;
-  const visitsFor = s => B.visits + (s.team.jack && jackWeek(s) ? 1 : 0);
+  const visitsFor = s => B.visits + (s.team.jack && jackWeek(s) ? 1 : 0) + (R.marketDay(s) ? 1 : 0);
 
   const canAddon = (s, x) => x.owner === R.YOU && !x.hero && !!s.built[x.need] && !x.addon;
   function addFeature(s, x, ev, by) {

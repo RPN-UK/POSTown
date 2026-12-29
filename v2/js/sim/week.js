@@ -13,6 +13,10 @@
     }
     for (const h of done.held) saved.push({ k: 'stayed', shop: h.shop, r: h.r });
     for (const i of done.letDown) took.push({ k: 'letDown', shop: i });
+    for (const m of done.kit) took.push({ k: 'kit', shop: m.shop, r: m.r });
+    for (const m of done.mouth) took.push({ k: 'mouth', shop: m.shop, r: m.r });
+    for (const d of done.deal) others.push({ k: 'deal', shop: d.shop, r: d.r });
+    for (const i of done.movedOut) took.push({ k: 'moved', shop: i });
     for (const m of done.matched) saved.push({ k: 'matched', shop: m.shop, r: m.r });
     for (let row = 0; row < 4; row++) {
       const was = s.wk.streets[row], now = R.holder(s, row);
@@ -95,6 +99,7 @@
     const was = R.board(s), before = s.cash;
     const mended = R.mend(s, ev);
     const moves = R.resolve(s, ev);
+    const deal = R.streetDeal(s, ev), kit = R.kitCost(s, ev), movedOut = R.movesOut(s, ev);
     R.boardEvents(s, was, ev);
     R.digIn(s, ev);
     for (const x of s.shops) delete x.waver;
@@ -111,7 +116,7 @@
       s.forecast = R.forecastId(s);
       if (s.forecast) R.emit(ev, 'forecast', { id: s.forecast });
     }
-    const done = { ...moves, mended, letDown };
+    const done = { ...moves, deal, kit, movedOut, mended, letDown };
     const lines = recapLines(s, done);
     if (!lines.some(l => l.k !== 'rent')) lines.push(...standing(s));
     s.recap = { week: s.week, cash: s.cash - before, lines, teaser: ended ? null : teaser(s) };
@@ -128,13 +133,19 @@
   // a finished build ships: your shops that need it gain a heart, theirs lose one
   function launch(s, ev) {
     if (!s.building || s.building.ready > s.week) return;
-    const f = s.building.feature, up = [], down = [];
+    const f = s.building.feature, up = [], down = [], copied = [];
     s.built[f] = true;
     s.building = null;
     for (const x of s.shops) {
       if (x.need !== f) continue;
       if (x.owner === YOU) {
         if (R.gain(s, x)) up.push(x.i);
+      } else if (x.owner === 'stackr' && !x.hero) {
+        // Stackr ships the same thing: its shops gain from your idea
+        if (x.hearts < 3) {
+          x.hearts++;
+          copied.push(x.i);
+        }
       } else if (R.isRival(x.owner) && !x.hero && x.hearts > 1) {
         x.hearts--;
         down.push(x.i);
@@ -143,7 +154,9 @@
     R.emit(ev, 'launch', { feature: f, up, down });
     for (const i of up) R.emit(ev, 'hearts', { shop: i, delta: 1, by: 'launch' });
     for (const i of down) R.emit(ev, 'hearts', { shop: i, delta: -1, by: 'launch' });
+    for (const i of copied) R.emit(ev, 'hearts', { shop: i, delta: 1, by: 'copy' });
     s.notices.push({ k: 'shipped', feature: f, n: up.length + down.length });
+    if (copied.length) s.notices.push({ k: 'copied', r: 'stackr', n: copied.length });
   }
   // the big account loses a heart each time it waits too long for Look after. On 1 heart it closes for the week (GDD 8.7).
   function neglect(s, ev) {
@@ -213,6 +226,7 @@
     s.review = null;
     s.notices = [];
     s.tut.threat = false;
+    R.townNews(s);
     launch(s, ev);
     neglect(s, ev);
     s.visits = R.visitsFor(s);
@@ -227,6 +241,8 @@
     offers(s);
     R.markWeek(s);
     R.rivalPlans(s, ev);
+    R.freeKit(s, ev);
+    R.givesNotice(s, ev);
     R.deal(s, ev);
     // one line each, once, as each new thing appears in run 1 (GDD 10). Money and its rent line come in week 2.
     if (s.run1 && !s.tut.off && s.week === 2) s.notices.push({ k: 'intro', week: 3 }, { k: 'intro', week: 2 });
