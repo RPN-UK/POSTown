@@ -58,7 +58,7 @@
         h('p', null, s.text))));
       const key = h('ul.signs', null, vm.signs.map(s => h('li', null, h('span', { 'aria-hidden': 'true' }, sign(s.id)), s.text)));
       // the sheet scrolls, so it takes both pages at once and Close does the job of Got it
-      if (vm.bare) { page(el, 'howto', vm, act, [steps, key, h('p.rule', null, vm.rule)], null); return; }
+      if (vm.bare) { page(el, 'howto', vm, act, [btn(vm.replay, act), steps, key, h('p.rule', null, vm.rule)], null); return; }
       // in the panel the rule stands under the title, so the key fits without scrolling
       if (vm.page === 'signs') { page(el, 'howto', vm, act, key, btn(vm.button, act), vm.rule); return; }
       page(el, 'howto', vm, act, steps, h('div.row2', null, btn(vm.more, act), btn(vm.button, act)));

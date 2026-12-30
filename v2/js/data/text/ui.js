@@ -172,6 +172,14 @@
     'newgame.title': 'New game', 'newgame.rivals': 'This time: {names}',
     'difficulty.easy': 'Easy', 'difficulty.normal': 'Normal', 'difficulty.hard': 'Hard',
 
+    // The picture guide a new player sees first (GDD 23)
+    'guide.visit.title': 'Visit the shops', 'guide.visit.text': 'Tap one to call in. You get {n} {n:visit|visits} a week.',
+    'guide.win.title': 'Win the owner over', 'guide.win.says': 'My till keeps dying!',
+    'guide.win.text': 'Pick what bothers them, answer their doubt, then ask.',
+    'guide.hold.title': 'Get paid, hold on',
+    'guide.hold.text': 'End the week to get paid. Rivals fight back. Hold {goal} shops for {weeks} weeks to win.',
+    'guide.next': 'Next', 'guide.go': "Let's play", 'guide.step': 'Step {n} of {of}', 'guide.replay': 'Watch how to play',
+
     // Screen reader labels and words laid over the town (GDD 18.3)
     'aria.town': 'The town', 'aria.hq': 'Your HQ', 'aria.cafe': "Mum's café",
     'aria.board': 'Board review in week {n}: shops {shops}, takings {takings}, happy {happy}',

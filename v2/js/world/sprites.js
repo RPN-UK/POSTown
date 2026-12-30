@@ -312,7 +312,20 @@
       c.restore();
     }
   }
+  // One shop on its plot, filling a canvas of its own: the pictures a new player is shown.
+  function front(canvas, s, ratio) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    const c = canvas.getContext('2d'), b = { x: 3, y: 3, w: w - 6, h: h - 8 };
+    c.setTransform(ratio, 0, 0, ratio, 0, 0);
+    lot(c, b, s.owner, 0);
+    shopStatic(c, b, s);
+    shopLive(c, b, s, 0, {});
+    shopMarks(c, b, s, 0, {});
+  }
   PT.sprites = Object.freeze({
-    lot, shopStatic, shopLive, shopMarks, tagAt, markScale, badgeAt, heartsAt, bladeAt, bigAt, awning, shutter, flag, bladeSign,
+    front, lot, shopStatic, shopLive, shopMarks, tagAt, markScale, badgeAt, heartsAt, bladeAt, bigAt, awning, shutter, flag, bladeSign,
   });
 })(globalThis.PT || (globalThis.PT = {}));

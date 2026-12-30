@@ -4,7 +4,7 @@
   'use strict';
   const freshUi = () => ({
     result: null, parked: false, noticeAt: 0, allMoves: false, spot: null, moments: [], hint: null, reviewSeen: false,
-    playing: null, draft: null, difficulty: 'normal', seed: 0, install: 'manual', canVibrate: false,
+    playing: null, draft: null, difficulty: 'normal', seed: 0, install: 'manual', canVibrate: false, guide: null,
   });
 
   const s = {

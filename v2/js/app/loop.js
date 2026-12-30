@@ -22,6 +22,9 @@
     home: () => N.welcome(),
     play: () => N.play(),
     newGame: () => N.newGame(),
+    guide: () => N.guide('welcome'),
+    guidePage: i => N.guidePage(i.page),
+    guideDone: () => N.guideDone(),
     pickDifficulty: i => N.pickDifficulty(i.difficulty),
     pickTown: i => N.pickTown(i.town),
     start: () => N.start(),
@@ -153,6 +156,7 @@
     const screen = extra.screen || (state && (route || F.unfinished(state)) ? 'game' : 'welcome');
     if (screen === 'welcome') N.welcome();
     else if (screen === 'newGame') N.newGameScreen();
+    else if (screen === 'guide') N.guide('play');
     else if (screen === 'ending') N.ending();
     else {
       N.enterGame();

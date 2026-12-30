@@ -92,6 +92,7 @@
   function backRules() {
     if (PT.overlay.isOpen) { S.closeSheet(); return true; }
     if (s.screen === 'boot' || s.screen === 'welcome') return false;
+    if (s.screen === 'guide' && s.ui.guide.page > 0) { guidePage(s.ui.guide.page - 1); return true; }
     if (s.screen !== 'game') { welcome(); return true; }
     const from = S.route();
     if (s.playing) {
@@ -186,10 +187,33 @@
   }
   const firstRun = () => begin(F.firstRun(F.clockSeed(), meta()));
 
+  // ---------- the picture guide ----------
+  // Shown once, before a new player's first week; How to play on the welcome shows it again.
+  function guide(from) {
+    s.ui.guide = { page: 0, from };
+    switchTo('guide');
+    S.render();
+  }
+  function guidePage(page) {
+    if (s.screen !== 'guide') return;
+    s.ui.guide.page = Math.max(0, page);
+    S.render();
+  }
+  // Next on the last picture, or Skip
+  function guideDone() {
+    if (s.screen !== 'guide') return;
+    const { from } = s.ui.guide;
+    PT.save.seen('guide');
+    if (from === 'play') firstRun();
+    else welcome();
+  }
+  // a player who has seen it, or played before it existed, goes straight in
+  const introduce = () => (meta().seen.guide || meta().seen.tutorial ? firstRun() : guide('play'));
+
   function play() {
     if (unreadable()) return;
     if (F.unfinished(S.run())) enterGame();
-    else if (F.firstEver(meta())) firstRun();
+    else if (F.firstEver(meta())) introduce();
     else newGameScreen();
   }
 
@@ -197,7 +221,7 @@
     if (unreadable()) return;
     cancelPlay();
     S.closeSheet();
-    if (F.firstEver(meta())) firstRun();
+    if (F.firstEver(meta())) introduce();
     else newGameScreen();
   }
 
@@ -228,5 +252,6 @@
 
   PT.nav = Object.freeze({
     go, park, ack, back, cancelPlay, welcome, enterGame, newGameScreen, ending, play, restart, newGame, pickDifficulty, pickTown, start,
+    guide, guidePage, guideDone,
   });
 })(globalThis.PT || (globalThis.PT = {}));

@@ -271,6 +271,7 @@
     welcomeBroken: () => welcome(null, { save: { status: 'broken' } }),
     welcomeBlocked: () => welcome(null, { save: { status: 'blocked' } }),
     newGame: () => ({ state: null, route: null, extra: { screen: 'newGame', meta: finishedMeta() } }),
+    guide: () => ({ state: null, route: null, extra: { screen: 'guide' } }),
   };
 
   // ---------- the help, step by step (GDD 14), played with the real rules ----------

@@ -307,6 +307,7 @@
   const wordmark = () => PT.dom.svg(PT.wordmark.markup());
   const grain = () => PT.wordmark.grain();
   const drawCutaway = (canvas, shop) => PT.cutaway.paint(canvas, shop);
+  const drawFront = (canvas, shop) => PT.sprites.front(canvas, shop, ratio());
 
   function drawCardArt(canvas, motif) {
     const w = canvas.clientWidth || 92, dpr = ratio();
@@ -339,6 +340,6 @@
   }
 
   PT.world = Object.freeze({
-    mount, icon, badge, heart, portrait, wordmark, grain, drawCutaway, drawCardArt, drawSign, snapshot,
+    mount, icon, badge, heart, portrait, wordmark, grain, drawCutaway, drawCardArt, drawSign, snapshot, drawFront,
   });
 })(globalThis.PT || (globalThis.PT = {}));

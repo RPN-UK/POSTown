@@ -2,7 +2,7 @@
 // (docs/ARCHITECTURE.md section 3, GDD 15.14). The only part of the loop that touches the page.
 (function (PT) {
   'use strict';
-  const BANDS = ['hud', 'town', 'panel', 'side'], FULL = ['welcome', 'newGame', 'ending'];
+  const BANDS = ['hud', 'town', 'panel', 'side'], FULL = ['welcome', 'newGame', 'ending', 'guide'];
   const LEAVE_MS = 450;
   let els = null, current = 'boot', pending = null;
 

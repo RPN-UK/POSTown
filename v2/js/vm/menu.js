@@ -61,6 +61,8 @@
       signs: SIGNS.map(id => ({ id, text: t('sign.' + id) })), rule: t('howto.rule'),
       more: btn(t('howto.signs'), go('howto', { page: 'signs' })),
       button: btn(t('btn.gotIt'), BACK(), { primary: true }),
+      // on the welcome the picture guide can be watched again
+      replay: btn(t('guide.replay'), { type: 'guide' }),
     };
   };
 
