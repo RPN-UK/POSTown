@@ -3,7 +3,7 @@
 (function (PT) {
   'use strict';
   const S = PT.session, F = PT.flow, s = S.s;
-  const TOWN_PANELS = { shop: 'shop', hq: 'hq', hqDetail: 'hq', cafe: 'cafe' };
+  const TOWN_PANELS = { shop: 'shop', hq: 'hq', hqDetail: 'hq', cafe: 'cafe', brand: 'brand' };
   const meta = () => PT.save.data().meta;
   let backing = false;
 

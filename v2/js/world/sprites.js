@@ -91,6 +91,10 @@
   function shopStatic(c, b, s) {
     if (s.hero) return hotelStatic(c, b, s);
     const g = B.geo(b), kind = street(s.i);
+    if (s.vacant) {
+      PT.plots.vacant(c, b, s);
+      return g;
+    }
     let wall = tint(C.walls[s.wall] || C.walls[0], s.wall === 1 ? 0.14 : 0.04);
     if (kind === 'stone') wall = mix(wall, C.neutral, 0.22);
     const x = g.bx, w = g.bw, top = g.wallY, h = g.baseY - g.wallY;
@@ -248,6 +252,7 @@
   }
   // The moving layer. o = {owner, unroll, wipe: {owner, u}, shutter, blade, flagFall, sway}
   function shopLive(c, b, s, t, o) {
+    if (s.vacant) return;
     o = o || {};
     const owner = o.owner || s.owner, unroll = o.unroll === undefined ? 1 : o.unroll;
     let g = B.geo(b);
@@ -290,6 +295,7 @@
   // The three marks, always the same three places: owner top right, hearts bottom left, one tag bottom right.
   // o = {owner, hearts, gold, pop, hideTag, badge (scale), pips}
   function shopMarks(c, b, s, t, o) {
+    if (s.vacant) return;
     o = o || {};
     const owner = o.owner || s.owner, m = badgeAt(b), h = heartsAt(b);
     const scale = o.badge === undefined ? 1 : o.badge;

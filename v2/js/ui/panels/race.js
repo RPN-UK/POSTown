@@ -17,10 +17,11 @@
 
   NS.race = Object.freeze({
     render(el, vm, act) {
-      const { h, view, head } = PT.ui.kit;
-      el.append(view('race',
+      const { h, view, head, btn } = PT.ui.kit;
+      el.append(view('race' + (vm.buy ? '.sale' : ''),
         head({ title: vm.title, close: vm.close }, act),
         h('ol.rank', null, vm.rows.map(row)),
+        vm.buy ? btn(vm.buy, act, { cls: 'buyout' }) : null,
         vm.board ? h('p.board-line', null, vm.board) : null));
     },
   });

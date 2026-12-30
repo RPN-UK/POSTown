@@ -6,7 +6,8 @@
   // what one of your shops pays in a normal week
   const price = (x, cut) => (x.busy ? B.busyFee : B.fee) * (cut ? B.cutRate : 1);
   // (x.free is the last week a Fair price shop pays nothing)
-  const fee = (s, x, week) => (x.hero ? B.heroFee : x.free >= week ? 0 : price(x, x.cut))
+  // the price plan and the money tools a customer has taken up are on top (GDD 25)
+  const fee = (s, x, week) => (x.hero ? B.heroFee : x.free >= week ? 0 : price(x, x.cut) + R.planFee(s)) + R.extra(s, x)
     + (x.addon ? B.addonFee : 0) + (s.ratesUntil >= week ? B.ratesFee : 0);
 
   // fees from shops, then streets, café and advances. A shop closed that week pays nothing.
@@ -56,7 +57,7 @@
     return pay;
   }
 
-  const value = (s, cash = s.cash) => B.valuePerShop * R.count(s, R.YOU) + Math.max(0, cash);
+  const value = (s, cash = s.cash) => B.valuePerShop * R.count(s, R.YOU) + Math.max(0, cash) + R.brandWorth(s);
   const stake = (worth, share) => Math.round(worth * share / 100);
 
   // the round you qualify for now, or null. The amount uses the shop count at the moment you accept.

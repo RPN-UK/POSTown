@@ -34,7 +34,7 @@
     if (!moving(s, 'orbit')) return [];
     for (let row = 0; row < 4; row++) {
       if (R.onStreet(s, 'orbit', row) < B.dealFrom) continue;
-      const x = s.shops.slice(row * 4, row * 4 + 4).find(q => q.owner === GREY && !q.hero);
+      const x = s.shops.slice(row * 4, row * 4 + 4).find(q => q.owner === GREY && !q.hero && !q.vacant);
       if (!x) continue;
       R.take(s, x, 'orbit', 1);
       R.emit(ev, 'rivalSigned', { shop: x.i, by: 'orbit', from: GREY });

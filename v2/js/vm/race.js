@@ -4,6 +4,16 @@
   const NS = PT.vm || (PT.vm = {});
   const { t, M, holder } = NS.kit;
 
+  // the smallest rival still standing, if it is small enough to be bought (GDD 25)
+  function buyOut(run, pv) {
+    const O = PT.balance.buyout;
+    if (run.lively === false || run.week < O.from) return null;
+    const x = pv.ranks.filter(q => q.id !== 'you' && q.count > 0 && q.count <= O.most).sort((a, b) => a.count - b.count)[0];
+    if (!x) return null;
+    return PT.vm.kit.doBtn(run, { type: 'buyout', r: x.id },
+      t('btn.buyout', { rival: NS.name.rival(x.id), amount: M(O.perShop * x.count) }));
+  }
+
   NS.race = function (ctx) {
     const { run, pv } = ctx, goal = pv.goal, b = pv.board, shops = pv.win.type === 'shops';
     const rows = pv.ranks.map(x => {
@@ -25,6 +35,6 @@
     }) : null;
     const words = NS.goal.words(pv.win);
     const title = shops ? t('race.title', { goal }) : t('goal.for', { goal: words, weeks: pv.win.weeks });
-    return { title, rows, board, close: { type: 'back' } };
+    return { title, rows, board, buy: buyOut(run, pv), close: { type: 'back' } };
   };
 })(globalThis.PT || (globalThis.PT = {}));

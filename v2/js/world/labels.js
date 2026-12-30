@@ -72,7 +72,7 @@
     return { sync, clear() { for (const el of kept.values()) el.remove(); kept.clear(); } };
   }
 
-  // 18 real buttons laid over the buildings: 16 shops in index order, then HQ and cafe (tools/mobile-gate.js).
+  // Real buttons laid over the buildings: 16 shops in index order, then HQ, cafe and your billboard (tools/mobile-gate.js).
   function buttons(layer, onTap) {
     const make = (target, i) => {
       const el = PT.dom.h('button.hit', { type: 'button', data: { tap: '1', target } });
@@ -82,21 +82,25 @@
       return el;
     };
     const shops = Array.from({ length: 16 }, (_, i) => make('shop', i)), hq = make('hq'), cafe = make('cafe');
-    const all = [...shops, hq, cafe];
+    const brand = make('brand'), all = [...shops, hq, cafe, brand];
+    brand.hidden = true;
     const put = (el, r) => Object.assign(el.style, { left: r.x.toFixed(1) + 'px', top: r.y.toFixed(1) + 'px',
       width: r.w.toFixed(1) + 'px', height: r.h.toFixed(1) + 'px' });
     const name = (el, text) => { if (el.getAttribute('aria-label') !== text) el.setAttribute('aria-label', text); };
     return {
       place(rects) {
         rects.tiles.forEach((r, i) => put(shops[i], r));
-        put(hq, rects.hq); put(cafe, rects.cafe);
+        put(hq, rects.hq); put(cafe, rects.cafe); put(brand, rects.brand);
       },
       name(scene) {
         scene.shops.forEach((s, i) => name(shops[i], s.label || s.name));
         name(hq, scene.hq.label); name(cafe, scene.cafe.label);
+        brand.hidden = !(scene.brand && scene.brand.shown);
+        if (!brand.hidden) name(brand, scene.brand.label);
       },
       focus(target) {
-        const el = !target ? null : target.type === 'shop' ? shops[target.i] : target.type === 'hq' ? hq : cafe;
+        const named = { hq, cafe, brand };
+        const el = !target ? null : target.type === 'shop' ? shops[target.i] : named[target.type];
         if (el) el.focus({ preventScroll: true });
       },
       all,

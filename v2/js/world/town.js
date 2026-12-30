@@ -75,6 +75,7 @@
         list.push({ key: 'num' + shop.i, cls: 'num', text: String(shop.short), x: (at.x + 6 * at.k) * z, y: at.y * z,
           scale: text * at.k });
       }
+      list.push(...PT.plots.words(scene, L, z));
       // the ending's card covers the foot of the town, where these two would be half hidden
       const names = mode === 'ending' ? {} : scene.text || {};
       if (names.hq) {

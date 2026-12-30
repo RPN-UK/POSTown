@@ -47,7 +47,7 @@
       const x = Math.max(0, Math.min(L.hostW - w, s.x + (s.w - w) / 2));
       return { x, y, w, h: bottom - y };
     };
-    return { W: L.hostW, H: L.hostH, tiles, hq: grow(L.hq), cafe: grow(L.cafe) };
+    return { W: L.hostW, H: L.hostH, tiles, hq: grow(L.hq), cafe: grow(L.cafe), brand: grow(L.park) };
   }
   PT.camera = Object.freeze({ layout, targets, scale });
 })(globalThis.PT || (globalThis.PT = {}));

@@ -33,7 +33,7 @@
   const full = (s, x) => (x.owner === GREY ? 1 : x.hearts + (goldHeart(s, x) ? 1 : 0));
   // an owner who wavers this week (x.waver is that week) counts for less until the week is over (GDD 6.6)
   const wavering = (s, x) => x.waver === s.week;
-  const loyalty = (s, x) => Math.max(1, full(s, x) - (wavering(s, x) ? B.waverBy : 0));
+  const loyalty = (s, x) => Math.max(1, full(s, x) - (wavering(s, x) ? B.waverBy : 0)) + R.hooked(s, x);
   const isShut = (s, x) => x.shutUntil >= s.week;
   const offer = (s, x) => 1 + (nextDoor(s, YOU, x.i) ? 1 : 0) + (s.built[x.need] ? 1 : 0);
   // a loyal shop wants its feature. Wavering opens one only once you have shipped something: proof you can.
@@ -55,7 +55,7 @@
   const calledOn = (s, x) => s.notices.some(n => n.k === 'fedUp' && n.shop === x.i);
   // who the market card can be about: an unsigned shop, else a one-heart shop of any rival but the leader
   const stalls = s => {
-    const open = s.shops.filter(x => x.owner === GREY), top = leader(s);
+    const open = s.shops.filter(x => x.owner === GREY && !x.vacant), top = leader(s);
     return open.length ? open : theirs(s).filter(x => x.hearts === 1 && x.owner !== top && !calledOn(s, x));
   };
   // what a buyout would name: the leader's shops first, then the least loyal, in shop order
@@ -112,6 +112,9 @@
     delete x.lock;
     delete x.kit;
     delete x.moving;
+    // a new till saves a struggling shop, whoever puts it in
+    delete x.struggle;
+    delete x.uses;
     // a shop that changes hands under an open visit ends it
     if (s.sale && s.sale.shop === x.i) s.sale = null;
   }
@@ -168,6 +171,7 @@
     deck: null, card: null, prop: null, forecast: null, envelope: false,
     fails: 0, reviews: [], review: null, notices: [], recap: null, over: null, best: 0,
     tut: { step: 0, off: false, threat: false }, log: [],
+    lively: true, brand: 0, adWeek: 0, closed: [],
     stats: { lost: 0, wins: 0, pitches: 0, misses: 0, matches: 0, fedUp: 0, shutters: 0, maxRival: 0, overdrawn: false },
     start: {}, wk: { streets: [], alive: [], signed: [] },
   });

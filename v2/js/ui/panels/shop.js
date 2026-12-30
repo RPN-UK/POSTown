@@ -75,6 +75,11 @@
     short: vm => [scene(vm, say(vm.say)), chipRow([...meters(vm), verdict(vm.verdict)]), chipRow(vm.chips.map(PT.ui.kit.chip), '.fixes')],
     needs: vm => [scene(vm, say(vm.say)), chipRow(meters(vm)), verdict(vm.verdict), chipRow(vm.chips.map(PT.ui.kit.chip), '.fixes')],
     shut: vm => [scene(vm, verdict(vm.verdict, 'card-like'))],
+    vacant: vm => {
+      const { h, picture } = PT.ui.kit;
+      const art = picture('plot-art', c => PT.world.drawFront(c, vm.shop));
+      return [h('div.scene', null, h('div.cut-box', null, art), verdict(vm.verdict, 'card-like')), lines(vm.lines)];
+    },
     yours: vm => [scene(vm, say(vm.say)), verdict(vm.verdict), lines(vm.lines)],
     big: vm => [scene(vm, say(vm.say)), pips(vm), verdict(vm.verdict), lines(vm.lines)],
     result: vm => [scene(vm, say(vm.say)), stamp(vm), chipRow(vm.chips.map(PT.ui.kit.chip), '.centre')],

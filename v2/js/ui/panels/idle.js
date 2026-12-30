@@ -67,7 +67,8 @@
     const end = btn(d.end, act, { icon: icon('end', 20), cls: 'endweek' + (d.glow ? ' glow' : '') });
     // the dots sit under the words that count them; a locked button says why instead
     if (!d.end.why) end.querySelector('.btn-text').append(dots(visits));
-    return h('div.dock', null, small(d.hq, 'hq'), small(d.money, 'money'), small(d.race, 'race'), end);
+    return h('div.dock' + (d.grow ? '.four' : ''), null,
+      small(d.hq, 'hq'), small(d.money, 'money'), small(d.grow, 'grow'), small(d.race, 'race'), end);
   }
 
   NS.idle = Object.freeze({

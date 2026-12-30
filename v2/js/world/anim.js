@@ -89,7 +89,7 @@
       }
       if (e.by === 'mia') k.team(s, 'mia', 'fires');
       if (e.delta > 0) k.fx('pop', at, at + 500, { shop: i });
-      else {
+      else if (e.delta < 0) {
         k.fx('break', at, at + 800, { shop: i, slot: k.was(i).hearts - 1 });
         if (e.by === 'rival' || e.by === 'leaflet') k.fx('leaflet', s, at + 300, { shop: i });
       }
@@ -274,6 +274,7 @@
       k.says(s + 200, 'titan', 'flowers');
       return [1500, 1000, 1600];
     },
+    ...PT.animTown,
     over(e, s, k) {
       const won = WON.includes(e.ending);
       k.beat(s, won ? 'win' : 'runLost');

@@ -5,7 +5,7 @@
   const NS = PT.vm || (PT.vm = {});
   const t = (key, params) => PT.t(key, params);
   const M = n => PT.fmt.money(n), D = n => PT.fmt.moneyDelta(n);
-  const PANELS = ('idle shop cafe hq hqDetail money race card playback review recap menu settings howto record '
+  const PANELS = ('idle shop cafe brand grow growDetail hq hqDetail money race card playback review recap menu settings howto record '
     + 'about confirm moment').split(' ');
   // the big account goes by another name in each town
   const part = (run, i, what) => (run.shops[i].hero && run.town && run.town !== 'high'
@@ -132,6 +132,18 @@
       case 'launch': return t('play.launch', { feature: NS.name.feature(e.feature) });
       case 'funded': return t('chip.gain', { amount: M(e.amount) });
       case 'cafe': return t('cafe.open', { amount: D(PT.balance.cafeFee) });
+      case 'campaign': return t('brand.stars', { n: e.n });
+      case 'product': return t('grow.launched', { product: t('product.' + e.p + '.name') });
+      case 'pricing': return t('plan.now', { plan: t('plan.' + e.plan) });
+      case 'buyout': return t('grow.bought', { rival: rival(e.r) });
+      case 'badDebt': return t('notice.badDebt', { shop: short(e.shop), amount: PT.fmt.money(e.amount) });
+      case 'faded': return t('notice.faded');
+      case 'struggle': return t(run.shops[e.shop].owner === 'you' ? 'notice.struggle.yours' : 'notice.struggle', { shop: short(e.shop) });
+      case 'rescued': return t('struggle.saved', { shop: short(e.shop) });
+      case 'shutDown': return t('recap.shutDown', { shop: short(e.shop) });
+      case 'opened':
+        return e.owner === 'you' ? t('notice.joined', { shop: short(e.shop) }) : e.owner === 'none'
+          ? t('notice.opened', { shop: short(e.shop) }) : t('notice.newRival', { rival: rival(e.owner), shop: short(e.shop) });
       case 'fedUp':
         return t('notice.fedUp', { owner: NS.name.owner(run, e.shop), rival: rival(run.shops[e.shop].owner) });
       case 'crown': {

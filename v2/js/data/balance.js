@@ -73,6 +73,19 @@
       // the town projects (the late card)
       refit: 4000, buyout: 3500, festival: 4000, expo: 3000, projectVisits: 1,
     },
+    // brand (GDD 24): from week `from`, up to `most` stars, one campaign a week priced by the star it buys. Each star adds
+    // `odds` points to a visit and `worth` to the company; a star goes after `quiet` weeks without a campaign. A new shop
+    // joins you at `join` stars, opens to anyone at `open`, and below that signs with the leading rival
+    brand: { from: 5, most: 5, odds: 3, worth: 2000, costs: [200, 400, 700, 1100, 1600], quiet: 4, join: 4, open: 2 },
+    // shops that struggle: one every `every` weeks from `from` to `last`; the plot stands empty for `empty` week
+    churn: { from: 7, every: 4, last: 26, empty: 1 },
+    // growing what each customer pays (GDD 25): three money tools in order, a price plan, and buying a rival out
+    grow: {
+      list: ['pay', 'account', 'lend'], from: { pay: 4, account: 8, lend: 12 }, cost: { pay: 600, account: 1200, lend: 2000 },
+      fee: { pay: 40, account: 60, lend: 100 }, hooked: 2, bad: 300, badEvery: 5,
+      plan: { value: { fee: -30, odds: 8 }, standard: { fee: 0, odds: 0 }, premium: { fee: 50, odds: -8, stars: 3 } },
+    },
+    buyout: { from: 14, most: 3, perShop: 2500 },
     // value per shop (GDD 7), the Swift star and grade D (GDD 8.19), weeks without Look after (GDD 8.7)
     valuePerShop: 5000, swiftWeek: 16, gradeDShops: 7, neglectWeeks: 3,
     // week: [shops, takings (income less rent), happy shops]

@@ -5,7 +5,7 @@
   'use strict';
   // where Back leads: anything not named goes to idle, and idle opens the menu
   const BACK_TO = {
-    idle: 'menu', hqDetail: 'hq', settings: 'menu', howto: 'menu', record: 'menu', about: 'menu', confirm: 'menu',
+    idle: 'menu', hqDetail: 'hq', growDetail: 'grow', settings: 'menu', howto: 'menu', record: 'menu', about: 'menu', confirm: 'menu',
   };
   let current = { name: 'idle', args: {} };
   let handler = null, listening = false, armed = false, touched = false;

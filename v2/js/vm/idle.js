@@ -6,41 +6,7 @@
   const { t, M, btn, chip, why } = NS.kit;
   const MOVES = 3;
 
-  function noticeWords(run, n) {
-    // names the shop as well as the owner, so it can be found
-    if (n.k === 'fedUp') {
-      const who = { owner: NS.name.owner(run, n.shop), shop: NS.name.short(run, n.shop), rival: NS.name.rival(n.r) };
-      return t('notice.fedUpAt', who);
-    }
-    if (n.k === 'board') return t('notice.board', { week: n.week });
-    if (n.k === 'shipped') return t('notice.shipped', { feature: NS.name.feature(n.feature), n: n.n });
-    if (n.k === 'ignored') return t('notice.ignored', { hotel: NS.name.shop(run, n.shop) });
-    if (n.k === 'mia') return t('notice.mia', { feature: NS.name.feature(n.feature), shop: NS.name.short(run, n.shop) });
-    if (n.k === 'jack') return t('notice.jack');
-    if (n.k === 'summer' || n.k === 'winter' || n.k === 'market') return t('notice.' + n.k);
-    if (n.k === 'seasonOver') return t('notice.season.over');
-    if (n.k === 'moving') return t('notice.moving', { shop: NS.name.short(run, n.shop) });
-    if (n.k === 'kit') return t('notice.kit', { rival: NS.name.rival(n.r), shop: NS.name.short(run, n.shop) });
-    if (n.k === 'copied') return t('notice.copied', { rival: NS.name.rival(n.r), n: n.n });
-    return n.k === 'intro' ? t('intro.' + n.week) : null;
-  }
-
-  // an owner who has since left that rival is no longer news
-  const stale = (run, n) => n.k === 'fedUp' && run.shops[n.shop].owner !== n.r;
-
-  // this week's news, newest first to teach: the week before the first review says what the Board bars are
-  function news(run, pv) {
-    const soon = run.week === 4 && run.phase === 'plan' && pv.board && pv.board.show ? [{ k: 'board', week: pv.board.week }] : [];
-    return [...soon, ...run.notices.filter(n => !stale(run, n))];
-  }
-  // the shop the news on show is about, for the ring on the town and the tap on the line
-  const ABOUT_A_SHOP = ['fedUp', 'mia', 'ignored', 'kit', 'moving'];
-  NS.newsShop = ctx => {
-    const n = news(ctx.run, ctx.pv)[ctx.ui.noticeAt || 0];
-    return n && ABOUT_A_SHOP.includes(n.k) ? n.shop : null;
-  };
-  // shops with an owner fed up enough to move, not yet won
-  const fedUp = run => new Set(run.notices.filter(n => n.k === 'fedUp' && !stale(run, n)).map(n => n.shop));
+  const { words: noticeWords, list: news, fedUp } = NS.news;
 
   // more than one shop going is said as a number, with how many can still be kept
   function danger(run, pv, shop) {
@@ -86,6 +52,11 @@
     if (owed && pv.next.key !== 'danger') {
       return { text: t('next.vow', { shop: NS.name.short(run, owed.i) }), tone: 'bad', more: true, shop: owed.i, page: null };
     }
+    const sinking = run.visits > 0 ? run.shops.find(x => x.owner === 'you' && x.struggle) : null;
+    if (sinking && pv.next.key !== 'danger') {
+      const shop = NS.name.short(run, sinking.i);
+      return { text: t('next.struggle', { shop }), tone: 'bad', more: true, shop: sinking.i, page: null };
+    }
     const list = news(run, pv), at = ui.noticeAt || 0, notice = list[at];
     const words = notice ? noticeWords(run, notice) : null;
     // news about a shop opens it on a tap, and the count beside it moves on to the rest
@@ -114,6 +85,27 @@
     return {
       kind: 'card', shop: view.shop, owner: view.shop === null ? null : run.shops[view.shop].owner, label: title, chip: mark,
       aria: t('move.label', { shop: title, what: mark.text }), intent: { type: 'go', name: 'card', args: {} },
+    };
+  }
+
+  // the next campaign, when it can be paid for
+  function brandMove(run) {
+    const act = { type: 'campaign' };
+    if (!PT.sim.check(run, act).ok) return null;
+    const label = t('move.brand'), mark = chip(M(B.brand.costs[run.brand || 0]), 'you');
+    return {
+      kind: 'brand', shop: 'brand', feature: 'brand', owner: null, label, chip: mark,
+      aria: t('move.label', { shop: label, what: mark.text }), intent: { type: 'go', name: 'brand', args: {} },
+    };
+  }
+
+  function growMove(run) {
+    const p = PT.sim.preview(run).grow.products.find(q => !q.live);
+    if (!p || run.cash < p.cost + 1000 || !PT.sim.check(run, { type: 'product', p: p.p }).ok) return null;
+    const label = t('move.product', { product: t('product.' + p.p + '.name') }), mark = chip(M(p.cost), 'you');
+    return {
+      kind: 'grow', shop: 'grow', feature: p.p, owner: null, label, chip: mark,
+      aria: t('move.label', { shop: label, what: mark.text }), intent: { type: 'go', name: 'growDetail', args: { p: p.p } },
     };
   }
 
@@ -238,7 +230,8 @@
       for (const x of owing(run)) {
         if (x.due <= run.week) gone.push(move(run, 'lost', x.i, chip(t('move.vowLost'), 'bad')));
       }
-      return [...list, ...(build ? [build] : []), ...gone].slice(0, Math.max(room, list.length + 1));
+      const name = run.shops.some(x => x.vacant) ? brandMove(run) : null;
+      return [...list, ...[build, name].filter(Boolean), ...gone].slice(0, Math.max(room, list.length + 1));
     }
     const tut = NS.tutorial(ctx), only = tut && tut.lockShop !== null ? tut.lockShop : null;
     const hopeless = [];
@@ -248,6 +241,11 @@
       if (NS.kit.canSave(run, pv, q)) list.push(move(run, 'threat', q.shop, chip(words, 'bad')));
       else hopeless.push(lost(run, q));
     }
+    run.shops.forEach((x, i) => {
+      if (only === null && x.struggle && x.owner === 'you' && !list.some(m => m.shop === i)) {
+        list.push(move(run, 'vow', i, chip(t('move.struggle'), 'bad')));
+      }
+    });
     const promised = only === null ? owing(run).filter(x => !list.some(m => m.shop === x.i)) : [];
     list.push(...promised.filter(x => x.due <= run.week).map(x => vowMove(run, x)));
     // one of yours wants a visit this week: it has given notice, or free kit is waiting on its counter
@@ -259,6 +257,11 @@
     });
     const build = only === null ? vowBuild(run) : null;
     if (build) list.push(build);
+    // a plot is waiting for someone, and your name decides who they sign with
+    const plot = only === null && run.shops.some(x => x.vacant) ? brandMove(run) : null;
+    if (plot) list.push(plot);
+    const tool = only === null && list.length < MOVES ? growMove(run) : null;
+    if (tool) list.push(tool);
     const jobs = list.length;
     const taken = new Set([...list, ...hopeless].map(m => m.shop));
     if (!pv.sale) list.push(...openings(run, pv, only).filter(m => !taken.has(m.shop)));
@@ -297,6 +300,7 @@
     return {
       hq: pv.unlocked.hq ? btn(t('dock.hq'), open('hq')) : null,
       money: pv.unlocked.money ? btn(t('dock.money'), open('money')) : null,
+      grow: pv.unlocked.grow ? btn(t('dock.grow'), open('grow')) : null,
       race: pv.unlocked.race ? btn(t('dock.race'), open('race')) : null,
       end: btn(t('dock.endWeek'), { type: 'endWeek' }, {
         primary: true, why: locked ? lock.reason : null, sub: run.visits > 0 ? t('dock.visitsLeft', { n: run.visits }) : note,

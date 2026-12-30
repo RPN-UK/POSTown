@@ -107,7 +107,7 @@
     let hard = B.hardSell[s.difficulty] + (s.crown > 0 ? B.finaleSells : 0);
     for (const r of order) {
       if (quiet && s.plans.some(p => p.r === r)) continue;
-      const open = s.shops.filter(x => x.owner !== r && !taken.has(x.i) && (!x.hero || x.owner === YOU));
+      const open = s.shops.filter(x => x.owner !== r && !x.vacant && !taken.has(x.i) && (!x.hero || x.owner === YOU));
       let done = false;
       if (attacks > 0) {
         const g = r === grudger ? s.grudge[r] : undefined;
@@ -135,7 +135,7 @@
     // from week 6 the leading rival makes one extra move on a shop that is not yours
     if (w >= B.leaderFrom) {
       const lead = L.slice().sort((a, b) => R.count(s, b) - R.count(s, a))[0];
-      const pool = s.shops.filter(x => x.owner !== lead && x.owner !== YOU && !x.hero && !taken.has(x.i)
+      const pool = s.shops.filter(x => x.owner !== lead && x.owner !== YOU && !x.hero && !x.vacant && !taken.has(x.i)
         && takes(s, x, { r: lead, shop: x.i }));
       const t = best(s, pool, easyPick(s, lead));
       if (t) add({ r: lead, shop: t.i, extra: true });

@@ -36,9 +36,12 @@
     if (game) state = yours ? (threat && threat.falls ? t('aria.attack') : '') : theirState(run, x, view);
     const fed = run.notices.find(n => n.k === 'fedUp' && n.shop === i);
     const prop = run.prop && run.prop.shop === i ? PT.cards.INFO[run.prop.id].prop : null;
-    const name = NS.name.shop(run, i);
+    const name = NS.name.shop(run, i), vacant = !!x.vacant, struggle = !!x.struggle;
+    if (struggle && game) state += t('aria.struggle');
+    if (vacant) tag = null;
     return {
-      i, id: x.id, name, label: t('aria.shop', { shop: name, who, n: hearts, state }),
+      vacant, struggle, fresh: x.fresh === run.week, uses: x.owner === 'you' ? x.uses || 0 : 0,
+      i, id: x.id, name, label: vacant ? t('aria.vacant') : t('aria.shop', { shop: name, who, n: hearts, state }),
       owner: x.owner, hearts, gold: view.gold, busy: x.busy, hero: x.hero,
       trade: look.trade, wall: look.wall, roof: look.roof, roofC: look.roofC,
       need: x.need, added: x.addon ? x.need : null,
@@ -72,10 +75,17 @@
     return out;
   }
 
+  // your billboard: there once marketing opens (GDD 24)
+  function brandOf(run) {
+    const stars = run.brand || 0;
+    const shown = run.lively !== false && run.week >= B.brand.from;
+    return { stars, shown, label: t('aria.brand', { n: stars }) };
+  }
+
   // which building stands lit because its panel is open
   function selected(route) {
     if (route.name === 'shop') return route.args.i;
-    if (route.name === 'cafe') return 'cafe';
+    if (route.name === 'cafe' || route.name === 'brand') return route.name;
     return route.name === 'hq' || route.name === 'hqDetail' ? 'hq' : null;
   }
 
@@ -95,6 +105,7 @@
       streets: pv.streets.map(holder => ({ holder: holder || 'none', gain: t('town.street', { amount: M(B.streetFee) }) })),
       hq: { stage: stage(count), hired: Object.keys(run.team).length, building: !!run.building, label: t('aria.hq') },
       cafe: { open: run.cafe, label: t('aria.cafe') },
+      brand: brandOf(run),
       shoppers: Math.min(6, 2 + Math.floor(count / 3)),
       // Omar's van waits beside the shop it is about to mend
       van: run.team.omar ? { shop: game && typeof pv.mend === 'number' ? pv.mend : null } : null,
@@ -109,7 +120,7 @@
       drain: done && !won && mode === 'ending' ? (over.ending === 'time' && over.rank === 1 ? 'you' : over.rival) : null,
       text: {
         signed: t('town.signed'), hq: t('town.hq'), mums: t('town.mums'), town: t('aria.town'), addon: D(B.addonFee),
-        noFee: t('town.noFee'),
+        noFee: t('town.noFee'), toLet: t('town.toLet'), fresh: t('town.new'),
       },
       team: team(run), rivals: rivals(run, pv),
     };

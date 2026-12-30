@@ -88,9 +88,9 @@
     view.yours = R.offer(s, x);
     view.short = Math.max(0, view.theirs - view.yours);
     view.tag = shut ? 'shut' : R.gated(s, x) ? 'needs' : view.short ? 'short' : 'ready';
-    Object.assign(view, { wavering: !shut && R.wavering(s, x), reach: !ahead && R.reach(s, x), fee: R.price(x, false) });
+    Object.assign(view, { wavering: !shut && R.wavering(s, x), reach: !ahead && R.reach(s, x), fee: R.price(x, false) + R.planFee(s) });
     if (!ahead) Object.assign(view, { mood: R.mood(s, x.i), warm: x.warm || 0, kind: x.kind || 'easy', sure: R.sure(s, x) });
-    if (view.reach) view.fee = R.price(x, true);
+    if (view.reach) view.fee = R.price(x, true) + R.planFee(s);
     if (shut) Object.assign(view, { shutWeeks: x.shutUntil - s.week + 1 - ahead, shutBy: x.shutBy });
     const next = R.nextDoor(s, YOU, x.i), built = !!s.built[x.need];
     if (next) view.chips.push('next');
@@ -197,7 +197,7 @@
     const out = {};
     for (const f of SHOPS.FEATURES) {
       out[f] = {
-        cost: R.buildCost(s), weeks: R.buildWeeks(s), n: s.shops.filter(x => x.owner !== YOU && x.need === f).length,
+        cost: R.buildCost(s), weeks: R.buildWeeks(s), n: s.shops.filter(x => x.owner !== YOU && !x.vacant && x.need === f).length,
         built: !!s.built[f], ready: s.building && s.building.feature === f ? s.building.ready : null,
       };
     }
@@ -237,6 +237,20 @@
     return next;
   }
 
+  // the Grow panel: who you serve, what each pays and what can be added (GDD 25)
+  function growOf(s, week) {
+    const mine = R.mine(s), takings = R.takingsParts(s, week).shops, G = B.grow;
+    const products = G.list.map((p, k) => ({
+      p, live: R.launched(s).includes(p), next: R.nextProduct(s) === p, cost: G.cost[p], fee: G.fee[p], from: G.from[p],
+      users: mine.filter(x => (x.uses || 0) > k).length,
+    }));
+    return {
+      customers: mine.length, revenue: takings, arpu: mine.length ? Math.round(takings / mine.length) : 0,
+      share: Math.round((100 * mine.length) / s.shops.length), products, plan: R.pricePlan(s), chosen: s.plan || 'standard',
+      brand: R.stars(s),
+    };
+  }
+
   // everything the screen needs to know in advance. It plays End week on a copy, so it cannot disagree with apply.
   function preview(s) {
     const plan = s.phase === 'plan', ahead = plan ? 0 : 1, h = R.hero(s);
@@ -257,7 +271,9 @@
         careIn: h.owner === YOU ? s.care + B.neglectWeeks - s.week : null,
       },
       cafe: { open: s.cafe, unlocked: s.week >= B.cafeFrom, cost: B.cafeCost },
+      grow: growOf(s, s.week + ahead),
       unlocked: {
+        grow: R.growOpen(s),
         race: s.week >= 2, money: s.week >= 2, hq: s.week >= B.buildFrom, big: s.week >= B.heroFrom, cafe: s.week >= B.cafeFrom,
       },
       next: nextLine(s, threats, rival), status: statusOf(s, money, rival),
@@ -278,6 +294,7 @@
   Object.assign(R, { stepOf, lockOf });
   PT.sim = Object.freeze({
     newRun: R.newRun, check: R.check, apply, applyInPlace, preview, ifSigned, cardView: R.cardView, tut, count: R.count, holds: R.holds,
-    UNDOABLE: Object.freeze(['look', 'addon', 'court', 'match', 'build', 'hire', 'letGo', 'fund', 'cafe']),
+    UNDOABLE: Object.freeze(['look', 'addon', 'court', 'match', 'build', 'hire', 'letGo', 'fund', 'cafe',
+      'campaign', 'product', 'plan', 'buyout']),
   });
 })(globalThis.PT || (globalThis.PT = {}));

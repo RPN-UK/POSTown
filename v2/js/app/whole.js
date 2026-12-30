@@ -39,15 +39,19 @@
     took: ['shop', 'r'], tookHotel: ['r'], stayed: ['shop', 'r'], matched: ['shop'], streetYours: ['row'],
     streetBroke: ['row'], streetRival: ['r', 'row'], out: ['r'], bonus: ['amount'], mended: ['shop'], closed: ['shop'],
     signed: ['shop', 'r'], rent: ['amount'], letDown: ['shop'], kit: ['shop', 'r'], mouth: ['shop', 'r'], deal: ['shop', 'r'],
-    moved: ['shop'],
+    moved: ['shop'], shutDown: ['shop'], adopted: ['n', 'amount'],
   };
   const NOTICES = {
     fedUp: ['shop', 'r'], shipped: ['feature', 'n'], ignored: ['shop'], mia: ['shop', 'feature'], jack: [], intro: ['week'],
     kit: ['shop', 'r'], copied: ['r', 'n'], summer: [], winter: [], seasonOver: [], market: [], moving: ['shop'],
+    brandOpen: [], faded: [],
+    growOpen: [], productOpen: ['p'], buyoutOpen: [], badDebt: ['shop'], struggle: ['shop'], opened: ['shop'], joined: ['shop'],
+    newRival: ['shop', 'r'],
   };
   const TEASERS = { tut7: [], tut12: ['r'], forecast: ['card'], jack: [], hotel: [], street: ['row'] };
   const FIELD = {
     shop: shopAt, r: rival, row: v => int(v, 0, 3), amount: num, feature, n: v => int(v), week: v => int(v, 1),
+    p: v => PT.balance.grow.list.includes(v),
     card: eventCard,
   };
   const kindOf = table => v => obj(v) && Object.prototype.hasOwnProperty.call(table, v.k)
@@ -74,8 +78,10 @@
     waver: optional(v => int(v)), cut: optional(bool), vow: optional(one('drops', 'people')), due: optional(v => int(v)),
     free: optional(v => int(v)), warm: optional(v => int(v, 0, 9)), kind: optional(k => PT.sales.KINDS.includes(k)),
     lock: optional(v => int(v)), kit: optional(v => int(v)), moving: optional(v => int(v)),
+    struggle: optional(v => int(v, 1)), vacant: optional(v => int(v, 1)), fresh: optional(v => int(v, 1)),
+    uses: optional(v => int(v, 0, 3)),
     hero: v => v === (x.id === PT.shops.HERO),
-    addon: bool, since: v => int(v), wonWeek: v => int(v), shutUntil: v => int(v), shutBy: maybe(one('said', 'lost', 'later')),
+    addon: bool, since: v => int(v), wonWeek: v => int(v), shutUntil: v => int(v), shutBy: maybe(one('said', 'lost', 'later', 'gone')),
     shutter: v => int(v), attacked: v => int(v), greyed: list(word),
   })(x);
 
@@ -87,8 +93,13 @@
     odds: maybe(v => int(v, 0, 100)),
   });
 
+  const shopId = v => str(v) && Object.prototype.hasOwnProperty.call(PT.shops.ART, v);
   const RUN = {
     sale: optional(maybe(sale)), asked: optional(askId), used: optional(list(askId)),
+    // brand and the changing town (GDD 24): saves from before them have none of these
+    lively: optional(bool), brand: optional(v => int(v, 0, 5)), adWeek: optional(v => int(v)), closed: optional(list(shopId)),
+    products: optional(list(v => PT.balance.grow.list.includes(v))), planWeek: optional(v => int(v)),
+    plan: optional(v => str(v) && Object.prototype.hasOwnProperty.call(PT.balance.grow.plan, v)),
     schema: v => v === 1, town: optional(t => PT.towns.ORDER.includes(t)), seed: num, rng: v => Number.isInteger(v),
     difficulty: one('easy', 'normal', 'hard'), run1: bool,
     week: v => int(v, 1, 40), phase: one('plan', 'recap', 'over'), cash: num, share: v => int(v, 0, 100),

@@ -67,8 +67,8 @@
     // the body of one shop with its plot, warmed and grained once
     function sprite(shop, lift) {
       const b = L.tiles[shop.i];
-      const key = [shop.i, shop.id, shop.owner, shop.hearts >= 2 || !!shop.glad, shop.trade, shop.wall, shop.roof, shop.roofC, shop.hero,
-        lift].join('|');
+      const key = [shop.i, shop.id, shop.vacant, shop.owner, shop.hearts >= 2 || !!shop.glad, shop.trade, shop.wall,
+        shop.roof, shop.roofC, shop.hero, lift].join('|');
       let cv = sprites.get(key);
       if (cv) return cv;
       cv = canvasOf((b.w + MARGIN * 2) * res, (b.h + MARGIN * 2) * res);
@@ -110,6 +110,7 @@
     function hqArea(c, scene, bend, t) {
       A.cafe(c, L.cafe, scene.cafe.open, t, bend.cafe.lift);
       A.park(c, L.park, t);
+      if (scene.brand && scene.brand.shown) PT.plots.billboard(c, L.park, scene.brand.stars, t);
       const crew = Object.keys(scene.team || {}).filter(who => scene.team[who].on);
       const building = bend.hq.building !== undefined ? Math.max(0.01, bend.hq.building) : scene.hq.building;
       const wave = bend.hq.wave || (scene.winner === 'you' ? 1.5 : 1);
@@ -239,9 +240,12 @@
         drawShop(c, scene.shops[sel], o, t, true);
       }
       for (const shop of scene.shops) if (shop.prop) PT.props.shop(c, rectOf(shop, {}, sel === shop.i), shop.prop, t);
+      for (const shop of scene.shops) if (shop.struggle) PT.plots.struggling(c, rectOf(shop, {}, sel === shop.i), t);
+      for (const shop of scene.shops) if (shop.uses) PT.plots.coins(c, rectOf(shop, {}, sel === shop.i), shop.uses);
       bunting(c, scene, f.intro ? { bunting: f.intro.bunting } : bend, t);
       if (scene.banner) PT.props.banner(c, L, scene.banner, t);
       if (sel === 'hq' || sel === 'cafe') S.selection(c, sel === 'hq' ? A.hqRect(L.hq, scene.hq.stage) : L.cafe, t);
+      if (sel === 'brand') S.selection(c, PT.plots.billboardRect(L.park, scene.brand.stars), t);
       hqArea(c, scene, f.intro ? { hq: {}, cafe: { lift: f.intro.lift } } : bend, t);
       if (!f.intro || f.intro.walkers > 0) shoppers(c, scene, t, f.intro ? f.intro.walkers : 1);
       marks(c, scene, f);

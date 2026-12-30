@@ -45,7 +45,7 @@
       const x = yours(s, a.shop);
       if (!x) return fail('invalid');
       // a promised visit, or one to clear away free kit, can always be made, however many hearts the shop has
-      if (x.vow !== 'people' && x.kit !== s.week) {
+      if (x.vow !== 'people' && x.kit !== s.week && !x.struggle) {
         if (!x.hero && x.hearts >= 3) return fail('full');
         if (!x.hero && x.hearts >= R.cap(s, x)) return needs('needsThird', x.need);
       }
@@ -89,6 +89,39 @@
       return s.hiredNow[a.who] ? fail('newHire') : null;
     },
     fund: s => (R.fundOpen(s) ? null : fail('notOffered')),
+    campaign(s) {
+      if (!R.lively(s)) return fail('invalid');
+      if (!R.marketingOpen(s)) return fail('opensWeek', { n: B.brand.from });
+      if (R.stars(s) >= B.brand.most) return fail('famous');
+      if (s.adWeek === s.week) return fail('campaigned');
+      return R.can(s, R.campaignCost(s)) ? null : fail('noCash');
+    },
+    // money tools go on sale in order, each from its own week (GDD 25)
+    product(s, a) {
+      const p = R.nextProduct(s), from = B.grow.from[a.p];
+      if (!R.lively(s) || !from) return fail('invalid');
+      if (R.launched(s).includes(a.p)) return fail('built');
+      if (s.week < from) return fail('opensWeek', { n: from });
+      if (a.p !== p) return fail('needsFirst', { product: PT.t('product.' + p + '.name') });
+      return R.can(s, B.grow.cost[p]) ? null : fail('noCash');
+    },
+    plan(s, a) {
+      const plan = B.grow.plan[a.plan];
+      if (!R.lively(s) || !plan) return fail('invalid');
+      if (!R.growOpen(s)) return fail('opensWeek', { n: B.grow.from.pay });
+      if ((s.plan || 'standard') === a.plan) return fail('onPlan');
+      if ((plan.stars || 0) > R.stars(s)) return fail('needStars', { n: plan.stars });
+      return s.planWeek === s.week ? fail('priceSet') : null;
+    },
+    buyout(s, a) {
+      if (!R.lively(s) || !s.rivals.includes(a.r)) return fail('invalid');
+      if (s.week < B.buyout.from) return fail('opensWeek', { n: B.buyout.from });
+      const n = R.count(s, a.r);
+      if (!n) return fail('invalid');
+      if (n > B.buyout.most) return fail('tooBig', { n: B.buyout.most });
+      // nobody lends for a takeover: it is paid from cash
+      return s.cash >= R.buyPrice(s, a.r) ? null : fail('noCash');
+    },
     cafe(s) {
       if (s.cafe) return fail('invalid');
       if (s.week < B.cafeFrom) return fail('opensWeek', { n: B.cafeFrom });
@@ -107,8 +140,9 @@
 
   // what a spending action costs, for the amber warning
   const COST = {
-    match: s => R.matchCost(s), build: s => R.buildCost(s), hire: (s, a) => B.wage[a.who], cafe: () => B.cafeCost,
-    answer: (s, a) => R.askCost(s, a.choice),
+    match: s => R.matchCost(s), campaign: s => R.campaignCost(s), build: s => R.buildCost(s), cafe: () => B.cafeCost,
+    hire: (s, a) => B.wage[a.who],
+    product: (s, a) => B.grow.cost[a.p], buyout: (s, a) => R.buyPrice(s, a.r), answer: (s, a) => R.askCost(s, a.choice),
     card: (s, a) => -R.options(s).find(x => x.choice === a.choice).cash,
   };
 
@@ -165,6 +199,7 @@
       s.visits--;
       R.emit(ev, 'hearts', { shop: x.i, delta: R.gain(s, x), by: 'look' });
       R.keep(s, x, 'people', ev);
+      R.rescue(s, x, ev);
       delete x.kit;
       if (x.hero) s.care = s.week;
     },
@@ -172,6 +207,7 @@
       s.visits--;
       R.addFeature(s, s.shops[a.shop], ev, 'addon');
       R.keep(s, s.shops[a.shop], 'people', ev);
+      R.rescue(s, s.shops[a.shop], ev);
       delete s.shops[a.shop].kit;
     },
     // courtVisits visits, one a week; the last needs Bookings
@@ -213,6 +249,10 @@
       s.log.push({ week: s.week, card: 'cafeMap', choice: 'a', shop: null, r: null });
       if (s.card && s.card.id === 'cafe') s.card = null;
     },
+    campaign: (s, a, ev) => R.campaign(s, ev),
+    product: (s, a, ev) => R.product(s, ev),
+    plan: (s, a, ev) => R.setPlan(s, a.plan, ev),
+    buyout: (s, a, ev) => R.buyout(s, a.r, ev),
     card: (s, a, ev) => R.answer(s, a.choice, ev),
     endWeek: (s, a, ev) => R.endWeek(s, ev),
     nextWeek: (s, a, ev) => R.nextWeek(s, ev),

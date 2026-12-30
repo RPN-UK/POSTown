@@ -17,6 +17,11 @@
     for (const m of done.mouth) took.push({ k: 'mouth', shop: m.shop, r: m.r });
     for (const d of done.deal) others.push({ k: 'deal', shop: d.shop, r: d.r });
     for (const i of done.movedOut) took.push({ k: 'moved', shop: i });
+    for (const i of done.shutDown) took.push({ k: 'shutDown', shop: i });
+    const customers = R.count(s, YOU);
+    if (done.grew && customers) {
+      others.push({ k: 'adopted', n: done.grew, amount: Math.round(R.takingsParts(s).shops / customers) });
+    }
     for (const m of done.matched) saved.push({ k: 'matched', shop: m.shop, r: m.r });
     for (let row = 0; row < 4; row++) {
       const was = s.wk.streets[row], now = R.holder(s, row);
@@ -99,11 +104,12 @@
     const was = R.board(s), before = s.cash;
     const mended = R.mend(s, ev);
     const moves = R.resolve(s, ev);
-    const deal = R.streetDeal(s, ev), kit = R.kitCost(s, ev), movedOut = R.movesOut(s, ev);
+    const deal = R.streetDeal(s, ev), kit = R.kitCost(s, ev), movedOut = R.movesOut(s, ev), shutDown = R.shutDown(s, ev);
     R.boardEvents(s, was, ev);
     R.digIn(s, ev);
     for (const x of s.shops) delete x.waver;
     const letDown = settle(s, ev);
+    const grew = R.growWeek(s, ev);
     const pay = R.payday(s, ev);
     R.leave(s, ev);
     let ended = null;
@@ -116,7 +122,7 @@
       s.forecast = R.forecastId(s);
       if (s.forecast) R.emit(ev, 'forecast', { id: s.forecast });
     }
-    const done = { ...moves, deal, kit, movedOut, mended, letDown };
+    const done = { ...moves, deal, kit, movedOut, shutDown, mended, letDown, grew };
     const lines = recapLines(s, done);
     if (!lines.some(l => l.k !== 'rent')) lines.push(...standing(s));
     s.recap = { week: s.week, cash: s.cash - before, lines, teaser: ended ? null : teaser(s) };
@@ -231,6 +237,8 @@
     neglect(s, ev);
     s.visits = R.visitsFor(s);
     s.matches = 0;
+    R.fade(s, ev);
+    R.moveIn(s, ev);
     // Jack's extra visit is news the first time only; after that the visit count says it
     if (s.visits > B.visits && !s.jackSaid) {
       s.jackSaid = true;
@@ -244,6 +252,8 @@
     R.freeKit(s, ev);
     R.givesNotice(s, ev);
     R.deal(s, ev);
+    R.struggle(s, ev);
+    R.growNews(s, ev);
     // one line each, once, as each new thing appears in run 1 (GDD 10). Money and its rent line come in week 2.
     if (s.run1 && !s.tut.off && s.week === 2) s.notices.push({ k: 'intro', week: 3 }, { k: 'intro', week: 2 });
     else if (s.run1 && !s.tut.off && s.week >= 4 && s.week <= 7) s.notices.push({ k: 'intro', week: s.week });

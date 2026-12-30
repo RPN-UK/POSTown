@@ -42,7 +42,8 @@
         Object.assign({ sub: t('btn.addSub', { amount: D(B.addonFee) }) }, more));
     }
     // the full big account may still be looked after: it resets the neglect clock (GDD 8.3)
-    const sub = t(x.vow === 'people' ? 'btn.keepSub' : x.hero && x.hearts >= 3 ? 'btn.resetSub' : 'btn.lookSub');
+    const sub = t(x.struggle ? 'btn.keepOpenSub' : x.vow === 'people' ? 'btn.keepSub'
+      : x.hero && x.hearts >= 3 ? 'btn.resetSub' : 'btn.lookSub');
     return doBtn(run, { type: 'look', shop: i }, t('btn.look'), Object.assign({ sub }, more));
   }
 
@@ -59,7 +60,13 @@
     if (x.hero && pv.big.careIn < B.neglectWeeks) out.lines.push(t('big.careIn', { n: Math.max(1, pv.big.careIn) }));
     if (view.canAdd) out.lines.push(t('shop.readyFor', { feature: NS.name.feature(x.need) }));
     if (free) out.lines.push(t('vow.free', { n: x.free + 1 }));
-    if (view.closed) out.verdict = { text: t('shop.closed'), tone: 'bad' };
+    // what else they pay for: left out while a warning needs the room
+    if (x.uses && !x.struggle) {
+      const first = t('product.' + B.grow.list[0] + '.name');
+      out.lines.push(x.uses >= B.grow.hooked ? t('grow.hooked') : t('grow.uses', { list: first }));
+    }
+    if (x.struggle) out.verdict = { text: t('struggle.yours'), tone: 'bad' };
+    else if (view.closed) out.verdict = { text: t('shop.closed'), tone: 'bad' };
     else if (view.moving) out.verdict = { text: t('moving.verdict'), tone: 'bad' };
     else if (view.kit) out.verdict = { text: t('kit.verdict', { rival: NS.name.rival('flux') }), tone: 'bad' };
     else if (x.vow) out.verdict = { text: t('vow.due.' + x.vow, { n: x.due }), tone: x.due <= run.week ? 'bad' : 'quiet' };
@@ -261,12 +268,30 @@
     return out;
   }
 
+  // ---------- an empty plot (GDD 24) ----------
+  function empty(ctx, i) {
+    const { run } = ctx, out = base(ctx, i, 'vacant'), stars = run.brand || 0, B2 = B.brand;
+    const to = stars >= B2.join ? t('vacant.you') : stars >= B2.open ? t('vacant.open') : null;
+    const counts = run.rivals.map(r => [r, PT.sim.count(run, r)]).filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]);
+    Object.assign(out, { title: t('vacant.title'), badgeLabel: t('aria.vacant') });
+    out.verdict = { text: t('vacant.soon'), tone: 'quiet', icon: 'lock' };
+    out.lines.push(to || (counts.length ? t('vacant.rival', { rival: NS.name.rival(counts[0][0]) }) : t('vacant.open')));
+    if (run.lively !== false && run.week >= B2.from && stars < B2.most) {
+      out.buttons = [btn(t('vacant.market'), { type: 'go', name: 'brand', args: {} }, { primary: true })];
+    }
+    return out;
+  }
+
   NS.shop = function (ctx) {
     const { run, pv, route, ui } = ctx, i = route.args.i, x = run.shops[i];
     if (ui.result && ui.result.shop === i) return result(ctx, i);
     if (pv.sale && pv.sale.shop === i) return NS.sales.visit(ctx, i, base);
+    if (x.vacant) return empty(ctx, i);
     if (x.owner === 'you') return pv.threats.some(q => q.shop === i) ? threat(ctx, i) : yours(ctx, i);
-    return x.hero ? big(ctx, i) : other(ctx, i);
+    const out = x.hero ? big(ctx, i) : other(ctx, i);
+    // a struggling shop says what saves it
+    if (x.struggle && !ui.hint && !NS.tutorial(ctx)) Object.assign(out, { sub: t('struggle.theirs'), subTone: 'bad' });
+    return out;
   };
 
   NS.cafe = function (ctx) {

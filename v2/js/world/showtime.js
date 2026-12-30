@@ -154,7 +154,7 @@
     },
     spark(c, x, f, ms) {
       const L = x.L;
-      const at = f.on === 'hq' ? centre(L.hq) : f.on === 'cafe' ? centre(L.cafe)
+      const at = f.on === 'hq' ? centre(L.hq) : f.on === 'cafe' ? centre(L.cafe) : f.on === 'brand' ? centre(L.park)
         : { x: L.tiles[f.shop].x + L.tiles[f.shop].w - 14, y: L.tiles[f.shop].y + L.tiles[f.shop].h - 12 };
       F.sparkles(c, at.x, at.y, f.on === 'tag' ? 20 : 34, span(ms, f.t0, f.t1), 17 + (f.shop || 0));
     },
