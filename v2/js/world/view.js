@@ -242,6 +242,7 @@
       for (const shop of scene.shops) if (shop.prop) PT.props.shop(c, rectOf(shop, {}, sel === shop.i), shop.prop, t);
       for (const shop of scene.shops) if (shop.struggle) PT.plots.struggling(c, rectOf(shop, {}, sel === shop.i), t);
       for (const shop of scene.shops) if (shop.uses) PT.plots.coins(c, rectOf(shop, {}, sel === shop.i), shop.uses);
+      for (const shop of scene.shops) if (shop.fight) PT.plots.fight(c, rectOf(shop, {}, sel === shop.i), t);
       bunting(c, scene, f.intro ? { bunting: f.intro.bunting } : bend, t);
       if (scene.banner) PT.props.banner(c, L, scene.banner, t);
       if (sel === 'hq' || sel === 'cafe') S.selection(c, sel === 'hq' ? A.hqRect(L.hq, scene.hq.stage) : L.cafe, t);

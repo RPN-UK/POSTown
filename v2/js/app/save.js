@@ -79,6 +79,11 @@
     // a win opens the next town
     const won = ['legend', 'independent'].includes(over.ending);
     if (won && !(meta.towns || []).includes(town)) meta.towns = [...(meta.towns || []), town];
+    // your company is the one that has won the most towns (GDD 28)
+    if (won) {
+      const next = { ...PT.sim.carry(state), difficulty: level }, size = c => Object.keys(c.company.pays).length;
+      if (!meta.company || !meta.company.company || size(next) >= size(meta.company)) meta.company = next;
+    }
     if (!meta.endings.includes(over.ending)) meta.endings.push(over.ending);
     for (const star of over.stars || []) if (!meta.stars[level].includes(star)) meta.stars[level].push(star);
     const done = { ...state, over: { ...over, recorded: true } };

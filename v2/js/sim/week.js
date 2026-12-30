@@ -18,6 +18,7 @@
     for (const d of done.deal) others.push({ k: 'deal', shop: d.shop, r: d.r });
     for (const i of done.movedOut) took.push({ k: 'moved', shop: i });
     for (const i of done.shutDown) took.push({ k: 'shutDown', shop: i });
+    if (done.ducked) took.push({ k: 'ducked', shop: done.ducked.shop, r: done.ducked.r });
     const customers = R.count(s, YOU);
     if (done.grew && customers) {
       others.push({ k: 'adopted', n: done.grew, amount: Math.round(R.takingsParts(s).shops / customers) });
@@ -105,6 +106,7 @@
     const mended = R.mend(s, ev);
     const moves = R.resolve(s, ev);
     const deal = R.streetDeal(s, ev), kit = R.kitCost(s, ev), movedOut = R.movesOut(s, ev), shutDown = R.shutDown(s, ev);
+    const ducked = R.ducked(s, ev);
     R.boardEvents(s, was, ev);
     R.digIn(s, ev);
     for (const x of s.shops) delete x.waver;
@@ -117,12 +119,12 @@
     if (s.cash < B.limit) ended = { ending: 'broke', rival: null };
     else ended = R.crowns(s, ev);
     if (!ended && B.review[s.week] && R.review(s, ev)) ended = { ending: 'board', rival: null };
-    if (!ended && s.week >= B.lastWeek) ended = { ending: 'time', rival: null };
+    if (!ended && s.week >= R.lastWeek(s)) ended = { ending: 'time', rival: null };
     if (!ended) {
       s.forecast = R.forecastId(s);
       if (s.forecast) R.emit(ev, 'forecast', { id: s.forecast });
     }
-    const done = { ...moves, deal, kit, movedOut, shutDown, mended, letDown, grew };
+    const done = { ...moves, deal, kit, movedOut, shutDown, mended, letDown, grew, ducked };
     const lines = recapLines(s, done);
     if (!lines.some(l => l.k !== 'rent')) lines.push(...standing(s));
     s.recap = { week: s.week, cash: s.cash - before, lines, teaser: ended ? null : teaser(s) };
@@ -253,7 +255,9 @@
     R.givesNotice(s, ev);
     R.deal(s, ev);
     R.struggle(s, ev);
+    R.callOut(s, ev);
     R.growNews(s, ev);
+    R.upNews(s);
     // one line each, once, as each new thing appears in run 1 (GDD 10). Money and its rent line come in week 2.
     if (s.run1 && !s.tut.off && s.week === 2) s.notices.push({ k: 'intro', week: 3 }, { k: 'intro', week: 2 });
     else if (s.run1 && !s.tut.off && s.week >= 4 && s.week <= 7) s.notices.push({ k: 'intro', week: s.week });

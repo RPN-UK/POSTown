@@ -5,7 +5,7 @@
   const { YOU, GREY } = R;
 
   const townId = s => s.town || 'high';
-  const weeksToWin = s => (townId(s) === 'high' ? B.crownWeeks : B.towns[townId(s)].weeks);
+  const weeksToWin = s => (townId(s) === 'high' ? B.crownWeeks : B.towns[townId(s)].weeks) + R.holdMore(s);
 
   // what wins this town and where you stand: {type, need, have, weeks, big, met}. big: null unless the big account
   // is part of the goal, then whether it is yours
@@ -36,7 +36,7 @@
   const marketDay = (s, week = s.week) => townId(s) === 'market' && week % B.towns.market.every === 0;
 
   // Retail park: chains want their feature sooner
-  const gateAt = s => (townId(s) === 'retail' ? B.towns.retail.gate : B.gateLoyalty);
+  const gateAt = s => (townId(s) === 'retail' ? B.towns.retail.gate : s.company ? B.expand.gate : B.gateLoyalty);
 
   // the news of a week that is starting
   function townNews(s) {

@@ -65,7 +65,7 @@
     const v = s.sale, x = s.shops[v.shop], P = B.sale;
     const spare = Math.max(0, R.offer(s, x) - R.loyalty(s, x));
     const sum = P.base + P.heart * spare + (v.word === x.worry ? P.right : P.wrong) + S.MOODS[v.mood] + answerWorth(s, choice)
-      + P.warm * (x.warm || 0) + P[s.difficulty] + kindPoints(s, x, v.cut) + R.brandOdds(s) + R.planOdds(s);
+      + P.warm * (x.warm || 0) + P[s.difficulty] + kindPoints(s, x, v.cut) + R.brandOdds(s) + R.planOdds(s) + R.upOdds(s);
     return Math.max(P.least, Math.min(P.most, sum));
   }
 

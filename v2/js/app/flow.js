@@ -29,10 +29,18 @@
     }
     return run;
   }
-  const laterRun = (seed, difficulty, town) => PT.sim.newRun({ seed, difficulty, run1: false, town });
+  const laterRun = (seed, difficulty, town, company) => PT.sim.newRun({ seed, difficulty, run1: false, town, company });
+  // your company, if it would open this town next: a run there is an expansion, not a fresh start (GDD 28)
+  const companyFor = (meta, town) => (PT.sim.expandTo(meta.company) === town ? meta.company : undefined);
+  // the run that expands your company, or null with no company or no town left
+  const expandRun = (seed, meta) => {
+    const town = PT.sim.expandTo(meta.company);
+    return town ? laterRun(seed, meta.company.difficulty || 'normal', town, meta.company) : null;
+  };
   // the town last played is chosen already, or the one that winning it opened
   function lastTown(meta) {
-    const last = meta.runs[meta.runs.length - 1], order = PT.towns.ORDER;
+    const last = meta.runs[meta.runs.length - 1], order = PT.towns.ORDER, mine = PT.sim.expandTo(meta.company);
+    if (mine && PT.towns.open(meta, PT.flags.towns).includes(mine)) return mine;
     const town = (last && last.town) || order[0], open = PT.towns.open(meta, PT.flags.towns);
     const next = order[order.indexOf(town) + 1];
     return last && ['legend', 'independent'].includes(last.ending) && open.includes(next) ? next : town;
@@ -71,7 +79,8 @@
   }
 
   PT.flow = Object.freeze({
-    MENUS, HUD_BEATS, unfinished, firstEver, home, firstRun, laterRun, lastDifficulty, lastTown, clockSeed, locked, kind, reachedFirst,
+    MENUS, HUD_BEATS, unfinished, firstEver, home, firstRun, laterRun, companyFor, expandRun,
+    lastDifficulty, lastTown, clockSeed, locked, kind, reachedFirst,
     result, moments, whole: run => PT.whole(run),
   });
 })(globalThis.PT || (globalThis.PT = {}));

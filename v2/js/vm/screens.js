@@ -48,7 +48,7 @@
     const [line, owner] = cliff(run, pv), goal = pv.goal, n = pv.counts.you, shops = pv.win.type === 'shops';
     const bar = NS.goal.slots(pv.win, n, goal), rank = PT.fmt.ordinal(pv.rank);
     return {
-      week: t('welcome.week', { n: run.week }),
+      week: run.company ? t('welcome.weekOf', { n: run.week, max: pv.lastWeek }) : t('welcome.week', { n: run.week }),
       place: shops ? t(n > goal ? 'welcome.placeOver' : 'welcome.place', { rank, n, goal })
         : t('welcome.placeGoal', { rank, progress: NS.goal.progress(run, pv.win) }),
       filled: bar.filled, goalN: bar.of,
@@ -91,6 +91,8 @@
     const notice = state === 'unreadable' ? t('welcome.broken') : state === 'blocked' ? t('welcome.blocked')
       : state === 'unseen' ? t('welcome.runOver') : null;
     const on = ctx.save.settings.sound;
+    const grow = state === 'finished' ? onward(ctx) : null;
+    if (grow) secondary.unshift(btn(t('expand.new'), { type: 'newGame' }));
     return {
       state, scene,
       tagline: state === 'new' ? [t('welcome.tag1'), t('welcome.tag2')] : null,
@@ -98,7 +100,7 @@
         : t('goal.for', { goal: NS.goal.words(pv.win), weeks: pv.win.weeks }),
       progress: state === 'saved' ? progress(ctx, run, pv) : null,
       result, chase: state === 'finished' ? chase(meta, ctx.run.difficulty) : null, notice,
-      primary: primaryFor(state), secondary,
+      primary: grow ? grow.play : primaryFor(state), secondary,
       sound: {
         on, label: t(on ? 'welcome.soundOn' : 'welcome.soundOff'),
         intent: { type: 'set', key: 'sound', value: on ? 'off' : 'on' },
@@ -116,6 +118,8 @@
     const scene = Object.assign(NS.town(fresh, 'welcome'), { plain: true });
     const win = fresh.pv.win, order = PT.towns.ORDER;
     const locked = open.includes(town) ? null : t('town.locked', { town: t('town.' + order[order.indexOf(town) - 1]) });
+    // your company comes to the town it opens next, on the terms of a town further on
+    const growing = !!next.company;
     return {
       scene, title: t('newgame.title'),
       towns: order.map(id => ({
@@ -126,6 +130,7 @@
         name: t('town.' + town), goal: t('goal.for', { goal: NS.goal.words(win), weeks: win.weeks }),
         // a town still shut says so on the Start button, once
         twist: t('town.twist.' + town),
+        carry: growing ? t('expand.by', { n: fresh.pv.lastWeek }) : null,
       },
       difficulties: LEVELS.map(id => ({
         id, label: t('difficulty.' + id), selected: id === level, intent: { type: 'pickDifficulty', difficulty: id },
@@ -135,7 +140,8 @@
       stars: STARS.map(id => ({
         id, label: t('star.' + id), rule: t('star.' + id + '.rule'), got: got.includes(id), next: id === first,
       })),
-      start: btn(t('btn.start'), { type: 'start' }, { primary: !locked, tone: locked ? null : 'sun', why: locked }),
+      start: btn(growing ? t('expand.btn', { town: t('town.' + town) }) : t('btn.start'), { type: 'start' },
+        { primary: !locked, tone: locked ? null : 'sun', why: locked }),
       back: btn(t('btn.back'), { type: 'back' }),
     };
   };
@@ -174,8 +180,21 @@
   // out of weeks while in front: said as such, so it does not read as a rival's win
   const stillFirst = over => over.ending === 'time' && over.rank === 1;
 
+  // the button that takes your company to its next town, when this run is part of it (GDD 28)
+  function onward(ctx) {
+    const { run, save } = ctx, company = save && save.meta.company, next = company && PT.sim.expandTo(company);
+    const won = WON.includes(run.over.ending);
+    if (!next || !(won || run.company)) return null;
+    const label = t(won ? 'expand.btn' : 'expand.again', { town: t('town.' + next) });
+    const pay = won && company.company.pays[run.town || 'high'];
+    return {
+      play: btn(label, { type: 'expand' }, { primary: true, tone: 'sun' }),
+      lines: pay ? [t('expand.pays', { town: t('town.' + (run.town || 'high')), amount: M(pay) }), t('expand.carry')] : [],
+    };
+  }
+
   NS.ending = function (ctx) {
-    const { run, pv } = ctx, over = run.over, learnt = lesson(run, over);
+    const { run, pv } = ctx, over = run.over, learnt = lesson(run, over), grow = onward(ctx);
     if (learnt && stillFirst(over) && run.stats.wins) learnt.why = t('end.time.best', { n: run.stats.wins, m: run.stats.matches });
     return {
       scene: NS.town(ctx, 'ending'), won: WON.includes(over.ending), title: endingTitle(over),
@@ -185,7 +204,8 @@
       stars: starList(over), facts: facts(over), lesson: learnt,
       // one choice of yours, or on a loss the reason and the tip instead
       quotes: learnt ? [] : run.log.map(e => quote(run, e)).filter(Boolean).slice(-QUOTES), missed: missed(over),
-      play: btn(t('btn.again'), { type: 'newGame' }, { primary: true, tone: 'sun' }),
+      play: grow ? grow.play : btn(t('btn.again'), { type: 'newGame' }, { primary: true, tone: 'sun' }),
+      fresh: grow ? btn(t('expand.new'), { type: 'newGame' }) : null, carry: grow ? grow.lines : [],
       share: btn(t('btn.share'), { type: 'share' }), record: sheet(t('record.title'), 'record'),
     };
   };

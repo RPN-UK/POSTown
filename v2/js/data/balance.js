@@ -86,6 +86,30 @@
       plan: { value: { fee: -30, odds: 8 }, standard: { fee: 0, odds: 0 }, premium: { fee: 50, odds: -8, stars: 3 } },
     },
     buyout: { from: 14, most: 3, perShop: 2500 },
+    // upgrades (GDD 27): paid once, in force at once. from: the business tracks open; top: level 3 of anything opens;
+    // worth: what each one adds to the company's value
+    up: {
+      from: 5, top: 10, worth: 1500,
+      feature: { cost: [1200, 2200], pay: 100 },
+      tool: { cost: { pay: 900, account: 1500, lend: 2400 }, fee: { pay: 30, account: 40, lend: 60 } },
+      sales: { cost: [800, 3000, 2000], odds: 8, visits: 1, hearts: 1 },
+      service: { cost: [700, 1500, 2800], weeks: 2, happy: 40, hold: 1 },
+      ops: { cost: [900, 1400, 2200], rent: 0.8, price: 0.75, wage: 100 },
+    },
+    // expanding (GDD 28): a town you have won pays perShop a week for each shop you left there, up to most. Your money
+    // stays in that business: you arrive with start. A town further on asks more: shops with gate hearts want your
+    // newer version (up to newest), the goal is held a week longer for each town behind you (up to hold), and it must
+    // be won by week by[towns behind you]
+    expand: { perShop: 25, most: 300, start: 1000, gate: 2, newest: 3, hold: 2, by: [30, 20, 17, 14, 14] },
+    // showdowns (GDD 26): from `from` a boss calls you out every `every` weeks; calling one out costs `stake`.
+    // Each throw: `tell` % their favourite, `read` % the answer to your last one, else anything.
+    duel: {
+      from: 6, every: 4, last: 26, stake: 400, bounty: 250, grudge: 2, prize: 1000, wins: 2, draws: 4, tell: 45, read: 35,
+      beats: { deal: 'demo', demo: 'charm', charm: 'deal' },
+      favourite: {
+        titan: 'deal', nimbus: 'demo', flux: 'demo', brightline: 'charm', stackr: 'demo', pockettill: 'charm', orbit: 'deal',
+      },
+    },
     // value per shop (GDD 7), the Swift star and grade D (GDD 8.19), weeks without Look after (GDD 8.7)
     valuePerShop: 5000, swiftWeek: 16, gradeDShops: 7, neglectWeeks: 3,
     // week: [shops, takings (income less rent), happy shops]

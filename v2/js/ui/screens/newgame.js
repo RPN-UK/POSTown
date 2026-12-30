@@ -63,7 +63,8 @@
     view.append(
       h('h1', null, vm.title),
       h('div.ng-facts', null,
-        h('section.ng-about', null, h('b', null, vm.town.goal), h('span', null, vm.town.twist)),
+        h('section.ng-about', null, h('b', null, vm.town.goal), h('span', null, vm.town.twist),
+          vm.town.carry ? h('span.ng-carry', null, vm.town.carry) : null),
         h('section.ng-rivals', null, faces(vm.rivals, vm.moves), h('p', null, vm.rivalsText)),
         stars(vm.stars)),
       h('div.ng-pick', null,

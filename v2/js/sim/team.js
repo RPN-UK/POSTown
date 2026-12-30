@@ -4,14 +4,15 @@
   const R = PT.rules, B = PT.balance;
 
   // dearer each time it is bought in a run; Dan halves it. ahead: the price that many matches from now.
-  const matchCost = (s, ahead = 0) => (B.matchCost + B.matchStep * (s.stats.matches + ahead))
-    * (s.team.dan ? B.matchCostDan / B.matchCost : 1);
+  const matchCost = (s, ahead = 0) => R.cheaper(s, (B.matchCost + B.matchStep * (s.stats.matches + ahead))
+    * (s.team.dan ? B.matchCostDan / B.matchCost : 1));
   const matchMax = s => (s.team.dan ? B.matchMaxDan : B.matchMax);
   // cost by order of building; Mia takes £500 off and a week
-  const buildCost = s => (s.nBuilt < B.buildCost.length ? B.buildCost[s.nBuilt] - (s.team.mia ? B.miaOff : 0) : 0);
+  const buildCost = s => (s.nBuilt < B.buildCost.length
+    ? R.cheaper(s, B.buildCost[s.nBuilt] - (s.team.mia ? B.miaOff : 0)) : 0);
   const buildWeeks = s => (s.team.mia ? 1 : B.buildWeeks);
   const jackWeek = s => s.week % B.jackEvery === 0;
-  const visitsFor = s => B.visits + (s.team.jack && jackWeek(s) ? 1 : 0) + (R.marketDay(s) ? 1 : 0);
+  const visitsFor = s => B.visits + (s.team.jack && jackWeek(s) ? 1 : 0) + (R.marketDay(s) ? 1 : 0) + R.upVisits(s);
 
   const canAddon = (s, x) => x.owner === R.YOU && !x.hero && !!s.built[x.need] && !x.addon;
   function addFeature(s, x, ev, by) {
@@ -30,7 +31,7 @@
 
   // the first week's wage is paid at once
   function hire(s, who, ev) {
-    s.cash -= B.wage[who];
+    s.cash -= R.wageOf(s, who);
     s.team[who] = true;
     s.hiredNow[who] = true;
     if (who === 'jack' && jackWeek(s)) s.visits++;

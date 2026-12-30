@@ -25,7 +25,7 @@
   // a star goes after every run of quiet weeks: people forget
   function fade(s, ev) {
     if (!lively(s)) return;
-    if (s.week === B.from) s.notices.push({ k: 'brandOpen' });
+    if (s.week === B.from && !s.company) s.notices.push({ k: 'brandOpen' });
     if (!stars(s) || s.week - (s.adWeek || 0) < B.quiet) return;
     s.brand--;
     s.adWeek = s.week;

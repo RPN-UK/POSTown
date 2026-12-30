@@ -4,7 +4,8 @@
   const NS = PT.vm || (PT.vm = {});
   const { t, M, D, doBtn } = NS.kit;
   const tone = v => (v > 0 ? 'good' : v < 0 ? 'bad' : 'muted');
-  const LINES = [['shops', 'money.shops'], ['extras', 'money.extras'], ['rent', 'money.rent'], ['wages', 'money.wages']];
+  const LINES = [['shops', 'money.shops'], ['extras', 'money.extras'], ['towns', 'money.towns'], ['rent', 'money.rent'],
+    ['wages', 'money.wages']];
 
   NS.money = function (ctx) {
     const { run, pv } = ctx, lines = pv.money.lines;

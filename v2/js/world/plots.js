@@ -92,6 +92,18 @@
     }
   }
 
+  // two boards crossed over a red disc: a boss is at this door. It beats like a heart while it waits
+  function fight(c, b, t) {
+    const r = clamp(b.h * 0.17, 7, 13) * (t ? 1 + Math.sin(t * 5) * 0.08 : 1), x = b.x + b.w * 0.5, y = b.y + r * 0.5;
+    disc(c, x + 0.6, y + 1.8, r, ink(0.22));
+    disc(c, x, y, r, C.bad, C.paper, 1.8);
+    const a = r * 0.5;
+    line(c, [x - a, y - a, x + a, y + a], C.paper, r * 0.22);
+    line(c, [x + a, y - a, x - a, y + a], C.paper, r * 0.22);
+    line(c, [x - a, y + a * 0.35, x - a * 0.35, y + a], C.paper, r * 0.18);
+    line(c, [x + a, y + a * 0.35, x + a * 0.35, y + a], C.paper, r * 0.18);
+  }
+
   // the DOM words over the town: an empty plot says so, and a newcomer's first week is marked
   function words(scene, L, z) {
     return scene.shops.filter(shop => shop.vacant || shop.fresh).map(shop => {
@@ -101,5 +113,5 @@
     });
   }
 
-  PT.plots = Object.freeze({ vacant, struggling, billboardRect, billboard, coins, words });
+  PT.plots = Object.freeze({ vacant, struggling, billboardRect, billboard, coins, fight, words });
 })(globalThis.PT || (globalThis.PT = {}));

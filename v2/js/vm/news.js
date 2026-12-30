@@ -15,7 +15,8 @@
     if (n.k === 'ignored') return t('notice.ignored', { hotel: NS.name.shop(run, n.shop) });
     if (n.k === 'mia') return t('notice.mia', { feature: NS.name.feature(n.feature), shop: NS.name.short(run, n.shop) });
     if (n.k === 'jack') return t('notice.jack');
-    if (n.k === 'brandOpen' || n.k === 'faded' || n.k === 'growOpen' || n.k === 'buyoutOpen') return t('notice.' + n.k);
+    if (['brandOpen', 'faded', 'growOpen', 'buyoutOpen', 'upOpen', 'upTop'].includes(n.k)) return t('notice.' + n.k);
+    if (n.k === 'arrived') return t('notice.arrived', { amount: PT.fmt.money(n.amount) });
     if (n.k === 'productOpen') return t('notice.productOpen', { product: t('product.' + n.p + '.name') });
     if (n.k === 'badDebt') {
       return t('notice.badDebt', { shop: NS.name.short(run, n.shop), amount: PT.fmt.money(PT.balance.grow.bad) });
@@ -29,13 +30,18 @@
     if (n.k === 'summer' || n.k === 'winter' || n.k === 'market') return t('notice.' + n.k);
     if (n.k === 'seasonOver') return t('notice.season.over');
     if (n.k === 'moving') return t('notice.moving', { shop: NS.name.short(run, n.shop) });
+    if (n.k === 'seenOff') {
+      return t('notice.seenOff', { rival: NS.name.rival(n.r), amount: PT.fmt.money(PT.balance.duel.prize) });
+    }
     if (n.k === 'kit') return t('notice.kit', { rival: NS.name.rival(n.r), shop: NS.name.short(run, n.shop) });
+    if (n.k === 'callOut') return t('notice.callOut', { rival: NS.name.rival(n.r), shop: NS.name.short(run, n.shop) });
     if (n.k === 'copied') return t('notice.copied', { rival: NS.name.rival(n.r), n: n.n });
     return n.k === 'intro' ? t('intro.' + n.week) : null;
   }
 
   // an owner who has since left that rival is no longer news
   const stale = (run, n) => (n.k === 'fedUp' && run.shops[n.shop].owner !== n.r)
+    || (n.k === 'callOut' && !(run.call && run.call.shop === n.shop))
     || (n.k === 'struggle' && !run.shops[n.shop].struggle);
 
   // this week's news, newest first to teach: the week before the first review says what the Board bars are
@@ -44,7 +50,7 @@
     return [...soon, ...run.notices.filter(n => !stale(run, n))];
   }
   // the shop the news on show is about, for the ring on the town and the tap on the line
-  const ABOUT_A_SHOP = ['fedUp', 'mia', 'ignored', 'kit', 'moving', 'struggle', 'opened', 'joined', 'newRival', 'badDebt'];
+  const ABOUT_A_SHOP = ['fedUp', 'mia', 'ignored', 'kit', 'moving', 'struggle', 'opened', 'joined', 'newRival', 'badDebt', 'callOut'];
   NS.newsShop = ctx => {
     const n = news(ctx.run, ctx.pv)[ctx.ui.noticeAt || 0];
     return n && ABOUT_A_SHOP.includes(n.k) ? n.shop : null;

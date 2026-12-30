@@ -39,14 +39,14 @@
     took: ['shop', 'r'], tookHotel: ['r'], stayed: ['shop', 'r'], matched: ['shop'], streetYours: ['row'],
     streetBroke: ['row'], streetRival: ['r', 'row'], out: ['r'], bonus: ['amount'], mended: ['shop'], closed: ['shop'],
     signed: ['shop', 'r'], rent: ['amount'], letDown: ['shop'], kit: ['shop', 'r'], mouth: ['shop', 'r'], deal: ['shop', 'r'],
-    moved: ['shop'], shutDown: ['shop'], adopted: ['n', 'amount'],
+    moved: ['shop'], shutDown: ['shop'], adopted: ['n', 'amount'], ducked: ['shop', 'r'],
   };
   const NOTICES = {
     fedUp: ['shop', 'r'], shipped: ['feature', 'n'], ignored: ['shop'], mia: ['shop', 'feature'], jack: [], intro: ['week'],
     kit: ['shop', 'r'], copied: ['r', 'n'], summer: [], winter: [], seasonOver: [], market: [], moving: ['shop'],
     brandOpen: [], faded: [],
     growOpen: [], productOpen: ['p'], buyoutOpen: [], badDebt: ['shop'], struggle: ['shop'], opened: ['shop'], joined: ['shop'],
-    newRival: ['shop', 'r'],
+    newRival: ['shop', 'r'], callOut: ['shop', 'r'], seenOff: ['r'], upOpen: [], upTop: [], arrived: ['n', 'amount'],
   };
   const TEASERS = { tut7: [], tut12: ['r'], forecast: ['card'], jack: [], hotel: [], street: ['row'] };
   const FIELD = {
@@ -94,7 +94,21 @@
   });
 
   const shopId = v => str(v) && Object.prototype.hasOwnProperty.call(PT.shops.ART, v);
+  const tactic = v => str(v) && Object.prototype.hasOwnProperty.call(PT.balance.duel.beats, v);
+  const duel = shape({
+    shop: shopAt, r: rival, defend: bool, you: v => int(v, 0, 9), them: v => int(v, 0, 9), over: maybe(one('won', 'lost')),
+    log: list(shape({ you: tactic, them: tactic, win: one('you', 'them', 'draw') })), hit: optional(shopAt),
+  });
+  const upKey = k => PT.shops.FEATURES.includes(k) || PT.balance.grow.list.includes(k)
+    || ['sales', 'service', 'ops'].includes(k);
   const RUN = {
+    // a company that has expanded (GDD 28): what each town behind it pays and what they are worth
+    company: optional(shape({ pays: map(t => PT.towns.ORDER.includes(t), v => int(v)), worth: v => int(v) })),
+    // upgrades (GDD 27): how many have been bought of each, none until the first
+    up: optional(map(upKey, v => int(v, 0, 3))),
+    // showdowns (GDD 26): none of these is there until the first one
+    duel: optional(duel), call: optional(shape({ r: rival, shop: shopAt })), duelWeek: optional(v => int(v)),
+    h2h: optional(map(rival, pair)), foe: optional(rival), sawOff: optional(bool),
     sale: optional(maybe(sale)), asked: optional(askId), used: optional(list(askId)),
     // brand and the changing town (GDD 24): saves from before them have none of these
     lively: optional(bool), brand: optional(v => int(v, 0, 5)), adWeek: optional(v => int(v)), closed: optional(list(shopId)),
@@ -128,7 +142,8 @@
     if (!shape(RUN)(run)) return false;
     const here = o => o === 'you' || o === 'none' || run.rivals.includes(o);
     return run.shops.filter(x => x.hero).length === 1 && run.shops.every(x => here(x.owner))
-      && run.plans.every(p => run.rivals.includes(p.r));
+      && run.plans.every(p => run.rivals.includes(p.r))
+      && [run.duel, run.call].every(q => !q || run.rivals.includes(q.r));
   }
 
   PT.whole = whole;

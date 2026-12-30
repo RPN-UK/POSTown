@@ -78,7 +78,8 @@
       pins: shops ? pins(run, pv, goal, flag) : [], crown: run.crown, weeks: win.weeks, count: bar.filled,
       countText: win.type !== 'shops' ? NS.goal.bare(win)
         : count > goal ? t('hud.over', { n: count }) : t('hud.count', { n: count, goal }),
-      rankText: PT.fmt.ordinal(pv.rank), rank: pv.rank, weekText: t('hud.week', { n: run.week }),
+      rankText: PT.fmt.ordinal(pv.rank), rank: pv.rank,
+      weekText: run.company ? t('hud.weekOf', { n: run.week, max: pv.lastWeek }) : t('hud.week', { n: run.week }),
       // the labels carry the figures the buttons show, so a screen reader hears them too
       labels: {
         cash: t('hud.cash', { amount: M(run.cash), status: status(run, pv).text }),

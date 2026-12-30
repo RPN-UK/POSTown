@@ -10,9 +10,10 @@
   const launched = s => (R.lively(s) ? s.products || [] : []);
   const nextProduct = s => G.list[launched(s).length] || null;
   // what a customer's tools add to their week
-  const extra = (s, x) => launched(s).slice(0, x.uses || 0).reduce((n, p) => n + G.fee[p], 0);
-  // two tools or more and they are hooked: they hold as if they had one more heart
-  const hooked = (s, x) => (R.lively(s) && x.owner === YOU && x.uses >= G.hooked ? 1 : 0);
+  const extra = (s, x) => launched(s).slice(0, x.uses || 0).reduce((n, p) => n + G.fee[p] + R.upToolFee(s, p), 0);
+  // two tools or more and they are hooked: they hold as if they had one more heart. An upgraded account needs one
+  const hooked = (s, x) => (R.lively(s) && x.owner === YOU
+    && x.uses >= (R.level(s, 'account') > 1 ? 1 : G.hooked) ? 1 : 0);
 
   // the price plan in force: Premium is charged only while your name is good enough to carry it
   function plan(s) {
@@ -41,16 +42,23 @@
   // before payday: one more customer takes up each tool. Later tools first, so nobody takes two in a week
   function growWeek(s, ev) {
     let n = 0;
-    for (let k = launched(s).length - 1; k >= 0; k--) if (adopt(s, k, ev)) n++;
+    for (let k = launched(s).length - 1; k >= 0; k--) {
+      // upgraded payments sign two up a week
+      const times = G.list[k] === 'pay' && R.level(s, 'pay') > 1 ? 2 : 1;
+      for (let i = 0; i < times; i++) if (adopt(s, k, ev)) n++;
+    }
     return n;
   }
   // the new week: what has just opened, and a lender now and then is not repaid
   function growNews(s, ev) {
     if (!R.lively(s)) return;
-    if (s.week === G.from.pay) s.notices.push({ k: 'growOpen' });
-    else for (const p of G.list) if (s.week === G.from[p]) s.notices.push({ k: 'productOpen', p });
+    if (s.week === G.from.pay && !launched(s).length) s.notices.push({ k: 'growOpen' });
+    else for (const p of G.list) {
+      if (s.week === G.from[p] && !launched(s).includes(p)) s.notices.push({ k: 'productOpen', p });
+    }
     if (s.week === O.from) s.notices.push({ k: 'buyoutOpen' });
-    if (s.week % G.badEvery || !launched(s).includes('lend')) return;
+    // upgraded lending picks its borrowers: no more bad debt
+    if (s.week % G.badEvery || !launched(s).includes('lend') || R.level(s, 'lend') > 1) return;
     const borrowers = R.mine(s).filter(x => x.uses >= G.list.length);
     if (!borrowers.length) return;
     const x = borrowers[R.hash(s.seed, s.week, 11) % borrowers.length];

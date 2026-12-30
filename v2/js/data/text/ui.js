@@ -111,7 +111,7 @@
 
     // HQ (GDD 15.9, 11.6)
     'hq.title': 'Your HQ', 'hq.locked': 'Your HQ. Opens week {n}.', 'hq.hired': 'Hired', 'hq.leaving': 'Leaving',
-    'hq.built': 'Built', 'hq.ready': 'Ready week {n}', 'hq.shops': 'Wanted: {n}', 'hq.back': 'Back wk {n}',
+    'hq.ready': 'Ready week {n}', 'hq.shops': 'Wanted: {n}', 'hq.back': 'Back wk {n}',
     'hq.opens': 'Week {n}', 'hq.due': 'Due wk {n}', 'hq.wage': '{amount}/wk',
     'hq.price': '{now} now, then {amount} a week.', 'hq.takes': 'Takes {n} {n:week|weeks}.', 'hq.person': '{name} · {role}',
     'btn.hire': 'Hire {name}', 'btn.letGo': 'Let {name} go', 'btn.buildNow': 'Build {feature}',
@@ -219,6 +219,24 @@
     'notice.growOpen': 'Grow is open: earn more from each customer.', 'notice.productOpen': 'You can now launch {product}.',
     'notice.buyoutOpen': 'Small rivals can be bought out. See Race.', 'notice.badDebt': '{shop} cannot repay: {amount} lost.',
     'recap.adopted': '{n} {n:customer|customers} bought more. ARPU {amount}.', 'move.product': 'Launch {product}',
+
+    // Showdowns: a head to head with a rival's boss (GDD 26)
+    'duel.deal': 'Deal', 'duel.demo': 'Demo', 'duel.charm': 'Charm', 'duel.beats': 'beats {tactic}',
+    'duel.at': 'Showdown at {shop}', 'duel.favourite': 'Favourite: {tactic}', 'duel.edge': 'Draws are yours',
+    'duel.round.you': '{you} beats {them}. Yours!', 'duel.round.them': '{them} beats {you}. Theirs.',
+    'duel.round.edge': 'Both {you}. Yours!', 'duel.round.draw': 'Both {you}. Go again.',
+    'duel.won.attack': '{shop} is yours!', 'duel.won.defend': '{shop} stays, and happier. +{amount}',
+    'duel.lost.attack': 'They keep {shop}.', 'duel.lost.defend': '{shop} drops a heart.',
+    'duel.lost.gone': '{shop} has gone to them.', 'duel.called': '{rival} calls you out! Skip it, lose a heart.',
+    'btn.duel': 'Showdown · {amount}', 'btn.duelSub': 'Win it · 1 visit', 'btn.fight': 'Fight',
+    'btn.fightSub': 'Free · best of three', 'btn.duelBack': 'Finish the showdown',
+    'next.duel': 'Finish your showdown at {shop}.', 'next.callOut': '{rival} calls you out!',
+    'move.duel': 'Finish it', 'move.callOut': 'Fight back', 'move.challenge': 'Call out',
+    'notice.callOut': '{rival} calls you out at {shop}. Tap to fight.',
+    'recap.ducked': 'You ducked {rival}. {shop} lost a heart.',
+    'notice.seenOff': 'You saw off {rival}, your nemesis: +{amount}.',
+    'race.score': 'Head to head {won}-{lost}', 'race.foe': 'Nemesis {won}-{lost}',
+    'reason.midShowdown': 'Finish your showdown first', 'reason.duelled': 'One showdown a week',
 
     // Screen reader labels and words laid over the town (GDD 18.3)
     'aria.town': 'The town', 'aria.hq': 'Your HQ', 'aria.cafe': "Mum's café",

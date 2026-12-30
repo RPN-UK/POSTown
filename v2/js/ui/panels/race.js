@@ -12,7 +12,8 @@
       h('span.who', null,
         h('span.line', null, h('span.n', null, r.name), h('i', { 'aria-hidden': 'true' }, fill),
           h('b', null, String(r.count)), h('em', null, [r.out ? r.tag : null, r.crown ? r.crown + '/' + r.of : null])),
-        r.habit && !r.out ? h('span.habit', null, r.habit) : null));
+        r.habit && !r.out ? h('span.habit', null, r.habit) : null,
+        r.score && !r.out ? h('span.h2h' + (r.score.foe ? '.foe' : ''), null, r.score.text) : null));
   }
 
   NS.race = Object.freeze({

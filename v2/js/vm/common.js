@@ -6,7 +6,7 @@
   const t = (key, params) => PT.t(key, params);
   const M = n => PT.fmt.money(n), D = n => PT.fmt.moneyDelta(n);
   const PANELS = ('idle shop cafe brand grow growDetail hq hqDetail money race card playback review recap menu settings howto record '
-    + 'about confirm moment').split(' ');
+    + 'about confirm moment duel').split(' ');
   // the big account goes by another name in each town
   const part = (run, i, what) => (run.shops[i].hero && run.town && run.town !== 'high'
     ? t('big.' + run.town + '.' + what) : t('shop.' + run.shops[i].id + '.' + what));
@@ -101,6 +101,8 @@
     if (e.was === 'you') return t('recap.streetBroke', { street: where });
     return e.owner === 'none' ? null : t('recap.streetRival', { rival: NS.name.rival(e.owner), street: where });
   }
+  const upgraded = k => (PT.shops.FEATURES.includes(k) ? NS.name.feature(k)
+    : PT.balance.grow.list.includes(k) ? t('product.' + k + '.name') : t('biz.' + k + '.name'));
   function sentence(e, ctx) {
     const run = ctx.run, short = i => NS.name.short(run, i), rival = r => NS.name.rival(r);
     switch (e.type) {
@@ -133,6 +135,7 @@
       case 'funded': return t('chip.gain', { amount: M(e.amount) });
       case 'cafe': return t('cafe.open', { amount: D(PT.balance.cafeFee) });
       case 'campaign': return t('brand.stars', { n: e.n });
+      case 'upgrade': return t('event.upgraded', { name: upgraded(e.key), n: e.n });
       case 'product': return t('grow.launched', { product: t('product.' + e.p + '.name') });
       case 'pricing': return t('plan.now', { plan: t('plan.' + e.plan) });
       case 'buyout': return t('grow.bought', { rival: rival(e.r) });
@@ -151,6 +154,11 @@
         return win.type === 'shops' ? t('next.crown', { goal: win.need, n: e.n })
           : t('progress.holding', { n: e.n, weeks: win.weeks });
       }
+      case 'showdown': return t('duel.at', { shop: short(e.shop) });
+      case 'throw': return NS.duel(ctx).reveal.text;
+      case 'duelOver': return NS.duel(ctx).result.text;
+      case 'callOut': return t('notice.callOut', { rival: rival(e.r), shop: short(e.shop) });
+      case 'seenOff': return t('notice.seenOff', { rival: rival(e.r), amount: M(e.amount) });
       case 'movedOut': return t('recap.moved', { shop: short(e.shop) });
       case 'snub': return t('card.envelope.sent');
       case 'over':

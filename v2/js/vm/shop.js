@@ -71,6 +71,15 @@
     else if (view.kit) out.verdict = { text: t('kit.verdict', { rival: NS.name.rival('flux') }), tone: 'bad' };
     else if (x.vow) out.verdict = { text: t('vow.due.' + x.vow, { n: x.due }), tone: x.due <= run.week ? 'bad' : 'quiet' };
     out.buttons = [care(ctx, i, { primary: true })];
+    // a boss at the door comes first
+    if (NS.rivalry.fighting(run, i)) {
+      // the challenge takes the place of the fee line: it is the only thing to decide here
+      if (NS.rivalry.calledAt(run, i)) {
+        out.verdict = { text: t('duel.called', { rival: NS.name.rival(run.call.r) }), tone: 'bad' };
+        out.lines = [];
+      }
+      out.buttons = [NS.rivalry.onShop(run, i), ...[care(ctx, i)].filter(b => !b.why)];
+    }
     return out;
   }
 
@@ -130,6 +139,9 @@
   // the answer to this week's visit, or what still stands in the way (GDD 9.4); before that, the clue
   function courted(run, x) {
     if (run.pips === 2 && !run.built[x.need]) return t('court.blocked');
+    if (run.pips === 2 && run.company && !PT.sim.check(run, { type: 'court' }).ok) {
+      return PT.sim.check(run, { type: 'court' }).reason;
+    }
     return run.pips > 0 && run.pipWeek === run.week ? t('court.' + run.pips) : clue(x);
   }
 
@@ -157,11 +169,18 @@
     return out;
   }
 
+  // what a loyal shop is waiting for: the feature, or a newer version of the one you have (GDD 28)
+  const waiting = (ctx, f) => (ctx.run.built[f]
+    ? t('shop.newer', { feature: NS.name.feature(f), n: ctx.pv.wants }) : t('shop.needs', { feature: NS.name.feature(f) }));
+  const newerBtn = (ctx, f) => doBtn(ctx.run, { type: 'upgrade', key: f },
+    t('up.btn', { amount: M(ctx.pv.ups[f].cost) }), { primary: true });
+
   // only what would raise your hearts or lower theirs
   function fixes(view, x) {
     const words = {
       next: () => t('fix.next'), street: () => t('fix.street'),
-      feature: () => t('fix.feature', { feature: NS.name.feature(x.need) }),
+      // (built already: it is a newer one they are after)
+      feature: () => t(view.chips.includes('feature') ? 'fix.newer' : 'fix.feature', { feature: NS.name.feature(x.need) }),
     };
     return view.fixes.map(k => chip(words[k](), 'quiet'));
   }
@@ -222,10 +241,14 @@
       return out;
     }
     out.verdict = view.tag === 'needs'
-      ? { text: t('shop.needs', { feature: NS.name.feature(x.need) }), tone: 'bad', icon: x.need }
+      ? { text: waiting(ctx, x.need), tone: 'bad', icon: x.need }
       : { text: t('shop.short', { n: view.short }), tone: 'bad', icon: 'lock' };
     out.chips = fixes(view, x);
     if (!run.built[x.need]) out.buttons = [buildBtn(ctx, x.need)];
+    else if (view.tag === 'needs') out.buttons = [newerBtn(ctx, x.need)];
+    // where no pitch can get in, the boss can be called out
+    const dare = pv.rivalry.on && x.owner !== 'none' ? NS.rivalry.onShop(run, i) : null;
+    if (dare) out.buttons.push(Object.assign(dare, { primary: !out.buttons.length || !!dare.primary }));
     return out;
   }
 

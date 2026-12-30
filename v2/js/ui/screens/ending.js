@@ -48,6 +48,7 @@
       h('p.end-facts', null, facts),
       vm.lesson && vm.lesson.why ? h('p.end-why', null, vm.lesson.why) : null,
       vm.lesson ? h('p.end-tip', null, vm.lesson.tip) : null,
+      lines('end-carry', vm.carry),
       lines('end-quotes', vm.quotes),
       lines('end-missed', vm.missed),
     ]);
@@ -55,6 +56,7 @@
     const foot = h('div.end-foot', null,
       play,
       h('div.end-row', null,
+        vm.fresh ? NS.button(vm.fresh, act) : null,
         NS.button(vm.share, act, { icon: PT.world.icon('share', 18) }),
         NS.button(vm.record, act, { icon: PT.world.icon('star', 18) })));
     card.append(body, foot);

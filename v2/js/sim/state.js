@@ -33,11 +33,13 @@
   const full = (s, x) => (x.owner === GREY ? 1 : x.hearts + (goldHeart(s, x) ? 1 : 0));
   // an owner who wavers this week (x.waver is that week) counts for less until the week is over (GDD 6.6)
   const wavering = (s, x) => x.waver === s.week;
-  const loyalty = (s, x) => Math.max(1, full(s, x) - (wavering(s, x) ? B.waverBy : 0)) + R.hooked(s, x);
+  // (tools they pay for and your upgrades hold a shop of yours, by two hearts at the very most)
+  const loyalty = (s, x) => Math.max(1, full(s, x) - (wavering(s, x) ? B.waverBy : 0))
+    + Math.min(2, R.hooked(s, x) + R.upHold(s, x));
   const isShut = (s, x) => x.shutUntil >= s.week;
   const offer = (s, x) => 1 + (nextDoor(s, YOU, x.i) ? 1 : 0) + (s.built[x.need] ? 1 : 0);
   // a loyal shop wants its feature. Wavering opens one only once you have shipped something: proof you can.
-  const gated = (s, x) => isRival(x.owner) && (s.nBuilt ? loyalty(s, x) : full(s, x)) >= R.gateAt(s) && !s.built[x.need];
+  const gated = (s, x) => isRival(x.owner) && (s.nBuilt ? loyalty(s, x) : full(s, x)) >= R.gateAt(s) && !R.met(s, x.need);
   // 'shut' | 'needs' | 'ready' | 'short', first match wins (GDD 6.3)
   const tag = (s, x) => (isShut(s, x) ? 'shut' : gated(s, x) ? 'needs' : offer(s, x) >= loyalty(s, x) ? 'ready' : 'short');
   // one heart short of a shop that half price would win (GDD 6.2)
@@ -97,6 +99,7 @@
 
   // a change of owner, by any route
   function take(s, x, owner, hearts) {
+    R.tally(s, x.owner, owner);
     x.owner = owner;
     x.hearts = hearts;
     x.addon = false;
@@ -120,6 +123,8 @@
   }
   function win(s, x, hearts) {
     take(s, x, YOU, hearts);
+    // closers: a new shop starts happier, up to what it can be without its feature
+    x.hearts = Math.max(x.hearts, Math.min(cap(s, x), x.hearts + R.upHearts(s)));
     // a wrong word stays greyed until you win the shop, whoever else signs it meanwhile (GDD 8.2)
     x.greyed = [];
     x.wonWeek = s.week;
@@ -135,7 +140,7 @@
     if (word === 'price') x.free = s.week + B.freeWeeks - 1;
     else if (!(word === 'drops' && offlineComing(s))) {
       x.vow = word;
-      x.due = s.week + B.vowWeeks;
+      x.due = s.week + B.vowWeeks + R.upWeeks(s);
     }
   }
   function keep(s, x, word, ev) {
@@ -241,6 +246,8 @@
     if (!s.run1 && Object.prototype.hasOwnProperty.call(PT.towns.INFO, o.town)) s.town = o.town;
     if (s.run1) firstTown(s); else laterTown(s);
     for (const r of s.rivals) s.start[r] = count(s, r);
+    // a company that has won towns arrives with what it built there (GDD 28)
+    if (!s.run1 && o.company) R.arrive(s, o.company);
     R.rivalPlans(s, null);
     R.markWeek(s);
     s.tut.step = R.stepOf(s);

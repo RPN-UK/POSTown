@@ -83,6 +83,7 @@
       moved: () => [t('recap.moved', { shop: shop() }), 'bad'],
       shutDown: () => [t('recap.shutDown', { shop: shop() }), 'bad'],
       adopted: () => [t('recap.adopted', { n: l.n, amount: M(l.amount) }), 'good'],
+      ducked: () => [t('recap.ducked', { rival: rival(), shop: shop() }), 'bad'],
       rent: () => [t('recap.rent', { amount: M(l.amount) }), 'warn'],
       closed: () => [t('recap.closed', { shop: shop() }), 'warn'],
       // in the very first week the help has just named the shop in full (GDD 14, step 7; 21.3)

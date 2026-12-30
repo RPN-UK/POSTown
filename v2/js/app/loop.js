@@ -28,6 +28,7 @@
     pickDifficulty: i => N.pickDifficulty(i.difficulty),
     pickTown: i => N.pickTown(i.town),
     start: () => N.start(),
+    expand: () => N.expand(),
     restart: () => N.restart(),
     startFresh: () => { PT.save.startFresh(); N.welcome(); },
     seeEnding: () => N.ending(),

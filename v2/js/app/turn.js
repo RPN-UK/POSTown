@@ -89,8 +89,9 @@
         PT.nav.ending();
         return;
       }
-      const done = type === 'endWeek' || type === 'nextWeek' || type === 'card';
+      const done = type === 'endWeek' || type === 'nextWeek' || type === 'card' || type === 'duelDone';
       if (done || s.ui.moments.length) S.goHome();
+      else if (type === 'duel') PT.router.go('duel', {});
       // someone new on the team: back to the tiles, not onto the button that would let them go
       else if (type === 'hire' && S.route().name === 'hqDetail') PT.nav.back();
     }
@@ -163,6 +164,12 @@
       PT.audio.play('thud');
       PT.ui.announce(PT.t('reason.midVisit'));
       PT.nav.go('shop', { i: state.sale.shop });
+      return undefined;
+    }
+    if (state.duel && !state.duel.over) {
+      PT.audio.play('thud');
+      PT.ui.announce(PT.t('reason.midShowdown'));
+      PT.nav.go('duel');
       return undefined;
     }
     if (!state.card) return act({ type: 'endWeek' });

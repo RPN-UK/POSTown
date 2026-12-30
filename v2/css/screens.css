@@ -82,7 +82,7 @@ html #app #screen .w.fade{animation:w-fade 150ms ease-out}
 /* the town takes whatever height the rest leaves */
 .ng-town{position:relative;flex:1 1 0;min-height:0;overflow:hidden;
   margin:calc(-16px - var(--safe-t)) calc(-16px - var(--safe-r)) 0 calc(-16px - var(--safe-l))}
-.ng-facts{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px;overflow-y:auto}
+.ng-facts{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:safe center;gap:16px;overflow-y:auto}
 .ng-facts > *{flex:none}
 .ng-rivals{text-align:center;padding-top:4px}
 .ng-rivals p{margin-top:10px;font-size:16px;line-height:20px;font-weight:700}
@@ -103,6 +103,7 @@ html #app #screen .w.fade{animation:w-fade 150ms ease-out}
 .ng-stars span{flex:1;color:var(--muted)}
 .ng-pick{flex:none;display:flex;flex-direction:column;gap:12px}
 .ng-about{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;line-height:20px}
+.ng-carry{color:var(--you);font-weight:700} .end-carry{list-style:none;text-align:center;color:var(--you);font-weight:700}
 .ng-about span{color:var(--muted)}
 .ng-towns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .btn.ng-pin{min-height:44px;padding:4px 2px;gap:2px;font-size:12px;line-height:14px;flex-direction:column;

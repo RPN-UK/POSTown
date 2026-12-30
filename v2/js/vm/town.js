@@ -41,6 +41,7 @@
     if (vacant) tag = null;
     return {
       vacant, struggle, fresh: x.fresh === run.week, uses: x.owner === 'you' ? x.uses || 0 : 0,
+      fight: NS.rivalry.fighting(run, i),
       i, id: x.id, name, label: vacant ? t('aria.vacant') : t('aria.shop', { shop: name, who, n: hearts, state }),
       owner: x.owner, hearts, gold: view.gold, busy: x.busy, hero: x.hero,
       trade: look.trade, wall: look.wall, roof: look.roof, roofC: look.roofC,

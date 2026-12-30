@@ -108,7 +108,7 @@ html[data-motion="reduce"] .scraps{display:none}
 
 /* ---------- narrow phones: room for the longest shop and owner in one heading ---------- */
 @media (max-width:374px){
-  .head{gap:6px} .head h1{letter-spacing:-.1px}
+  .head{gap:6px} .head h1{letter-spacing:-.1px;white-space:normal;font-size:15px;line-height:17px}
   #hud{column-gap:8px}
 }
 /* the side panel of a sideways phone is as narrow as a small phone */
@@ -219,6 +219,20 @@ html[data-motion="reduce"] .scraps{display:none}
 @media (max-height:640px){ .view.brand .fact{display:none} .view.brand .gives{margin-top:2px;gap:2px}
   .view.brand .stars5 i svg{width:24px;height:24px} }
 
+/* ---------- HQ (GDD 27): two tabs, and a dot for each level of an upgrade ---------- */
+.tabs{display:flex;gap:6px;flex:none}
+.tab{flex:1;min-height:44px;border:0;border-radius:8px;background:var(--well);color:var(--muted);font:inherit;
+  font-weight:700}
+.tab.sel{background:var(--you);color:var(--card)}
+.dots{display:flex;gap:3px;justify-content:center;margin-top:1px}
+.dots i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--muted)}
+.dots i.on{background:var(--you);box-shadow:none}
+.detail-art .dots{margin-top:4px}
+/* on a short phone the level dots stand in the tile's corner, or they would not fit */
+@media (max-height:640px){#panel .tiles4 .tile{position:relative}
+  #panel .tiles4 .dots{position:absolute;top:4px;right:4px;flex-direction:column;gap:2px;margin:0}
+  #panel .tiles4 .dots i{width:5px;height:5px}}
+
 /* ---------- grow (GDD 25): four numbers, four tiles, three price plans ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 6px}
 .stats div{background:var(--well);border-radius:10px;padding:3px 2px 4px;text-align:center;min-width:0}
@@ -241,3 +255,31 @@ html[data-motion="reduce"] .scraps{display:none}
 }
 .dock.four{gap:5px} .dock.four .btn,.dock.four .btn.dock-money{flex-basis:48px} .dock.four .btn.endweek{flex-basis:0;gap:6px}
 @media (max-width:359px){ .dock.four .btn,.dock.four .btn.dock-money{flex-basis:44px} .dock.four .btn.endweek svg{display:none} }
+
+/* the narrowest phones: the side note goes and the move's own chip stays, so the shop's name is never cut off */
+@media (max-width:359px){ .move .chip:has(+.chip){display:none} }
+
+/* the smallest phones: the owner's remark gives way, so what to do about a shop is all on screen */
+@media (max-width:359px) and (max-height:600px){ .view.shop:is(.needs,.short) .body .scene{display:none} }
+
+/* ---------- showdown (GDD 26): you, the boss, them; the last throw; three answers ---------- */
+.versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:auto 0 0}
+.versus .side{display:flex;align-items:center;justify-content:center;gap:6px}
+.versus .boss{display:flex;flex-direction:column;align-items:center;gap:2px}
+.versus .boss .face{display:block;line-height:0} .versus .boss small{font-size:12px;line-height:14px;font-weight:700}
+.versus .pips{gap:6px} .versus .pips i{width:16px;height:16px}
+.versus .side.them .pips i.on{background:var(--bad)}
+.view.duel .body .say{flex:none;justify-content:center;text-align:center;margin-top:4px}
+.view.duel .say::before{display:none}
+.throw{font-weight:700;text-align:center;font-size:16px;line-height:20px;animation:pop .3s ease-out both}
+.view.duel .chips{justify-content:center;margin-bottom:auto;min-height:22px}
+.tip{font-size:12px;line-height:14px;font-weight:700;padding:4px 9px;border-radius:12px;background:var(--well)}
+.rank .h2h{display:block;font-size:12px;line-height:14px;font-weight:700} .rank .h2h.foe{color:var(--bad)}
+/* by the panel's own height, which is what runs short: most phones, not only the small ones */
+@container panel (max-height:300px){
+  .versus .boss .face svg{width:40px;height:40px} .versus .boss small{display:none} .versus .side .badge{width:28px;height:28px}
+  .view.duel .body{gap:2px} :is(.view.duel.won,.view.duel.lost) .body .say{display:none}
+  .view.duel .verdict.stamp-like{font-size:17px;line-height:22px}
+  .view.duel .body .say{font-size:13px;line-height:16px;padding:1px 8px;margin-top:0;min-height:0}
+  .throw{font-size:14px;line-height:17px} .view.duel .chips{min-height:18px} .tip{padding:2px 8px}
+}

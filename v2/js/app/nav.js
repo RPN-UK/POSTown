@@ -156,9 +156,19 @@
     s.ui.seed = F.clockSeed();
     s.ui.difficulty = F.lastDifficulty(meta());
     s.ui.town = F.lastTown(meta());
-    s.ui.draft = F.laterRun(s.ui.seed, s.ui.difficulty, s.ui.town);
+    s.ui.draft = draft();
     switchTo('newGame');
     S.render();
+  }
+
+  const draft = () => F.laterRun(s.ui.seed, s.ui.difficulty, s.ui.town, F.companyFor(meta(), s.ui.town));
+  // straight into the next town with your company (GDD 28)
+  function expand() {
+    if (unreadable()) return;
+    const run = F.expandRun(F.clockSeed(), meta());
+    if (!run) return;
+    cancelPlay();
+    begin(run);
   }
 
   function ending() {
@@ -233,7 +243,7 @@
   function pickDifficulty(difficulty) {
     if (s.screen !== 'newGame') return;
     s.ui.difficulty = difficulty;
-    s.ui.draft = F.laterRun(s.ui.seed, difficulty, s.ui.town);
+    s.ui.draft = draft();
     S.render();
   }
 
@@ -241,7 +251,7 @@
   function pickTown(town) {
     if (s.screen !== 'newGame') return;
     s.ui.town = town;
-    s.ui.draft = F.laterRun(s.ui.seed, s.ui.difficulty, town);
+    s.ui.draft = draft();
     S.render();
   }
 
@@ -252,6 +262,7 @@
 
   PT.nav = Object.freeze({
     go, park, ack, back, cancelPlay, welcome, enterGame, newGameScreen, ending, play, restart, newGame, pickDifficulty, pickTown, start,
+    expand,
     guide, guidePage, guideDone,
   });
 })(globalThis.PT || (globalThis.PT = {}));

@@ -9,6 +9,9 @@
   const fail = (code, params) => ({ code, params });
   const featureName = f => PT.t('feature.' + f + '.name');
   const needs = (code, f) => fail(code, { feature: featureName(f) });
+  // a shop in a town further on may want a newer version than the one you have (GDD 28)
+  const wanted = (s, f) => fail('needs', { feature: s.built[f]
+    ? PT.t('up.versionOf', { feature: featureName(f), n: R.wants(s) }) : featureName(f) });
   // the card security audit can be answered with a visit, so one is kept back while it waits
   const noVisits = s => {
     if (s.visits < 1) return fail('noVisits');
@@ -23,7 +26,7 @@
       if (!x || x.owner === YOU || x.hero || !SHOPS.WORDS.includes(a.word)) return fail('invalid');
       const t = R.tag(s, x);
       if (t === 'shut') return fail('shut');
-      if (t === 'needs') return needs('needs', x.need);
+      if (t === 'needs') return wanted(s, x.need);
       // half price is offered only where it is the heart that was missing
       if (a.cut ? !R.reach(s, x) : t === 'short') return fail(t === 'short' ? 'short' : 'invalid');
       if (x.greyed.includes(a.word)) return fail('greyed');
@@ -54,7 +57,7 @@
     addon(s, a) {
       const x = yours(s, a.shop);
       if (!x || x.hero) return fail('invalid');
-      if (!s.built[x.need]) return needs('needs', x.need);
+      if (!R.met(s, x.need)) return wanted(s, x.need);
       return x.addon ? fail('added') : noVisits(s);
     },
     court(s) {
@@ -62,7 +65,7 @@
       if (h.owner === YOU) return fail('invalid');
       if (s.week < B.heroFrom) return fail('opensWeek', { n: B.heroFrom });
       if (s.pipWeek === s.week) return fail('visited');
-      if (s.pips >= B.courtVisits - 1 && !s.built[h.need]) return needs('needs', h.need);
+      if (s.pips >= B.courtVisits - 1 && !R.met(s, h.need)) return wanted(s, h.need);
       return noVisits(s);
     },
     match(s, a) {
@@ -81,7 +84,7 @@
       if (!SHOPS.TEAM.includes(a.who) || s.team[a.who]) return fail('invalid');
       if (s.week < B.hireFrom[a.who]) return fail('opensWeek', { n: B.hireFrom[a.who] });
       if ((s.gone[a.who] || 0) > s.week) return fail('backWeek', { n: s.gone[a.who] });
-      return R.can(s, B.wage[a.who]) ? null : fail('noCash');
+      return R.can(s, R.wageOf(s, a.who)) ? null : fail('noCash');
     },
     letGo(s, a) {
       if (!SHOPS.TEAM.includes(a.who) || !s.team[a.who] || s.leaving[a.who]) return fail('invalid');
@@ -122,6 +125,11 @@
       // nobody lends for a takeover: it is paid from cash
       return s.cash >= R.buyPrice(s, a.r) ? null : fail('noCash');
     },
+    upgrade(s, a) {
+      const no = R.upRefused(s, a.key);
+      if (no) return fail(no, no === 'opensWeek' ? { n: R.upOpens(s, a.key) } : undefined);
+      return R.can(s, R.upCost(s, a.key)) ? null : fail('noCash');
+    },
     cafe(s) {
       if (s.cafe) return fail('invalid');
       if (s.week < B.cafeFrom) return fail('opensWeek', { n: B.cafeFrom });
@@ -133,6 +141,16 @@
       const why = R.blocked(s, o);
       return why ? fail(why) : null;
     },
+    duel(s, a) {
+      const no = R.duelRefused(s, a.shop);
+      if (no) return no === 'needs' ? wanted(s, s.shops[a.shop].need) : fail(no);
+      if (s.sale) return fail('midVisit');
+      // answering a call takes no visit and no money
+      const cost = R.duelStake(s, a.shop);
+      return cost ? noVisits(s) || (R.can(s, cost) ? null : fail('noCash')) : null;
+    },
+    tactic: (s, a) => (R.duelRunning(s) && R.tactics.includes(a.choice) ? null : fail('invalid')),
+    duelDone: s => (s.duel && s.duel.over ? null : fail('invalid')),
     endWeek: s => (s.card ? fail('answerCard') : s.sale ? fail('midVisit') : null),
     nextWeek: () => null,
     skipHelp: s => (s.run1 && !s.tut.off ? null : fail('invalid')),
@@ -141,8 +159,9 @@
   // what a spending action costs, for the amber warning
   const COST = {
     match: s => R.matchCost(s), campaign: s => R.campaignCost(s), build: s => R.buildCost(s), cafe: () => B.cafeCost,
-    hire: (s, a) => B.wage[a.who],
+    hire: (s, a) => R.wageOf(s, a.who), upgrade: (s, a) => R.upCost(s, a.key),
     product: (s, a) => B.grow.cost[a.p], buyout: (s, a) => R.buyPrice(s, a.r), answer: (s, a) => R.askCost(s, a.choice),
+    duel: (s, a) => R.duelStake(s, a.shop),
     card: (s, a) => -R.options(s).find(x => x.choice === a.choice).cash,
   };
 
@@ -155,6 +174,8 @@
     if (lock && lock.type === 'pitch' && type !== 'skipHelp' && !(type === 'pitch' && a.shop === lock.shop)) {
       return refuse(fail(lock.shop === SHOPS.ROSA ? 'rosaFirst' : 'tonyFirst'));
     }
+    // a showdown is finished before anything else is done
+    if (R.duelRunning(s) && type !== 'tactic' && type !== 'skipHelp') return refuse(fail('midShowdown'));
     const bad = CHECK[type](s, a);
     if (bad) return refuse(bad);
     const spend = COST[type] ? R.spendWarning(s, COST[type](s, a)) : null;
@@ -252,7 +273,11 @@
     campaign: (s, a, ev) => R.campaign(s, ev),
     product: (s, a, ev) => R.product(s, ev),
     plan: (s, a, ev) => R.setPlan(s, a.plan, ev),
+    upgrade: (s, a, ev) => R.upgrade(s, a.key, ev),
     buyout: (s, a, ev) => R.buyout(s, a.r, ev),
+    duel: (s, a, ev) => R.startDuel(s, a.shop, ev),
+    tactic: (s, a, ev) => R.throwTactic(s, a.choice, ev),
+    duelDone(s) { delete s.duel; },
     card: (s, a, ev) => R.answer(s, a.choice, ev),
     endWeek: (s, a, ev) => R.endWeek(s, ev),
     nextWeek: (s, a, ev) => R.nextWeek(s, ev),
@@ -263,6 +288,7 @@
   function execute(s, a) {
     const was = R.board(s), ev = [], cost = COST[a.type] ? COST[a.type](s, a) : 0;
     ACT[a.type](s, a, ev);
+    if (a.type !== 'endWeek') R.seenOff(s, ev);
     if (cost > 0 && s.cash < 0) s.stats.overdrawn = true;
     // a rival that has just lost its last shop makes no more moves: its reps go home at once (GDD 8.12)
     s.plans = s.plans.filter(p => R.count(s, p.r) > 0);

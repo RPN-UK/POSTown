@@ -97,7 +97,7 @@
     if (built) view.chips.push('feature');
     if (view.tag === 'short' || view.tag === 'needs') {
       if (!next) view.fixes.push('next');
-      if (!built) view.fixes.push('feature');
+      if (!built || view.tag === 'needs') view.fixes.push('feature');
       if (view.gold) view.fixes.push('street');
     }
     return view;
@@ -137,11 +137,13 @@
   const out = v => (v ? -v : 0);
   function moneyOf(s, after, done) {
     const plan = s.phase === 'plan', week = plan ? s.week : s.week + 1, parts = R.takingsParts(s, week);
-    const income = parts.shops + parts.extras, rent = R.rent(s, week), wages = R.wages(s), profit = income - rent - wages;
+    const income = parts.shops + parts.extras, rent = R.rent(s, week), wages = R.wages(s), towns = R.dividend(s);
+    const profit = income + towns - rent - wages;
     const lines = plan
       ? { shops: done.pay.shops, extras: done.pay.extras + done.bonus, rent: out(done.pay.rent), wages: out(done.pay.wages) }
       : { shops: parts.shops, extras: parts.extras, rent: out(rent), wages: out(wages) };
-    lines.total = lines.shops + lines.extras + lines.rent + lines.wages;
+    if (s.company) lines.towns = plan ? done.pay.towns || 0 : towns;
+    lines.total = lines.shops + lines.extras + lines.rent + lines.wages + (lines.towns || 0);
     const due = plan ? after.cash - s.cash : profit;
     let warning = null;
     if (s.phase !== 'over') {
@@ -175,7 +177,7 @@
   // In the order of what leaves you least time: a countdown in its last week outranks everything but going broke
   // at this week-end, and any countdown outranks a strike, which waits weeks for the next review.
   function statusOf(s, money, rival) {
-    if (s.week >= B.lastWeek) return { key: 'lastWeek' };
+    if (s.week >= R.lastWeek(s)) return { key: 'lastWeek' };
     if (rival && rival.last && money.warning !== 'broke') return rival.line;
     if (money.warning) return { key: money.warning };
     if (rival) return rival.line;
@@ -207,7 +209,7 @@
     const out = {};
     for (const who of SHOPS.TEAM) {
       out[who] = {
-        wage: B.wage[who], state: R.teamState(s, who), opens: B.hireFrom[who],
+        wage: R.wageOf(s, who), state: R.teamState(s, who), opens: B.hireFrom[who],
         back: (s.gone[who] || 0) > s.week ? s.gone[who] : null,
       };
     }
@@ -251,6 +253,16 @@
     };
   }
 
+  // every upgrade: where it stands, and what the next level costs and is worth today (GDD 27)
+  function upsOf(s) {
+    const out = {};
+    for (const k of [...SHOPS.FEATURES, ...B.grow.list, ...R.tracks]) {
+      const level = R.level(s, k), max = R.upTop(k), more = level < max;
+      out[k] = { level, max, cost: more ? R.upCost(s, k) : 0, value: more ? R.upValue(s, k) : null };
+    }
+    return out;
+  }
+
   // everything the screen needs to know in advance. It plays End week on a copy, so it cannot disagree with apply.
   function preview(s) {
     const plan = s.phase === 'plan', ahead = plan ? 0 : 1, h = R.hero(s);
@@ -271,10 +283,14 @@
         careIn: h.owner === YOU ? s.care + B.neglectWeeks - s.week : null,
       },
       cafe: { open: s.cafe, unlocked: s.week >= B.cafeFrom, cost: B.cafeCost },
-      grow: growOf(s, s.week + ahead),
+      grow: growOf(s, s.week + ahead), ups: upsOf(s), weekVisits: R.visitsFor(s),
+      // a town further on: the version shops want there, and the week it must be won by (GDD 28)
+      wants: R.wants(s), lastWeek: R.lastWeek(s), towns: R.townsWon(s), townPays: R.townPays(s),
+      rivalry: { on: R.duelOn(s), foe: R.nemesis(s), edge: !!s.duel && R.duelEdge(s, s.duel.shop) },
       unlocked: {
-        grow: R.growOpen(s),
-        race: s.week >= 2, money: s.week >= 2, hq: s.week >= B.buildFrom, big: s.week >= B.heroFrom, cafe: s.week >= B.cafeFrom,
+        grow: R.growOpen(s), company: !!s.company,
+        race: s.week >= 2, money: s.week >= 2, hq: !!s.company || s.week >= B.buildFrom,
+        big: s.week >= B.heroFrom, cafe: s.week >= B.cafeFrom,
       },
       next: nextLine(s, threats, rival), status: statusOf(s, money, rival),
     };
@@ -295,6 +311,7 @@
   PT.sim = Object.freeze({
     newRun: R.newRun, check: R.check, apply, applyInPlace, preview, ifSigned, cardView: R.cardView, tut, count: R.count, holds: R.holds,
     UNDOABLE: Object.freeze(['look', 'addon', 'court', 'match', 'build', 'hire', 'letGo', 'fund', 'cafe',
-      'campaign', 'product', 'plan', 'buyout']),
+      'campaign', 'product', 'plan', 'buyout', 'upgrade']),
+    nemesis: R.nemesis, carry: R.carry, expandTo: R.expandTo,
   });
 })(globalThis.PT || (globalThis.PT = {}));

@@ -49,10 +49,16 @@
     const { run, pv } = ctx, p = ctx.route.args.p, x = pv.grow.products.find(q => q.p === p);
     const lines = [t('product.' + p + '.says'), t('grow.perCustomer', { amount: M(x.fee) })];
     let button = null;
-    if (x.live) lines.push(t('grow.users', { n: x.users }));
-    else if (x.next || run.week < x.from) {
+    // reached from HQ, Back returns there
+    const home = ctx.route.args.from === 'hq' ? go('hq', { tab: 'product' }) : go('grow');
+    if (x.live) {
+      const up = NS.upgrade(ctx, p);
+      return { title: name(p), icon: p, lines: [...up.lines, t('grow.users', { n: x.users })], button: up.button,
+        back: home, close: go('idle') };
+    }
+    if (x.next || run.week < x.from) {
       button = doBtn(run, { type: 'product', p }, t('btn.launch', { amount: M(x.cost) }), { primary: true });
     } else button = btn(t('btn.launch', { amount: M(x.cost) }), BACK(), { why: t('grow.later') });
-    return { title: name(p), icon: p, lines, button, back: go('grow'), close: go('idle') };
+    return { title: name(p), icon: p, lines, button, back: home, close: go('idle') };
   };
 })(globalThis.PT || (globalThis.PT = {}));

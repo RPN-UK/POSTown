@@ -14,6 +14,12 @@
       t('btn.buyout', { rival: NS.name.rival(x.id), amount: M(O.perShop * x.count) }));
   }
 
+  function score(run, pv, r) {
+    const [won, lost] = (run.h2h && run.h2h[r]) || [0, 0];
+    if (!won && !lost) return null;
+    return { text: t(pv.rivalry.foe === r ? 'race.foe' : 'race.score', { won, lost }), foe: pv.rivalry.foe === r };
+  }
+
   NS.race = function (ctx) {
     const { run, pv } = ctx, goal = pv.goal, b = pv.board, shops = pv.win.type === 'shops';
     const rows = pv.ranks.map(x => {
@@ -25,6 +31,8 @@
         tag: you ? null : x.out ? t('race.out') : t('rival.' + x.id + '.tag'),
         // what only this rival does, and the answer to it
         habit: you ? null : t('move.rule.' + PT.rivals.INFO[x.id].move, { amount: M(PT.balance.lockFee) }),
+        // how you have fared against them so far, and whether they are the one to beat
+        score: you ? null : score(run, pv, x.id),
         you, out: !!x.out, mood: you ? null : x.mood,
         crown: you ? run.crown : run.rivalCrown[x.id] || 0,
       };

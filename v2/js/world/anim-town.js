@@ -43,6 +43,19 @@
       k.set(s + 700, i, k.now(i));
       return [1000, 700, 1000];
     },
+    // a boss arrives, and later one of you goes home happy
+    showdown(e, s, k) {
+      k.beat(s, 'arrive');
+      k.fx('pop', s + 100, s + 700, { shop: e.shop });
+      return [600, 300, 700];
+    },
+    duelOver(e, s, k) {
+      k.set(s + 200, e.shop, k.now(e.shop));
+      if (e.hit !== null) k.set(s + 500, e.hit, k.now(e.hit));
+      if (e.won) k.fx('confetti', s + 200, s + 1600, { shop: e.shop, n: 30, seed: 3 + e.shop });
+      else k.fx('pop', s + 200, s + 800, { shop: e.shop });
+      return [900, 700, 1600];
+    },
     opened(e, s, k) {
       const i = e.shop;
       k.beat(s, 'arrive');

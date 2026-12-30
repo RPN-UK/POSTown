@@ -45,6 +45,8 @@
     const tut = NS.tutorial(ctx);
     // 'Grow or guard?' has nothing left to ask once the visits are spent
     if (tut && !(tut.step === 15 && run.visits < 1)) return { text: tut.line, tone: 'you', more: false };
+    const fight = NS.rivalry.underWay(run);
+    if (fight) return fight;
     const last = lastCall(run, pv);
     if (last) return last;
     // a promise that breaks tonight if nothing is done
@@ -57,6 +59,8 @@
       const shop = NS.name.short(run, sinking.i);
       return { text: t('next.struggle', { shop }), tone: 'bad', more: true, shop: sinking.i, page: null };
     }
+    const called = pv.next.key === 'danger' ? null : NS.rivalry.calledOut(run);
+    if (called) return called;
     const list = news(run, pv), at = ui.noticeAt || 0, notice = list[at];
     const words = notice ? noticeWords(run, notice) : null;
     // news about a shop opens it on a tap, and the count beside it moves on to the rest
@@ -216,6 +220,7 @@
     // a visit part way through leads: it has already been spent, and nothing else can be pitched until it ends
     const list = pv.sale ? [move(run, 'visit', pv.sale.shop, chip(t('move.visit'), 'sun'))] : [];
     if (run.card) list.push(cardMove(run));
+    list.push(...NS.rivalry.moves(run));
     const falling = NS.kit.atRisk(pv);
     // every shop about to go is listed, however many: the list only grows past three for them
     const room = Math.max(MOVES, list.length + falling.length);
@@ -260,8 +265,10 @@
     // a plot is waiting for someone, and your name decides who they sign with
     const plot = only === null && run.shops.some(x => x.vacant) ? brandMove(run) : null;
     if (plot) list.push(plot);
-    const tool = only === null && list.length < MOVES ? growMove(run) : null;
+    const tool = only === null && list.length < MOVES ? growMove(run) || NS.upgradeMove(run, pv) : null;
     if (tool) list.push(tool);
+    const dare = only === null && list.length < MOVES ? NS.rivalry.challenge(run, pv) : null;
+    if (dare) list.push(dare);
     const jobs = list.length;
     const taken = new Set([...list, ...hopeless].map(m => m.shop));
     if (!pv.sale) list.push(...openings(run, pv, only).filter(m => !taken.has(m.shop)));
@@ -317,9 +324,12 @@
     return { shops: b.shops, takings: b.takings, happy: b.happy, text: t('board.short', { n: b.week }), label };
   }
 
+  // a move card about one shop, for the other view models that add to this list
+  NS.moveCard = move;
+
   NS.idle = function (ctx) {
     const { run, ui } = ctx, tut = NS.tutorial(ctx);
-    const total = run.team.jack && run.week % 2 === 0 ? 3 : 2;
+    const total = ctx.pv.weekVisits;
     const list = moves(ctx);
     // a short panel shows two and a tall one three; '+1 more' opens the whole list in place of the dock
     const open = !!ui.allMoves && list.length > 2;
