@@ -46,13 +46,14 @@
   Object.assign(words, {
     'town.locked': 'Win {town} to open this.',
     // what wins a town
-    'goal.shops': 'Hold {n} {n:shop|shops}', 'goal.takings': 'Take {n} a week', 'goal.streets': 'Hold {n} {n:street|streets}',
+    'goal.shops': 'Hold {n} {n:shop|shops}', 'goal.shopsTake': 'Hold {n} {n:shop|shops} taking {amount} a week',
+    'goal.takings': 'Take {n} a week', 'goal.streets': 'Hold {n} {n:street|streets}',
     'goal.happy': '{n} {n:shop|shops} on 2+ hearts', 'goal.retail': 'Megastore and {n} {n:shop|shops}',
     'goal.for': '{goal} for {weeks} weeks.',
     // where you stand
     'progress.shops': '{n} of {goal} shops', 'progress.takings': '{n} of {goal}', 'progress.streets': '{n} of {goal} streets',
     'progress.happy': '{n} of {goal} happy', 'progress.retail': '{n} of {goal} shops',
-    'progress.big': '{progress}, then {shop}', 'progress.weekly': '{progress} a week',
+    'progress.big': '{progress}, then {shop}', 'progress.weekly': '{progress} a week', 'progress.take': '{progress}, {amount} of {goal}',
     'progress.holding': 'Goal met: {n} of {weeks} weeks.',
     'progress.slip': 'The goal slipped. Get it back.',
     'progress.met': 'Goal met!', 'progress.status': 'Goal met: {n} of {weeks}',

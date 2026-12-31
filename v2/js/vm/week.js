@@ -2,7 +2,7 @@
 (function (PT) {
   'use strict';
   const NS = PT.vm || (PT.vm = {});
-  const { t, M, D, btn } = NS.kit;
+  const { t, M, D, btn, takingsAim } = NS.kit;
 
   NS.playback = function (ctx) {
     const playing = ctx.ui.playing;
@@ -108,7 +108,10 @@
 
   function teaser(run, x) {
     if (!x) return null;
-    if (x.k === 'tut7') return t('tut.7', { goal: PT.balance.crownShops[run.difficulty] });
+    if (x.k === 'tut7') {
+      const d = run.difficulty;
+      return t('tut.7', { goal: PT.balance.crownShops[d], amount: takingsAim(d) });
+    }
     if (x.k === 'tut12') return t('tut.12', { rival: NS.name.rival(x.r) });
     if (x.k === 'forecast') return t('card.' + x.card + '.forecast');
     if (x.k === 'jack') return t('teaser.jack');

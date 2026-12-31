@@ -85,7 +85,7 @@
         const g = s.grudge[r];
         if (g === undefined) return false;
         const x = s.shops[g];
-        return x.owner === YOU && x.attacked !== w - 1 && takes(s, x, { ...planFor(s, r, x), grudge: 1 });
+        return x.owner === YOU && x.attacked !== w - 1 && !R.contracted(s, x) && takes(s, x, { ...planFor(s, r, x), grudge: 1 });
       }) || null;
     }
     if (grudger) attacks = Math.max(attacks, 1);
@@ -107,7 +107,9 @@
     let hard = B.hardSell[s.difficulty] + (s.crown > 0 ? B.finaleSells : 0);
     for (const r of order) {
       if (quiet && s.plans.some(p => p.r === r)) continue;
-      const open = s.shops.filter(x => x.owner !== r && !x.vacant && !taken.has(x.i) && (!x.hero || x.owner === YOU));
+      // a shop under contract is not on anyone's list
+      const open = s.shops.filter(x => x.owner !== r && !x.vacant && !taken.has(x.i) && (!x.hero || x.owner === YOU)
+        && !R.contracted(s, x));
       let done = false;
       if (attacks > 0) {
         const g = r === grudger ? s.grudge[r] : undefined;

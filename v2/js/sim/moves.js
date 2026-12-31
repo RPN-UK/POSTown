@@ -21,7 +21,7 @@
     if (r !== 'pockettill') return hurt;
     for (const i of R.NEAR[x.i]) {
       const y = s.shops[i];
-      if (y.owner !== YOU) continue;
+      if (y.owner !== YOU || R.contracted(s, y)) continue;
       const hearts = y.hearts, shutter = y.shutter;
       R.lose(s, y, ev, 'mouth');
       if (y.hearts !== hearts || y.shutter !== shutter) hurt.push(i);
@@ -46,7 +46,7 @@
   // Zapwell: every third week free kit lands at your newest shop. Visit it, or it costs a heart at week's end.
   function freeKit(s, ev) {
     if (!moving(s, 'flux') || s.week % B.kitEvery) return;
-    const x = R.mine(s).filter(q => !q.hero).sort((a, b) => b.wonWeek - a.wonWeek || b.i - a.i)[0];
+    const x = R.mine(s).filter(q => !q.hero && !R.contracted(s, q)).sort((a, b) => b.wonWeek - a.wonWeek || b.i - a.i)[0];
     if (!x) return;
     x.kit = s.week;
     R.emit(ev, 'kit', { shop: x.i, r: 'flux' });

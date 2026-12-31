@@ -71,6 +71,7 @@
     else if (view.kit) out.verdict = { text: t('kit.verdict', { rival: NS.name.rival('flux') }), tone: 'bad' };
     else if (x.vow) out.verdict = { text: t('vow.due.' + x.vow, { n: x.due }), tone: x.due <= run.week ? 'bad' : 'quiet' };
     out.buttons = [care(ctx, i, { primary: true })];
+    NS.keep.onYours(ctx, i, out);
     // a boss at the door comes first
     if (NS.rivalry.fighting(run, i)) {
       // the challenge takes the place of the fee line: it is the only thing to decide here
@@ -199,6 +200,7 @@
   function other(ctx, i) {
     const { run, pv } = ctx, x = run.shops[i], view = pv.shops[i];
     const out = base(ctx, i, view.tag);
+    if (view.knock) return NS.keep.knock(ctx, i, out);
     if (view.tag === 'shut') {
       const n = view.shutWeeks;
       const text = view.shutBy === 'later' ? t('sale.back') : view.shutBy === 'lost' && x.owner !== 'none'
@@ -288,6 +290,7 @@
       }
     }
     out.buttons = [btn(t('btn.carryOn'), { type: 'ack' }, { primary: true })];
+    if (signed) NS.keep.onResult(ctx, i, out);
     return out;
   }
 

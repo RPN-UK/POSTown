@@ -312,7 +312,7 @@
     I.hearts(c, h.x, h.y, hearts, gold, h.s, o.pop);
     if (unhappy(s, owner, hearts) && !gold) crack(c, h.x, h.y, h.s);
     if (s.tag && !o.hideTag) {
-      const at = tagAt(b, s), bob = t && s.tag === 'ready' ? Math.sin(t * 2.2 + s.i) * 0.9 : 0;
+      const at = tagAt(b, s), bob = t && (s.tag === 'ready' || s.tag === 'knock') ? Math.sin(t * 2.2 + s.i) * 0.9 : 0;
       c.save(); c.translate(at.x, at.y); c.scale(at.k, at.k);
       I.tag(c, s.tag, 0, 0, bob, o.pips === undefined ? s.pips || 0 : o.pips);
       c.restore();

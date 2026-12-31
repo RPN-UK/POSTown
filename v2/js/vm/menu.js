@@ -52,8 +52,8 @@
   NS.howto = function (ctx) {
     const page = ctx && ctx.route && ctx.route.args && ctx.route.args.page;
     const run = ctx && ctx.run, win = run && run.town && run.town !== 'high' ? PT.sim.preview(run).win : null;
-    const goal = PT.balance.crownShops[(run && run.difficulty) || 'normal'];
-    const third = win ? t('goal.for', { goal: NS.goal.words(win), weeks: win.weeks }) : t('howto.3', { goal });
+    const goal = PT.balance.crownShops[(run && run.difficulty) || 'normal'], amount = NS.kit.takingsAim(run && run.difficulty);
+    const third = win ? t('goal.for', { goal: NS.goal.words(win), weeks: win.weeks }) : t('howto.3', { goal, amount });
     return {
       title: t(page === 'signs' ? 'howto.signs' : 'menu.howto'), page: page === 'signs' ? 'signs' : 'steps',
       steps: [{ art: 'tap', text: t('howto.1') }, { art: 'hearts', text: t('howto.2') },

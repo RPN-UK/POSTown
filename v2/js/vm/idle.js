@@ -92,17 +92,6 @@
     };
   }
 
-  // the next campaign, when it can be paid for
-  function brandMove(run) {
-    const act = { type: 'campaign' };
-    if (!PT.sim.check(run, act).ok) return null;
-    const label = t('move.brand'), mark = chip(M(B.brand.costs[run.brand || 0]), 'you');
-    return {
-      kind: 'brand', shop: 'brand', feature: 'brand', owner: null, label, chip: mark,
-      aria: t('move.label', { shop: label, what: mark.text }), intent: { type: 'go', name: 'brand', args: {} },
-    };
-  }
-
   function growMove(run) {
     const p = PT.sim.preview(run).grow.products.find(q => !q.live);
     if (!p || run.cash < p.cost + 1000 || !PT.sim.check(run, { type: 'product', p: p.p }).ok) return null;
@@ -235,8 +224,8 @@
       for (const x of owing(run)) {
         if (x.due <= run.week) gone.push(move(run, 'lost', x.i, chip(t('move.vowLost'), 'bad')));
       }
-      const name = run.shops.some(x => x.vacant) ? brandMove(run) : null;
-      return [...list, ...[build, name].filter(Boolean), ...gone].slice(0, Math.max(room, list.length + 1));
+      const free = NS.keep.moves(ctx, list), more = [...free, build, NS.keep.brand(run)].filter(Boolean);
+      return [...list, ...more, ...gone].slice(0, Math.max(room, list.length + 1) + free.length);
     }
     const tut = NS.tutorial(ctx), only = tut && tut.lockShop !== null ? tut.lockShop : null;
     const hopeless = [];
@@ -262,9 +251,8 @@
     });
     const build = only === null ? vowBuild(run) : null;
     if (build) list.push(build);
-    // a plot is waiting for someone, and your name decides who they sign with
-    const plot = only === null && run.shops.some(x => x.vacant) ? brandMove(run) : null;
-    if (plot) list.push(plot);
+    // good news costs no visit; then your name, while it is not being fed
+    if (only === null) list.push(...NS.keep.moves(ctx, list), ...[NS.keep.brand(run)].filter(Boolean));
     const tool = only === null && list.length < MOVES ? growMove(run) || NS.upgradeMove(run, pv) : null;
     if (tool) list.push(tool);
     const dare = only === null && list.length < MOVES ? NS.rivalry.challenge(run, pv) : null;

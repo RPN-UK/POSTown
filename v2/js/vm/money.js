@@ -2,10 +2,10 @@
 (function (PT) {
   'use strict';
   const NS = PT.vm || (PT.vm = {});
-  const { t, M, D, doBtn } = NS.kit;
+  const { t, M, D, btn, doBtn } = NS.kit;
   const tone = v => (v > 0 ? 'good' : v < 0 ? 'bad' : 'muted');
   const LINES = [['shops', 'money.shops'], ['extras', 'money.extras'], ['towns', 'money.towns'], ['rent', 'money.rent'],
-    ['wages', 'money.wages']];
+    ['wages', 'money.wages'], ['ads', 'money.ads']];
 
   NS.money = function (ctx) {
     const { run, pv } = ctx, lines = pv.money.lines;
@@ -18,9 +18,15 @@
     }
     // a new wage or a shop about to go: the steady week differs from the next payday, so both are shown
     const odd = lines.total !== pv.money.profit;
+    const market = run.lively !== false && run.week >= PT.balance.brand.from
+      ? btn(t('money.marketing'), { type: 'go', name: 'brand', args: {} }) : null;
     return {
       title: t('money.title', { cash: M(run.cash), pct: PT.fmt.pct(run.share) }),
-      rows: LINES.map(([key, label]) => row(t(label), lines[key])),
+      // what the company would fetch, and how much of that is your name
+      worth: market ? t('money.worth', { amount: M(pv.value.value), brand: M((run.brand || 0) * PT.balance.brand.worth) }) : null,
+      market,
+      // a line for something this run does not have yet is left out
+      rows: LINES.filter(([key]) => lines[key] !== undefined).map(([key, label]) => row(t(label), lines[key])),
       // with a shop about to go or a bonus due, the next payday is not the steady week the HUD shows
       total: row(t(odd ? 'money.next' : 'money.week'), lines.total), steady: odd ? row(t('money.week'), pv.money.profit) : null,
       fund, close: { type: 'back' },

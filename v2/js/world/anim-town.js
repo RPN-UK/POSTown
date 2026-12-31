@@ -1,4 +1,4 @@
-// PT.animTown: how the changing town is shown: a campaign, a shop struggling, shutting, saved or opening (GDD 24).
+// PT.animTown: how the changing town is shown: your name, a contract, a shop struggling, shutting or opening (GDD 24).
 // Same shape as the handlers in anim.js, which takes these in. Pure data.
 (function (PT) {
   'use strict';
@@ -24,11 +24,26 @@
       k.fx('confetti', s + 300, s + 1900, { shop: e.shops[0], n: 40, seed: 5 });
       return [1100, 900, 1900];
     },
-    campaign(e, s, k) {
+    budget(e, s, k) {
       k.beat(s, 'cafe');
       k.mut(s + 150, { scene: { brand: k.after.brand } });
       k.fx('spark', s + 150, s + 900, { on: 'brand' });
       return [900, 600, 900];
+    },
+    brandUp(e, s, k) {
+      k.mut(s + 150, { scene: { brand: k.after.brand } });
+      k.fx('spark', s + 150, s + 900, { on: 'brand' });
+      return [700, 500, 700];
+    },
+    contract(e, s, k) {
+      k.set(s + 100, e.shop, k.now(e.shop));
+      k.fx('pop', s + 100, s + 600, { shop: e.shop });
+      return [600, 250, 600];
+    },
+    knock(e, s, k) {
+      k.set(s + 150, e.shop, k.now(e.shop));
+      k.fx('pop', s + 150, s + 700, { shop: e.shop });
+      return [600, 300, 600];
     },
     struggle(e, s, k) {
       const i = e.shop;

@@ -239,7 +239,8 @@
     neglect(s, ev);
     s.visits = R.visitsFor(s);
     s.matches = 0;
-    R.fade(s, ev);
+    R.air(s, ev);
+    R.lapses(s);
     R.moveIn(s, ev);
     // Jack's extra visit is news the first time only; after that the visit count says it
     if (s.visits > B.visits && !s.jackSaid) {
@@ -256,6 +257,7 @@
     R.deal(s, ev);
     R.struggle(s, ev);
     R.callOut(s, ev);
+    R.knock(s, ev);
     R.growNews(s, ev);
     R.upNews(s);
     // one line each, once, as each new thing appears in run 1 (GDD 10). Money and its rent line come in week 2.

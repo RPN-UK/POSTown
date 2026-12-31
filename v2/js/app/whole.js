@@ -44,7 +44,7 @@
   const NOTICES = {
     fedUp: ['shop', 'r'], shipped: ['feature', 'n'], ignored: ['shop'], mia: ['shop', 'feature'], jack: [], intro: ['week'],
     kit: ['shop', 'r'], copied: ['r', 'n'], summer: [], winter: [], seasonOver: [], market: [], moving: ['shop'],
-    brandOpen: [], faded: [],
+    brandOpen: [], faded: [], brandUp: ['n'], paused: [], lapsed: ['shop'], knock: ['shop'],
     growOpen: [], productOpen: ['p'], buyoutOpen: [], badDebt: ['shop'], struggle: ['shop'], opened: ['shop'], joined: ['shop'],
     newRival: ['shop', 'r'], callOut: ['shop', 'r'], seenOff: ['r'], upOpen: [], upTop: [], arrived: ['n', 'amount'],
   };
@@ -79,7 +79,7 @@
     free: optional(v => int(v)), warm: optional(v => int(v, 0, 9)), kind: optional(k => PT.sales.KINDS.includes(k)),
     lock: optional(v => int(v)), kit: optional(v => int(v)), moving: optional(v => int(v)),
     struggle: optional(v => int(v, 1)), vacant: optional(v => int(v, 1)), fresh: optional(v => int(v, 1)),
-    uses: optional(v => int(v, 0, 3)),
+    uses: optional(v => int(v, 0, 3)), contract: optional(v => int(v)),
     hero: v => v === (x.id === PT.shops.HERO),
     addon: bool, since: v => int(v), wonWeek: v => int(v), shutUntil: v => int(v), shutBy: maybe(one('said', 'lost', 'later', 'gone')),
     shutter: v => int(v), attacked: v => int(v), greyed: list(word),
@@ -112,6 +112,9 @@
     sale: optional(maybe(sale)), asked: optional(askId), used: optional(list(askId)),
     // brand and the changing town (GDD 24): saves from before them have none of these
     lively: optional(bool), brand: optional(v => int(v, 0, 5)), adWeek: optional(v => int(v)), closed: optional(list(shopId)),
+    // marketing budgets and keeping shops (GDD 24, 29): older saves have none of these (adWeek is from before them)
+    buzz: optional(v => int(v, 0, 20)), budget: optional(v => Object.keys(PT.balance.brand.spend).includes(String(v))),
+    paused: optional(bool), knock: optional(shape({ shop: shopAt, from: maybe(shopAt) })), knocked: optional(v => int(v)),
     products: optional(list(v => PT.balance.grow.list.includes(v))), planWeek: optional(v => int(v)),
     plan: optional(v => str(v) && Object.prototype.hasOwnProperty.call(PT.balance.grow.plan, v)),
     schema: v => v === 1, town: optional(t => PT.towns.ORDER.includes(t)), seed: num, rng: v => Number.isInteger(v),

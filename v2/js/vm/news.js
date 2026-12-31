@@ -15,7 +15,9 @@
     if (n.k === 'ignored') return t('notice.ignored', { hotel: NS.name.shop(run, n.shop) });
     if (n.k === 'mia') return t('notice.mia', { feature: NS.name.feature(n.feature), shop: NS.name.short(run, n.shop) });
     if (n.k === 'jack') return t('notice.jack');
-    if (['brandOpen', 'faded', 'growOpen', 'buyoutOpen', 'upOpen', 'upTop'].includes(n.k)) return t('notice.' + n.k);
+    if (['brandOpen', 'faded', 'paused', 'growOpen', 'buyoutOpen', 'upOpen', 'upTop'].includes(n.k)) return t('notice.' + n.k);
+    if (n.k === 'brandUp') return t('notice.brandUp', { n: n.n });
+    if (n.k === 'knock' || n.k === 'lapsed') return t('notice.' + n.k, { shop: NS.name.short(run, n.shop) });
     if (n.k === 'arrived') return t('notice.arrived', { amount: PT.fmt.money(n.amount) });
     if (n.k === 'productOpen') return t('notice.productOpen', { product: t('product.' + n.p + '.name') });
     if (n.k === 'badDebt') {
@@ -42,7 +44,9 @@
   // an owner who has since left that rival is no longer news
   const stale = (run, n) => (n.k === 'fedUp' && run.shops[n.shop].owner !== n.r)
     || (n.k === 'callOut' && !(run.call && run.call.shop === n.shop))
-    || (n.k === 'struggle' && !run.shops[n.shop].struggle);
+    || (n.k === 'struggle' && !run.shops[n.shop].struggle)
+    || (n.k === 'knock' && !(run.knock && run.knock.shop === n.shop && run.shops[n.shop].owner !== 'you'))
+    || (n.k === 'lapsed' && !(run.shops[n.shop].owner === 'you' && run.shops[n.shop].contract === run.week - 1));
 
   // this week's news, newest first to teach: the week before the first review says what the Board bars are
   function news(run, pv) {
@@ -50,7 +54,8 @@
     return [...soon, ...run.notices.filter(n => !stale(run, n))];
   }
   // the shop the news on show is about, for the ring on the town and the tap on the line
-  const ABOUT_A_SHOP = ['fedUp', 'mia', 'ignored', 'kit', 'moving', 'struggle', 'opened', 'joined', 'newRival', 'badDebt', 'callOut'];
+  const ABOUT_A_SHOP = ['fedUp', 'mia', 'ignored', 'kit', 'moving', 'struggle', 'opened', 'joined', 'newRival', 'badDebt',
+    'callOut', 'knock', 'lapsed'];
   NS.newsShop = ctx => {
     const n = news(ctx.run, ctx.pv)[ctx.ui.noticeAt || 0];
     return n && ABOUT_A_SHOP.includes(n.k) ? n.shop : null;

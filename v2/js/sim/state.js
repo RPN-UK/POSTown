@@ -35,7 +35,7 @@
   const wavering = (s, x) => x.waver === s.week;
   // (tools they pay for and your upgrades hold a shop of yours, by two hearts at the very most)
   const loyalty = (s, x) => Math.max(1, full(s, x) - (wavering(s, x) ? B.waverBy : 0))
-    + Math.min(2, R.hooked(s, x) + R.upHold(s, x));
+    + Math.min(2, R.hooked(s, x) + R.upHold(s, x) + R.brandHold(s, x));
   const isShut = (s, x) => x.shutUntil >= s.week;
   const offer = (s, x) => 1 + (nextDoor(s, YOU, x.i) ? 1 : 0) + (s.built[x.need] ? 1 : 0);
   // a loyal shop wants its feature. Wavering opens one only once you have shipped something: proof you can.
@@ -118,6 +118,7 @@
     // a new till saves a struggling shop, whoever puts it in
     delete x.struggle;
     delete x.uses;
+    delete x.contract;
     // a shop that changes hands under an open visit ends it
     if (s.sale && s.sale.shop === x.i) s.sale = null;
   }
@@ -176,7 +177,7 @@
     deck: null, card: null, prop: null, forecast: null, envelope: false,
     fails: 0, reviews: [], review: null, notices: [], recap: null, over: null, best: 0,
     tut: { step: 0, off: false, threat: false }, log: [],
-    lively: true, brand: 0, adWeek: 0, closed: [],
+    lively: true, brand: 0, buzz: 0, budget: 0, closed: [],
     stats: { lost: 0, wins: 0, pitches: 0, misses: 0, matches: 0, fedUp: 0, shutters: 0, maxRival: 0, overdrawn: false },
     start: {}, wk: { streets: [], alive: [], signed: [] },
   });

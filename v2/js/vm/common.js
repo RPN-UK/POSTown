@@ -24,7 +24,8 @@
   const amount = (win, v) => (win.type === 'takings' ? M(v) : v);
   const heroAt = run => run.shops.findIndex(x => x.hero);
   NS.goal = Object.freeze({
-    words: win => t('goal.' + win.type, { n: amount(win, win.need) }),
+    words: win => (win.take ? t('goal.shopsTake', { n: win.need, amount: M(win.take.need) })
+      : t('goal.' + win.type, { n: amount(win, win.need) })),
     bare: win => t('progress.' + win.type, { n: amount(win, win.have), goal: amount(win, win.need) }),
     // the bar that shows it: a slot for each shop, street or happy shop; takings in tenths
     slots(win, count, goal) {
@@ -34,6 +35,11 @@
     },
     progress(run, win) {
       const bare = t('progress.' + win.type, { n: amount(win, win.have), goal: amount(win, win.need) });
+      // near enough on shops that the takings are what to watch
+      const take = win.take;
+      if (take && take.have < take.need && win.have >= win.need - 2) {
+        return t('progress.weekly', { progress: t('progress.take', { progress: bare, amount: M(take.have), goal: M(take.need) }) });
+      }
       // takings are a weekly figure, and the sentence has room to say so
       const words = win.type === 'takings' ? t('progress.weekly', { progress: bare }) : bare;
       // the shops are there and only the big account is missing: name it
@@ -43,6 +49,8 @@
   });
 
   // ---------- builders ----------
+  // what the High Street asks a week, at this difficulty
+  const takingsAim = difficulty => M(PT.balance.win.takings[difficulty || 'normal']);
   const btn = (label, intent, more) =>
     Object.assign({ label, sub: null, why: null, warn: null, primary: false, tone: null, intent }, more);
   const chip = (text, tone, icon) => ({ text, tone: tone || 'quiet', icon: icon || null });
@@ -92,7 +100,7 @@
     : (x.busy ? PT.balance.busyFee : PT.balance.fee) * (x.cut ? PT.balance.cutRate : 1));
   // who an owner badge stands for, read aloud
   const holder = o => (o === 'you' || o === 'none' ? t('owner.' + o) : NS.name.rival(o));
-  NS.kit = Object.freeze({ t, M, D, btn, chip, why, doBtn, baseFee, holder, canSave, atRisk, rescue, doomed });
+  NS.kit = Object.freeze({ t, M, D, btn, chip, why, doBtn, baseFee, takingsAim, holder, canSave, atRisk, rescue, doomed });
 
   // ---------- what a screen reader hears after something happens ----------
   function street(e, run) {
@@ -134,7 +142,8 @@
       case 'launch': return t('play.launch', { feature: NS.name.feature(e.feature) });
       case 'funded': return t('chip.gain', { amount: M(e.amount) });
       case 'cafe': return t('cafe.open', { amount: D(PT.balance.cafeFee) });
-      case 'campaign': return t('brand.stars', { n: e.n });
+      case 'budget': return t('brand.set', { amount: M(e.amount) });
+      case 'contract': return t('keep.sealed', { n: e.until });
       case 'upgrade': return t('event.upgraded', { name: upgraded(e.key), n: e.n });
       case 'product': return t('grow.launched', { product: t('product.' + e.p + '.name') });
       case 'pricing': return t('plan.now', { plan: t('plan.' + e.plan) });

@@ -106,11 +106,15 @@
 
   // the DOM words over the town: an empty plot says so, and a newcomer's first week is marked
   function words(scene, L, z) {
-    return scene.shops.filter(shop => shop.vacant || shop.fresh).map(shop => {
+    // what you spend each week, under your billboard
+    const b = scene.brand, spend = b && b.spend && L.park.w >= 40
+      ? [{ key: 'spend', cls: 'tagname', text: b.spend, x: (L.park.x + L.park.w * 0.5) * z, y: (L.park.y + L.park.h * 0.92) * z,
+        scale: 1 }] : [];
+    return spend.concat(scene.shops.filter(shop => shop.vacant || shop.fresh).map(shop => {
       const b = L.tiles[shop.i];
       return { key: 'plot' + shop.i, cls: 'tagname', text: shop.vacant ? scene.text.toLet : scene.text.fresh,
         x: (b.x + b.w * 0.5) * z, y: (b.y + b.h * 0.9) * z, scale: 1 };
-    });
+    }));
   }
 
   PT.plots = Object.freeze({ vacant, struggling, billboardRect, billboard, coins, fight, words });

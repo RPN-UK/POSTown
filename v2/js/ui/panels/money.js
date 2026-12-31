@@ -10,8 +10,9 @@
       el.append(view('money',
         head({ title: vm.title, close: vm.close }, act),
         h('div.body', null, h('div.ledger', null, vm.rows.map(r => row(r, '')), row(vm.total, '.tot'),
-          vm.steady ? row(vm.steady, '.steady') : null)),
-        vm.fund ? h('div.foot', null, btn(vm.fund, act)) : null));
+          vm.steady ? row(vm.steady, '.steady') : null), vm.worth ? h('p.fact.worth', null, vm.worth) : null),
+        vm.fund || vm.market ? h('div.foot', null, h('div.' + (vm.fund && vm.market ? 'row2' : 'row1'), null,
+          vm.fund ? btn(vm.fund, act) : null, vm.market ? btn(vm.market, act) : null)) : null));
     },
   });
 })(globalThis.PT || (globalThis.PT = {}));

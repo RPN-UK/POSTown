@@ -53,8 +53,11 @@
     const go = name => () => act({ type: 'go', name, args: {} });
     const amount = h('b.amount', null, vm.cashText);
     const coin = h('span.coin', null, PT.world.icon('coin', 24));
-    const cash = part('cash', vm.moneyOpen, vm.labels.cash, go('money'),
-      [coin, h('span.cash-col', null, amount, h('span.status.' + vm.status.tone, null, vm.status.text))]);
+    // your stars sit beside the cash once marketing is open
+    const name = vm.stars === null ? null : h('span.brand-chip', { role: 'img', 'aria-label': vm.labels.stars },
+      PT.world.icon('star', 12), String(vm.stars));
+    const cash = part('cash', vm.moneyOpen, vm.labels.cash + (name ? ', ' + vm.labels.stars : ''), go('money'), [coin,
+      h('span.cash-col', null, h('span.cash-line', null, amount, name), h('span.status.' + vm.status.tone, null, vm.status.text))]);
     // the chevron says the bar opens the Race
     const sub = h('span.sub', null, h('b', null, vm.countText), h('span.rank-part', null, ' · ',
       h('span.rank-badge', null, vm.rankText)), ' · ', vm.weekText,

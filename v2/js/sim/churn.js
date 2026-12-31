@@ -19,7 +19,8 @@
   function struggle(s, ev) {
     if (!R.lively(s) || s.week < C.from || s.week > C.last || (s.week - C.from) % C.every) return;
     if (s.shops.some(x => x.vacant || x.struggle)) return;
-    const list = s.shops.filter(x => !spared(s, x) && (!s.card || s.card.shop !== x.i));
+    const list = s.shops.filter(x => !spared(s, x) && !R.contracted(s, x) && (!s.card || s.card.shop !== x.i));
+    if (!list.length) return;
     const x = pick(list, s, 1);
     x.struggle = s.week + 1;
     R.emit(ev, 'struggle', { shop: x.i });

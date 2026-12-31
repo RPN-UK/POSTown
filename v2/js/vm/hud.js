@@ -83,6 +83,7 @@
       // the labels carry the figures the buttons show, so a screen reader hears them too
       labels: {
         cash: t('hud.cash', { amount: M(run.cash), status: status(run, pv).text }),
+        stars: t('brand.stars', { n: run.brand || 0 }),
         bar: t(win.type === 'shops' ? 'hud.bar' : 'progress.bar', {
           n: count, goal: win.type === 'shops' ? goal : NS.goal.words(win), progress: NS.goal.bare(win),
           rank: PT.fmt.ordinal(pv.rank), week: run.week,
@@ -91,6 +92,7 @@
         menu: t('hud.menu'),
       },
       moneyOpen: pv.unlocked.money, raceOpen: pv.unlocked.race,
+      stars: run.lively !== false && run.week >= PT.balance.brand.from ? run.brand || 0 : null,
     };
   };
 })(globalThis.PT || (globalThis.PT = {}));

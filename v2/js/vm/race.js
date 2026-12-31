@@ -42,7 +42,7 @@
       week: b.week, shops: b.shops.join('/'), takings: b.takings.map(M).join('/'), happy: b.happy.join('/'),
     }) : null;
     const words = NS.goal.words(pv.win);
-    const title = shops ? t('race.title', { goal }) : t('goal.for', { goal: words, weeks: pv.win.weeks });
+    const title = shops && !pv.win.take ? t('race.title', { goal }) : t('goal.for', { goal: words, weeks: pv.win.weeks });
     return { title, rows, board, buy: buyOut(run, pv), close: { type: 'back' } };
   };
 })(globalThis.PT || (globalThis.PT = {}));

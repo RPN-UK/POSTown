@@ -3,7 +3,7 @@
 (function (PT) {
   'use strict';
   const NS = PT.vm || (PT.vm = {});
-  const { t, M, btn, baseFee } = NS.kit;
+  const { t, M, btn, baseFee, takingsAim } = NS.kit;
   const PAGES = Object.freeze(['visit', 'win', 'hold']);
   // the shops of run 1 that the pictures show: Rosa's (Mammoth's), Tony's (unsigned) and a Nimbus shop
   const { ROSA, TONY } = PT.shops;
@@ -30,7 +30,8 @@
     }[id]();
     return {
       id, page, of: PAGES.length, step: t('guide.step', { n: page + 1, of: PAGES.length }),
-      title: t('guide.' + id + '.title'), text: t('guide.' + id + '.text', { goal: pv.goal, weeks: pv.win.weeks, n: run.visits }),
+      title: t('guide.' + id + '.title'),
+      text: t('guide.' + id + '.text', { goal: pv.goal, weeks: pv.win.weeks, n: run.visits, amount: takingsAim() }),
       art,
       next: btn(t(last ? 'guide.go' : 'guide.next'), last ? { type: 'guideDone' } : { type: 'guidePage', page: page + 1 },
         { primary: true, tone: 'sun' }),

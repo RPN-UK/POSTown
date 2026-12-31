@@ -5,19 +5,26 @@
   const { YOU, GREY } = R;
 
   const townId = s => s.town || 'high';
-  const weeksToWin = s => (townId(s) === 'high' ? B.crownWeeks : B.towns[townId(s)].weeks) + R.holdMore(s);
+  // a town's figures; on your own (no company behind you) the live game asks more of some (balance.win.towns)
+  const figures = s => (R.lively(s) && !s.company && B.win.towns[townId(s)]
+    ? Object.assign({}, B.towns[townId(s)], B.win.towns[townId(s)]) : B.towns[townId(s)]);
+  const weeksToWin = s => (townId(s) === 'high' ? B.crownWeeks : figures(s).weeks) + R.holdMore(s);
 
   // what wins this town and where you stand: {type, need, have, weeks, big, met}. big: null unless the big account
   // is part of the goal, then whether it is yours
   function winGoal(s) {
-    const type = PT.towns.INFO[townId(s)].goal, T = B.towns[townId(s)];
-    let need, have, big = null;
-    if (type === 'shops') [need, have] = [B.crownShops[s.difficulty], R.count(s, YOU)];
-    else if (type === 'takings') [need, have] = [T.takings[s.difficulty], Math.max(0, R.boardTakings(s))];
+    const type = PT.towns.INFO[townId(s)].goal, T = figures(s);
+    let need, have, big = null, take = null;
+    if (type === 'shops') {
+      [need, have] = [B.crownShops[s.difficulty], R.count(s, YOU)];
+      // the shops have to earn: a second bar, on what a week brings in after rent
+      if (R.lively(s)) take = { need: B.win.takings[s.difficulty], have: Math.max(0, R.boardTakings(s)) };
+    } else if (type === 'takings') [need, have] = [T.takings[s.difficulty], Math.max(0, R.boardTakings(s))];
     else if (type === 'streets') [need, have] = [T.streets, [0, 1, 2, 3].filter(row => R.holds(s, YOU, row)).length];
     else if (type === 'happy') [need, have] = [T.happy[s.difficulty], R.happyShops(s)];
     else [need, have, big] = [T.shops[s.difficulty], R.count(s, YOU), R.hero(s).owner === YOU];
-    return { type, need, have, weeks: weeksToWin(s), big, met: have >= need && big !== false };
+    const met = have >= need && big !== false && (!take || take.have >= take.need);
+    return Object.assign({ type, need, have, weeks: weeksToWin(s), big, met }, take && { take });
   }
 
   // Seaside: 'summer', 'winter' or null, and what it does to the week's takings
@@ -49,7 +56,7 @@
   function givesNotice(s, ev) {
     const T = B.towns.student;
     if (townId(s) !== 'student' || s.week < T.from || s.week % T.every) return;
-    const x = R.mine(s).filter(q => !q.hero && q.hearts === 1).sort((a, b) => a.wonWeek - b.wonWeek || a.i - b.i)[0];
+    const x = R.mine(s).filter(q => !q.hero && q.hearts === 1 && !R.contracted(s, q)).sort((a, b) => a.wonWeek - b.wonWeek || a.i - b.i)[0];
     if (!x) return;
     x.moving = s.week;
     R.emit(ev, 'moving', { shop: x.i });

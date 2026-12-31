@@ -48,7 +48,7 @@
     const [line, owner] = cliff(run, pv), goal = pv.goal, n = pv.counts.you, shops = pv.win.type === 'shops';
     const bar = NS.goal.slots(pv.win, n, goal), rank = PT.fmt.ordinal(pv.rank);
     return {
-      week: run.company ? t('welcome.weekOf', { n: run.week, max: pv.lastWeek }) : t('welcome.week', { n: run.week }),
+      week: t('welcome.weekOf', { n: run.week, max: pv.lastWeek }),
       place: shops ? t(n > goal ? 'welcome.placeOver' : 'welcome.place', { rank, n, goal })
         : t('welcome.placeGoal', { rank, progress: NS.goal.progress(run, pv.win) }),
       filled: bar.filled, goalN: bar.of,
@@ -96,7 +96,7 @@
     return {
       state, scene,
       tagline: state === 'new' ? [t('welcome.tag1'), t('welcome.tag2')] : null,
-      goal: pv.win.type === 'shops' ? t('welcome.goal', { goal: pv.goal })
+      goal: pv.win.type === 'shops' && !pv.win.take ? t('welcome.goal', { goal: pv.goal })
         : t('goal.for', { goal: NS.goal.words(pv.win), weeks: pv.win.weeks }),
       progress: state === 'saved' ? progress(ctx, run, pv) : null,
       result, chase: state === 'finished' ? chase(meta, ctx.run.difficulty) : null, notice,

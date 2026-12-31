@@ -230,7 +230,7 @@
     money(e, s, k) {
       k.beat(s, 'coins');
       if (e.fees > 0) k.fx('coins', s, s + 1000, { to: 'cash', mine: true, n: 7 });
-      if ((e.rent || 0) + (e.wages || 0) > 0) k.fx('coins', s + 200, s + 1200, { to: 'hq', fromCash: true, n: 3 });
+      if ((e.rent || 0) + (e.wages || 0) + (e.ads || 0) > 0) k.fx('coins', s + 200, s + 1200, { to: 'hq', fromCash: true, n: 3 });
       return [900, 600, 1200];
     },
     plan(e, s, k) {

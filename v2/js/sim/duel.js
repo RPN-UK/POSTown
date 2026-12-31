@@ -35,7 +35,7 @@
   // ---------- being called out ----------
   // a shop of yours with a heart to spare, next to theirs or on a street they are on
   function ground(s, r) {
-    const free = R.mine(s).filter(x => !x.hero && !x.struggle && !s.plans.some(p => p.shop === x.i));
+    const free = R.mine(s).filter(x => !x.hero && !x.struggle && !R.contracted(s, x) && !s.plans.some(p => p.shop === x.i));
     const far = x => (x.hearts > 1 ? 0 : 3) + (R.nextDoor(s, r, x.i) ? 0 : R.onStreet(s, r, R.row(x.i)) ? 1 : 2);
     return free.sort((a, b) => far(a) - far(b) || a.i - b.i)[0] || null;
   }

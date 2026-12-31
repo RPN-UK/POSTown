@@ -261,6 +261,10 @@ html[data-motion="reduce"] .scraps{display:none}
 
 /* the smallest phones: the owner's remark gives way, so what to do about a shop is all on screen */
 @media (max-width:359px) and (max-height:600px){ .view.shop:is(.needs,.short) .body .scene{display:none} }
+/* so does the shopkeeper where a third line, or a second chip, would otherwise be below the fold */
+@media (max-width:359px) and (max-height:600px){
+  .view.shop.yours .body:has(>p:nth-of-type(3)) .scene,.view.shop.result .body:has(.chips>:nth-child(2)) .scene{display:none}
+}
 
 /* ---------- showdown (GDD 26): you, the boss, them; the last throw; three answers ---------- */
 .versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:auto 0 0}
@@ -283,3 +287,20 @@ html[data-motion="reduce"] .scraps{display:none}
   .view.duel .body .say{font-size:13px;line-height:16px;padding:1px 8px;margin-top:0;min-height:0}
   .throw{font-size:14px;line-height:17px} .view.duel .chips{min-height:18px} .tip{padding:2px 8px}
 }
+
+/* ---------- your name: the stars beside the cash, the weekly budget, the company's worth (GDD 24, 29) ---------- */
+.cash-line{display:flex;align-items:center;gap:5px}
+.brand-chip{display:inline-flex;align-items:center;gap:1px;padding:0 4px;border-radius:9px;background:var(--sun);color:var(--ink);
+  font-size:12px;line-height:16px;font-weight:700}
+.brand-chip svg{fill:var(--ink)}
+.view.brand .plans{margin-top:0}
+.worth{text-align:center}
+.move.m-knock{box-shadow:0 0 0 2px var(--you)}
+/* the smallest phones: the lines close up so the company's worth is not below the fold */
+@media (max-height:640px){
+  .view.money .body{gap:0} .view.money .ledger{line-height:15px;padding-top:0;padding-bottom:0}
+  .view.money .ledger .tot{margin-top:0;line-height:17px} .view.money .foot .btn{min-height:44px}
+  .view.money .body:has(.steady) .ledger{line-height:14px;font-size:13px}
+  .view.money .worth{font-size:12px;line-height:15px;margin:0}
+}
+@media (max-width:374px){ .brand-chip{padding:0 3px;gap:0} .brand-chip svg{display:none} .brand-chip::before{content:"★"} }

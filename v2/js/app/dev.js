@@ -223,6 +223,8 @@
     star(run, [ROSA, TONY, PATEL, BLOOM, GREENLEAF, SPOKE, PAWS, FRYDAY, KETTLE]);
     own(run, HOTEL, 2);
     Object.assign(run, { crown: 3, crownSeen: 11, visits: 0, care: 13 });
+    // shops that earn enough to win: busy, sold more, and kept a while
+    for (const x of run.shops) if (x.owner === 'you') Object.assign(x, { addon: true, busy: true, wonWeek: 1 });
     run.log = [{ week: 8, card: 'baker', choice: 'a', shop: ROSA, r: null }, { week: 9, card: 'envelope', choice: 'never', shop: null }];
     if (funded) Object.assign(run, { rounds: 1, share: 80 });
     return run;
@@ -230,7 +232,7 @@
   const END = {
     legend: () => step(winning(true), { type: 'endWeek' }),
     independent: () => step(winning(false), { type: 'endWeek' }),
-    time: () => { const run = mill(30); own(run, PATEL, 2); return step(run, { type: 'endWeek' }); },
+    time: () => { const run = mill(26); own(run, PATEL, 2); return step(run, { type: 'endWeek' }); },
     sold: () => step(card('envelope'), { type: 'card', choice: 'sell' }),
     broke: () => {
       const run = at(9, -1900);

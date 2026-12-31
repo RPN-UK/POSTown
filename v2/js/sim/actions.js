@@ -92,13 +92,18 @@
       return s.hiredNow[a.who] ? fail('newHire') : null;
     },
     fund: s => (R.fundOpen(s) ? null : fail('notOffered')),
-    campaign(s) {
-      if (!R.lively(s)) return fail('invalid');
+    // free to change: it is paid with the wages, not here
+    budget(s, a) {
+      if (!R.lively(s) || !R.BUDGETS.includes(a.amount)) return fail('invalid');
       if (!R.marketingOpen(s)) return fail('opensWeek', { n: B.brand.from });
-      if (R.stars(s) >= B.brand.most) return fail('famous');
-      if (s.adWeek === s.week) return fail('campaigned');
-      return R.can(s, R.campaignCost(s)) ? null : fail('noCash');
+      if (R.budget(s) === a.amount) return fail('onBudget');
+      return !a.amount || R.can(s, a.amount) ? null : fail('noCash');
     },
+    contract(s, a) {
+      const no = R.contractRefused(s, a.shop);
+      return no ? fail(no, no === 'opensWeek' ? { n: B.contract.from } : undefined) : null;
+    },
+    welcome: (s, a) => (R.knocking(s, a.shop) ? null : fail('invalid')),
     // money tools go on sale in order, each from its own week (GDD 25)
     product(s, a) {
       const p = R.nextProduct(s), from = B.grow.from[a.p];
@@ -158,7 +163,7 @@
 
   // what a spending action costs, for the amber warning
   const COST = {
-    match: s => R.matchCost(s), campaign: s => R.campaignCost(s), build: s => R.buildCost(s), cafe: () => B.cafeCost,
+    match: s => R.matchCost(s), contract: () => B.contract.cost, build: s => R.buildCost(s), cafe: () => B.cafeCost,
     hire: (s, a) => R.wageOf(s, a.who), upgrade: (s, a) => R.upCost(s, a.key),
     product: (s, a) => B.grow.cost[a.p], buyout: (s, a) => R.buyPrice(s, a.r), answer: (s, a) => R.askCost(s, a.choice),
     duel: (s, a) => R.duelStake(s, a.shop),
@@ -270,7 +275,9 @@
       s.log.push({ week: s.week, card: 'cafeMap', choice: 'a', shop: null, r: null });
       if (s.card && s.card.id === 'cafe') s.card = null;
     },
-    campaign: (s, a, ev) => R.campaign(s, ev),
+    budget: (s, a, ev) => R.setBudget(s, a.amount, ev),
+    contract: (s, a, ev) => R.contract(s, a.shop, ev),
+    welcome: (s, a, ev) => R.welcome(s, a.shop, ev),
     product: (s, a, ev) => R.product(s, ev),
     plan: (s, a, ev) => R.setPlan(s, a.plan, ev),
     upgrade: (s, a, ev) => R.upgrade(s, a.key, ev),

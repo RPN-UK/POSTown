@@ -4,6 +4,13 @@
   'use strict';
   PT.balance = Object.freeze({
     crownShops: { easy: 9, normal: 10, hard: 10 }, crownWeeks: 4, rivalCrownShops: 9, lastWeek: 30,
+    // the first game's finish (GDD 29): on the High Street the shops must also earn this much a week after rent, and a
+    // town with no company behind it is run to week `lastWeek` (`lastWeek` above is the reference model's)
+    // `towns`: with shops now locked in, two towns ask for longer when no company is behind you
+    win: {
+      takings: { easy: 3000, normal: 4000, hard: 4500 }, lastWeek: 26,
+      towns: { market: { weeks: 6 }, student: { weeks: 6, happy: { easy: 8, normal: 12, hard: 12 } } },
+    },
     startCash: { easy: 3500, normal: 3000, hard: 3000 }, limit: -2000,
     // [from this many shops of yours, this many attacks a week]
     attacks: { easy: [[1, 1], [5, 2], [9, 3]], normal: [[1, 1], [4, 2], [7, 3]], hard: [[1, 2], [4, 3]] },
@@ -73,10 +80,20 @@
       // the town projects (the late card)
       refit: 4000, buyout: 3500, festival: 4000, expo: 3000, projectVisits: 1,
     },
-    // brand (GDD 24): from week `from`, up to `most` stars, one campaign a week priced by the star it buys. Each star adds
-    // `odds` points to a visit and `worth` to the company; a star goes after `quiet` weeks without a campaign. A new shop
-    // joins you at `join` stars, opens to anyone at `open`, and below that signs with the leading rival
-    brand: { from: 5, most: 5, odds: 3, worth: 2000, costs: [200, 400, 700, 1100, 1600], quiet: 4, join: 4, open: 2 },
+    // brand (GDD 24): from week `from` you set a weekly budget. spend: amount to [points a week, most stars it can reach];
+    // `per` points make a star. Each star adds `odds` points to a visit, `worth` to the company and `raise` per cent to
+    // funding; from `guard` stars your shops are a heart harder to take. A new shop joins you at `join` stars, opens to
+    // anyone at `open`, and below that signs with the leading rival
+    brand: {
+      from: 5, most: 5, per: 3, odds: 3, worth: 2000, raise: 10, guard: 3, join: 4, open: 2,
+      spend: { 0: [-1, 0], 200: [1, 2], 500: [2, 4], 1000: [4, 5] },
+    },
+    // keeping shops (GDD 29): from week `from` a contract locks one in for `weeks`; one kept `after` weeks pays `fee` more
+    contract: { from: 4, cost: 300, weeks: 4 },
+    loyal: { after: 4, fee: 50 },
+    // shops that ask to join, as the % chance each week: brought by a loyal neighbour, or drawn by your stars (0 to 5);
+    // only one held by nobody, or loosely (`hearts` or fewer), and never two inside `gap` weeks
+    asks: { loyal: 35, brand: [0, 0, 10, 20, 30, 40], gap: 2, hearts: 2 },
     // shops that struggle: one every `every` weeks from `from` to `last`; the plot stands empty for `empty` week
     churn: { from: 7, every: 4, last: 26, empty: 1 },
     // growing what each customer pays (GDD 25): three money tools in order, a price plan, and buying a rival out

@@ -24,7 +24,7 @@
     const yours = x.owner === 'you', game = mode === 'game';
     const threat = yours ? pv.threats.find(q => q.shop === i) : null;
     let tag = null;
-    if (game && yours) tag = threat && !threat.falls ? 'held' : null;
+    if (game && yours) tag = threat && !threat.falls ? 'held' : view.sealed ? 'sealed' : null;
     else if (game) tag = view.tag === 'needs' ? 'need:' + x.need : view.reach ? 'cut' : view.tag;
     // a wavering owner shows the hearts they count for this week
     const hearts = game && view.wavering ? view.theirs : x.hearts;
@@ -38,6 +38,11 @@
     const prop = run.prop && run.prop.shop === i ? PT.cards.INFO[run.prop.id].prop : null;
     const name = NS.name.shop(run, i), vacant = !!x.vacant, struggle = !!x.struggle;
     if (struggle && game) state += t('aria.struggle');
+    if (game && view.sealed) state += t('aria.sealed');
+    if (game && view.knock) {
+      tag = 'knock';
+      state += t('aria.knock');
+    }
     if (vacant) tag = null;
     return {
       vacant, struggle, fresh: x.fresh === run.week, uses: x.owner === 'you' ? x.uses || 0 : 0,
@@ -80,7 +85,8 @@
   function brandOf(run) {
     const stars = run.brand || 0;
     const shown = run.lively !== false && run.week >= B.brand.from;
-    return { stars, shown, label: t('aria.brand', { n: stars }) };
+    const spend = shown && run.budget ? t('town.spend', { amount: M(run.budget) }) : null;
+    return { stars, shown, spend, label: t('aria.brand', { n: stars }) };
   }
 
   // which building stands lit because its panel is open

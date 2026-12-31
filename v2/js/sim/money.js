@@ -8,7 +8,7 @@
   // (x.free is the last week a Fair price shop pays nothing)
   // the price plan and the money tools a customer has taken up are on top (GDD 25)
   const fee = (s, x, week) => (x.hero ? B.heroFee : x.free >= week ? 0 : price(x, x.cut) + R.planFee(s)) + R.extra(s, x)
-    + (x.addon ? B.addonFee : 0) + (s.ratesUntil >= week ? B.ratesFee : 0) + R.upFee(s, x);
+    + (x.addon ? B.addonFee : 0) + (s.ratesUntil >= week ? B.ratesFee : 0) + R.upFee(s, x) + R.stayFee(s, x, week);
 
   // fees from shops, then streets, café and advances. A shop closed that week pays nothing.
   function takingsParts(s, week = s.week) {
@@ -36,7 +36,7 @@
   // due: the wage paid at hire this week is not charged again
   const wages = (s, due) => Object.keys(s.team).reduce((n, k) => n + (due && s.hiredNow[k] ? 0 : R.wageOf(s, k)), 0);
   // (the towns you have won pay on top, and are no part of this town's takings)
-  const profit = s => income(s, true) + R.dividend(s) - rent(s) - wages(s);
+  const profit = s => income(s, true) + R.dividend(s) - rent(s) - wages(s) - R.budget(s);
   const can = (s, cost) => s.cash - cost >= B.limit;
   const sinks = (s, cost) => s.cash - cost + profit(s) < B.limit;
   // the amber words under a button that spends: payday danger, else the overdraft it leaves. The limit is
@@ -55,8 +55,16 @@
     const parts = takingsParts(s);
     const pay = { shops: parts.shops * times, extras: parts.extras * times, rent: rent(s), wages: wages(s, true) };
     if (s.company) pay.towns = R.dividend(s);
-    s.cash += pay.shops + pay.extras + (pay.towns || 0) - pay.rent - pay.wages;
-    R.emit(ev, 'money', { fees: pay.shops + pay.extras + (pay.towns || 0), rent: pay.rent, wages: pay.wages });
+    const net = pay.shops + pay.extras + (pay.towns || 0) - pay.rent - pay.wages;
+    // marketing never ends a run on its own: with no room for it, it stops and says so
+    if (R.budget(s) && s.cash + net - R.budget(s) < B.limit) {
+      s.budget = 0;
+      s.paused = true;
+    }
+    if (R.budget(s)) pay.ads = R.budget(s);
+    s.cash += net - (pay.ads || 0);
+    const fees = pay.shops + pay.extras + (pay.towns || 0);
+    R.emit(ev, 'money', Object.assign({ fees, rent: pay.rent, wages: pay.wages }, pay.ads ? { ads: pay.ads } : null));
     return pay;
   }
 
@@ -66,13 +74,13 @@
 
   // the round you qualify for now, or null. The amount uses the shop count at the moment you accept.
   function fundOffer(s) {
-    const n = R.count(s, R.YOU);
+    const n = R.count(s, R.YOU), name = 100 + B.brand.raise * R.stars(s);
     const late = s.week >= B.seedFrom + B.seedLateWeeks && n >= B.seedLateShops;
     if (s.rounds === 0 && ((s.week >= B.seedFrom && n >= B.seedShops) || late)) {
-      return { round: 'seed', amount: B.seedPerShop * n, share: B.seedShare };
+      return { round: 'seed', amount: Math.round(B.seedPerShop * n * name / 100), share: B.seedShare };
     }
     if (s.rounds === 1 && s.week >= B.seriesFrom && n >= B.seriesShops) {
-      return { round: 'seriesA', amount: B.seriesPerShop * n, share: B.seriesShare };
+      return { round: 'seriesA', amount: Math.round(B.seriesPerShop * n * name / 100), share: B.seriesShare };
     }
     return null;
   }

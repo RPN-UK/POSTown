@@ -19,7 +19,7 @@
     4: ({ run, pv }) => t('tut.4', { shop: short(run, TONY), n: t('num.' + Math.max(1, Math.min(4, pv.shops[TONY].yours))) }),
     5: () => t('tut.5'),
     6: ({ run }) => (run.shops[TONY].shutBy === 'said' ? t('tut.6no') : t('tut.6')),
-    7: ({ pv }) => t('tut.7', { goal: pv.goal }),
+    7: ({ pv, run }) => t('tut.7', { goal: pv.goal, amount: NS.kit.takingsAim(run.difficulty) }),
     8: ({ run }, i) => (i === null ? t('tut.8grey') : t('tut.8', { shop: short(run, i) })),
     9: ({ run, pv }) => t('tut.9', { street: NS.name.street(run, Math.max(0, pv.streets.indexOf('you'))) }),
     10: () => t('tut.10'),

@@ -15,7 +15,7 @@
   // does your product satisfy a shop that wants this feature? In your first town, built is enough
   const met = (s, f) => !!s.built[f] && (!s.company || R.level(s, f) >= wants(s));
   const holdMore = s => Math.min(X.hold, towns(s));
-  const lastWeek = s => (s.company ? X.by[towns(s)] : B.lastWeek);
+  const lastWeek = s => (s.company ? X.by[towns(s)] : R.lively(s) ? B.win.lastWeek : B.lastWeek);
 
   // your company as it stands at the end of a town you have won: what the next one starts with. Your team stays
   // behind to run this one, which is what earns its weekly payment
@@ -39,7 +39,7 @@
     if (c.products.length) s.products = [...c.products];
     // a name travels, but not all of it
     s.brand = Math.max(0, c.brand - 1);
-    s.adWeek = s.week;
+    s.buzz = s.brand * B.brand.per;
     // the money stays in the business you leave: this is the budget to open here
     s.cash = X.start + B.startCash[s.difficulty] - B.startCash.normal;
     s.visits = R.visitsFor(s);

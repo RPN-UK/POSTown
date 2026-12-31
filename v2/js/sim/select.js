@@ -63,6 +63,7 @@
     return R.resolve(t, null).gone.includes(x.i) ? null : plan.r;
   }
   // ahead: 0 in a plan week; 1 once the week has ended, so shut shops are read as of next week
+  const plan = s => s.phase === 'plan';
   function shopView(s, x, ahead) {
     const yours = x.owner === YOU, r = R.row(x.i);
     const view = {
@@ -71,6 +72,9 @@
       short: 0, chips: [], fixes: [], shutWeeks: 0, shutBy: null, repComing: null, takesStreet: false,
       fee: 0, cap: 3, canAdd: false, closed: false,
       lock: R.lockFee(s, x), kit: x.kit === s.week, moving: x.moving === s.week && x.hearts < 2,
+      // under contract until this week; lockable now; lapsed last week; pays the loyal extra; asking to join
+      sealed: R.contracted(s, x) ? x.contract : 0, canLock: plan(s) && !R.contractRefused(s, x.i), lapsed: R.lapsed(s, x),
+      loyal: R.loyalShop(s, x), knock: R.knocking(s, x.i) ? s.knock : null,
     };
     if (yours) {
       Object.assign(view, {
@@ -138,12 +142,13 @@
   function moneyOf(s, after, done) {
     const plan = s.phase === 'plan', week = plan ? s.week : s.week + 1, parts = R.takingsParts(s, week);
     const income = parts.shops + parts.extras, rent = R.rent(s, week), wages = R.wages(s), towns = R.dividend(s);
-    const profit = income + towns - rent - wages;
+    const ads = R.budget(s), profit = income + towns - rent - wages - ads;
     const lines = plan
       ? { shops: done.pay.shops, extras: done.pay.extras + done.bonus, rent: out(done.pay.rent), wages: out(done.pay.wages) }
       : { shops: parts.shops, extras: parts.extras, rent: out(rent), wages: out(wages) };
     if (s.company) lines.towns = plan ? done.pay.towns || 0 : towns;
-    lines.total = lines.shops + lines.extras + lines.rent + lines.wages + (lines.towns || 0);
+    if (R.marketingOpen(s)) lines.ads = out(plan ? done.pay.ads : ads);
+    lines.total = lines.shops + lines.extras + lines.rent + lines.wages + (lines.towns || 0) + (lines.ads || 0);
     const due = plan ? after.cash - s.cash : profit;
     let warning = null;
     if (s.phase !== 'over') {
@@ -172,7 +177,8 @@
     const win = R.winGoal(s);
     if (win.type !== 'shops') return { key: win.met ? 'holdWeek' : 'goal' };
     const short = win.need - win.have;
-    return short <= 0 ? { key: 'holdWeek' } : { key: 'moreShops', n: short };
+    // shops enough but takings short: the goal line says by how much
+    return short > 0 ? { key: 'moreShops', n: short } : { key: win.met ? 'holdWeek' : 'goal' };
   }
   // In the order of what leaves you least time: a countdown in its last week outranks everything but going broke
   // at this week-end, and any countdown outranks a strike, which waits weeks for the next review.
@@ -249,7 +255,7 @@
     return {
       customers: mine.length, revenue: takings, arpu: mine.length ? Math.round(takings / mine.length) : 0,
       share: Math.round((100 * mine.length) / s.shops.length), products, plan: R.pricePlan(s), chosen: s.plan || 'standard',
-      brand: R.stars(s),
+      brand: R.stars(s), budget: R.budget(s),
     };
   }
 
@@ -311,7 +317,7 @@
   PT.sim = Object.freeze({
     newRun: R.newRun, check: R.check, apply, applyInPlace, preview, ifSigned, cardView: R.cardView, tut, count: R.count, holds: R.holds,
     UNDOABLE: Object.freeze(['look', 'addon', 'court', 'match', 'build', 'hire', 'letGo', 'fund', 'cafe',
-      'campaign', 'product', 'plan', 'buyout', 'upgrade']),
+      'budget', 'contract', 'welcome', 'product', 'plan', 'buyout', 'upgrade']),
     nemesis: R.nemesis, carry: R.carry, expandTo: R.expandTo,
   });
 })(globalThis.PT || (globalThis.PT = {}));

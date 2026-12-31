@@ -8,7 +8,7 @@
   const ENDINGS = {
     legend: ["The town's till", 'The till never went down.'],
     independent: ['Still yours', 'Mammoth calls it reckless. The bank disagrees.'],
-    time: ['Still trading', 'Week 30. You are {rank}.'],
+    time: ['Still trading', 'Week 26. You are {rank}.'],
     sold: ['Sold to Mammoth', 'Your tills say Mammoth now.'],
     broke: ['Keys taken', 'The money ran out.'],
     board: ['Keys taken', 'Margaret kept her word.'],

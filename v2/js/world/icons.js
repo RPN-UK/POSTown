@@ -138,6 +138,19 @@
       for (let i = 0; i < 3; i++) disc(c, x - 9.5 + i * 8.4, y, 3, i < pips ? C.gold : C.line, shade(C.gold, 0.55), 1);
     } else if (kind === 'held') {
       shield(c, x, y - 0.5, 9.5);
+    } else if (kind === 'sealed') {
+      // under contract: your colour, with a white padlock
+      card(c, x - 9.5, y - 9.5, 19, 19, 6, C.you, 1.2);
+      c.beginPath(); c.arc(x, y - 1.8, 3, Math.PI, TAU); c.strokeStyle = C.paper; c.lineWidth = 1.7; c.stroke();
+      box(c, x - 4.4, y - 1.8, 8.8, 7, 1.5, C.paper);
+      disc(c, x, y + 1.4, 1.2, C.you);
+    } else if (kind === 'knock') {
+      // they are asking to join: a speech bubble in your colour with a plus
+      const yy = y + bob;
+      poly(c, [x - 5, yy + 4, x - 8, yy + 10, x + 1, yy + 5], C.you);
+      card(c, x - 11, yy - 9, 21, 16, 7, C.you, 0);
+      line(c, [x - 4.5, yy - 1, x + 3.5, yy - 1], C.paper, 2.4);
+      line(c, [x - 0.5, yy - 5, x - 0.5, yy + 3], C.paper, 2.4);
     } else if (kind === 'shut') {
       card(c, x - 9.5, y - 9.5, 19, 19, 6, C.card, 1.2);
       box(c, x - 6.5, y - 6.5, 13, 2.4, 0.8, C.ink);
