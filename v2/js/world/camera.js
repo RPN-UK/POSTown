@@ -9,9 +9,10 @@
   function layout(W, H, opt) {
     const o = opt || {}, box = o.box || { x: 0, y: 0, w: W, h: H };
     const large = W >= 600 && H >= 520, wide = W > H;
-    const z = large ? clamp(Math.min(box.w, box.h) / 540, 1, 1.4) : 1;
-    // tile limits in screen pixels (GDD 15): 112 high on a phone, 160 x 150 portrait tablet, 180 x 160 desktop
-    const maxTw = (large ? (wide ? 180 : 160) : 140) / z, maxTh = (large ? (wide ? 160 : 150) : 112) / z;
+    const big = W >= 640 && H >= 640;
+    const z = large ? clamp(Math.min(box.w, box.h) / 540, 1, big ? 1.6 : 1.4) : 1;
+    // tile limits in screen pixels (GDD 15): 112 high on a phone, 180 x 160 on a small wide screen, 224 x 196 on a big one
+    const maxTw = (big ? 224 : large ? (wide ? 180 : 160) : 140) / z, maxTh = (big ? 196 : large ? (wide ? 160 : 150) : 112) / z;
     const bx = box.x / z, by = box.y / z, bw = box.w / z, bh = box.h / z;
     const top = o.top === undefined ? 8 : o.top;
     const hqH = clamp((bh - top) * 0.15, 46, large ? 92 : 84);

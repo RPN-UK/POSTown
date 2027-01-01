@@ -74,7 +74,7 @@
     // near the end of the bar the mark hangs leftwards, clear of the menu button
     if (flag) flag.end = flag.at >= goal - 2;
     return {
-      cash: run.cash, cashText: M(run.cash), status: status(run, pv), goal, slots, flag,
+      cash: run.cash, cashText: M(run.cash), status: status(run, pv), goal, slots, flag, kpis: NS.deskKpis(run, pv),
       pins: shops ? pins(run, pv, goal, flag) : [], crown: run.crown, weeks: win.weeks, count: bar.filled,
       countText: win.type !== 'shops' ? NS.goal.bare(win)
         : count > goal ? t('hud.over', { n: count }) : t('hud.count', { n: count, goal }),

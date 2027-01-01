@@ -303,4 +303,7 @@ html #app #screen .w.fade{animation:w-fade 150ms ease-out}
   .w-bar{display:none}
   .btn.w-play{min-height:48px}
   .ng h1{font-size:20px;line-height:24px}
+  /* the ending's small buttons share one row, so the verdict above them fits without scrolling */
+  .end-row{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;gap:6px}
+  .end-row .btn{min-height:44px;padding-left:4px;padding-right:4px;line-height:16px}
 }

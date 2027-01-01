@@ -68,8 +68,11 @@
     const menu = h('button.icon-btn.menu', {
       type: 'button', 'aria-label': vm.labels.menu, data: { key: 'menu' }, onClick: PT.ui.kit.tapped(go('menu')),
     }, PT.world.icon('menu', 22));
+    // the headline numbers a wide screen has room for (css/desk.css)
+    const kpis = h('div.kpis', null, vm.kpis.map(k => h('span.kpi.kpi-' + k.id, null, h('span', null, k.label), h('b', null, k.value),
+      k.note ? h('small', null, k.note) : null)));
     PT.dom.clear(el);
-    el.append(cash, race, menu);
+    el.append(cash, race, kpis, menu);
     fit(el, sub);
     if (last && last.cash !== vm.cash) money(amount, last.cash, vm.cash);
     if (last && vm.rank === 1 && last.rank !== 1) sub.querySelector('.rank-badge').classList.add('bump');

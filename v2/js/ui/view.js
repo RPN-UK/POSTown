@@ -106,6 +106,8 @@
       enterTimer = setTimeout(() => el.classList.remove('enter'), ENTER_MS);
     }
     PT.panels[name].render(el, model, act);
+    // on a wide screen the home panel has room for your shops as well (css/desk.css)
+    if (name === 'idle') PT.panels.desk.shops(el, PT.vm.deskShops(ctx), act);
     paint(el);
     // new buttons, in a new panel or in this one, wait out a double tap
     const keys = [...el.querySelectorAll('[data-key]')].map(x => x.dataset.key).join('|');
@@ -131,8 +133,11 @@
     const el = els.side;
     if (!el) return;
     PT.dom.clear(el);
-    el.hidden = !(ctx.run && ctx.pv && ctx.pv.unlocked.race && ctx.route.name !== 'race');
+    const on = !!(ctx.run && ctx.pv);
+    el.hidden = !(on && ctx.pv.unlocked.race && ctx.route.name !== 'race');
     if (!el.hidden) PT.panels.race.render(el, Object.assign({}, PT.vm.race(ctx), { close: null }), act);
+    // the desktop dashboard's own blocks: css/desk.css shows them, and the column, on wide screens only
+    if (on) PT.panels.desk.render(el, PT.vm.desk(ctx));
   }
 
   // swipe down on the panel is Back, from anything but idle

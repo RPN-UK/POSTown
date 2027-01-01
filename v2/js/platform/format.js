@@ -34,6 +34,8 @@
   });
   PT.t = (key, params) => {
     if (!table.has(key)) { missing.add(key); return key; }
-    return fill(table.get(key), params);
+    const text = fill(table.get(key), params);
+    // with a mouse the instructions say click; 'Tap to Pay' and a card's tap stay as they are
+    return PT.mouse ? text.replace(/\bTap (?=(?:it|a|one|the|to fight)\b)/g, 'Click ') : text;
   };
 })(globalThis.PT || (globalThis.PT = {}));

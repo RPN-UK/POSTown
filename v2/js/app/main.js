@@ -36,6 +36,14 @@
     hits[next].focus();
     return true;
   }
+  // H, M, G and R open what the dock opens, from anywhere in the game, once it is open to you
+  const PAGES = { h: 'hq', m: 'money', g: 'grow', r: 'race' };
+  function page(name) {
+    const { pv } = PT.loop.ctx();
+    if (!pv || !pv.unlocked[name]) return false;
+    PT.loop.act({ type: 'go', name, args: {} });
+    return true;
+  }
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     PT.audio.unlock();
@@ -48,6 +56,8 @@
     else if ((key === 'u' || key === 'U') && !PT.overlay.isOpen) PT.loop.act({ type: 'undo' });
     else if ((key === 'e' || key === 'E') && !PT.overlay.isOpen && $('app').dataset.screen === 'game') {
       PT.loop.act({ type: 'endWeek' });
+    } else if (PAGES[key.toLowerCase()] && !PT.overlay.isOpen && $('app').dataset.screen === 'game') {
+      used = page(PAGES[key.toLowerCase()]);
     }
     if (used) e.preventDefault();
   }
@@ -72,6 +82,8 @@
     addEventListener('appinstalled', () => PT.loop.installed());
   }
 
+  // mouse or thumb, decided before anything is drawn (css/desk.css asks the same question for the key hints)
+  PT.mouse = !!(globalThis.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
   const grain = PT.world.grain();
   if (grain) root.style.setProperty('--grain', `url("${grain}")`);
   installable();

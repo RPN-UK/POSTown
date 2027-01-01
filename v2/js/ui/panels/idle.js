@@ -63,12 +63,19 @@
 
   function dock(d, visits, act) {
     const { h, icon, btn } = PT.ui.kit;
-    const small = (model, name) => (model ? btn(model, act, { icon: icon(name, 20), cls: 'mini dock-' + name }) : null);
+    // data-kbd: the key that does the same, printed on the button where there is a keyboard
+    const small = (model, name, key) => {
+      if (!model) return null;
+      const el = btn(model, act, { icon: icon(name, 20), cls: 'mini dock-' + name });
+      el.dataset.kbd = key;
+      return el;
+    };
     const end = btn(d.end, act, { icon: icon('end', 20), cls: 'endweek' + (d.glow ? ' glow' : '') });
     // the dots sit under the words that count them; a locked button says why instead
     if (!d.end.why) end.querySelector('.btn-text').append(dots(visits));
+    end.dataset.kbd = 'E';
     return h('div.dock' + (d.grow ? '.four' : ''), null,
-      small(d.hq, 'hq'), small(d.money, 'money'), small(d.grow, 'grow'), small(d.race, 'race'), end);
+      small(d.hq, 'hq', 'H'), small(d.money, 'money', 'M'), small(d.grow, 'grow', 'G'), small(d.race, 'race', 'R'), end);
   }
 
   NS.idle = Object.freeze({

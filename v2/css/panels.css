@@ -304,3 +304,22 @@ html[data-motion="reduce"] .scraps{display:none}
   .view.money .worth{font-size:12px;line-height:15px;margin:0}
 }
 @media (max-width:374px){ .brand-chip{padding:0 3px;gap:0} .brand-chip svg{display:none} .brand-chip::before{content:"★"} }
+/* ---------- phones: nothing under the fold, judged by the panel's own height ---------- */
+/* the goal is a sentence: on the Race it wraps and is never cut */
+.view.race .head h1{white-space:normal;font-size:15px;line-height:18px}
+@container panel (max-height:280px){
+  .view.money .body{gap:0}
+  .view.money .ledger{row-gap:0;line-height:16px;padding-top:3px;padding-bottom:3px}
+  .view.money .ledger .tot{margin-top:2px;padding-top:2px;line-height:17px}
+  .view.money .worth{font-size:12px;line-height:15px;margin:0}
+}
+@container panel (max-height:230px){
+  .view.shop{gap:2px;padding-top:5px;padding-bottom:6px}
+  .view.shop .body{gap:1px} .view.shop .body>.scene{min-height:38px}
+  .view.shop .chips{gap:2px 4px;min-height:20px}
+  .view.shop .chips :is(.chip,.hz){height:20px;padding:0 6px;font-size:12px}
+  .view.money{padding-top:4px;padding-bottom:6px;gap:2px}
+  .view.money .ledger{line-height:15px;font-size:13px;padding-top:1px;padding-bottom:1px}
+  .view.money .ledger .tot{margin-top:0;padding-top:1px;line-height:16px;font-size:14px}
+  .steps .step-art{width:32px;height:32px} .steps li{gap:1px}
+}
